@@ -57,3 +57,5 @@ Among Us was not launched for this release. Real host/client transport, full rol
 The release changes plugin/project version metadata and documentation. Gameplay code is the latest local no-Note/Doctor-sound tree. README, role/modifier lists, compatibility metadata and report are updated. The separate source includes all required MTOU compilation inputs, tests and original attribution/license files. Build references must be supplied separately.
 
 The separately extracted source ZIP was rebuilt with SDK 10.0.403 and the same reference installation. The rebuilt DLL SHA-256 exactly matched the Release DLL: B5742C1C1998CA5070261AE5592A005B0D7434094BD69C653D868C21B090D0A0. Metadata fields and the embedded Doctor WAV were checked directly in the compiled assembly; the cancelled Note types are absent.
+
+Release DLL SHA-256: `B5742C1C1998CA5070261AE5592A005B0D7434094BD69C653D868C21B090D0A0`. Code-input commit: `4def5e1648ff9ed335c416e0dd7a6396896f702a`. The final tag also records publication metadata.
