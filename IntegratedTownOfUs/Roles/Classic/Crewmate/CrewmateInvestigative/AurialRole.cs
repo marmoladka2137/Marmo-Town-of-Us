@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.GameOptions;
 using MiraAPI.Patches.Stubs;
@@ -41,7 +41,7 @@ public sealed class AurialRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
 
     public void LobbyStart()
     {
-        _senseArrows.Values.DestroyAll();
+        foreach(var arrow in _senseArrows.Values) if(arrow && arrow.gameObject) Destroy(arrow.gameObject);
         _senseArrows.Clear();
     }
 
@@ -51,14 +51,14 @@ public sealed class AurialRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
     {
         RoleBehaviourStubs.Deinitialize(this, targetPlayer);
 
-        _senseArrows.Values.DestroyAll();
+        foreach(var arrow in _senseArrows.Values) if(arrow && arrow.gameObject) Destroy(arrow.gameObject);
         _senseArrows.Clear();
     }
 
     [HideFromIl2Cpp]
     public IEnumerator Sense(PlayerControl player, bool willDie)
     {
-        if (!CheckRange(player, OptionGroupSingleton<AurialOptions>.Instance.AuraOuterRadius))
+        if (!player || !player.Data || !Player || !ShipStatus.Instance || !CheckRange(player, OptionGroupSingleton<AurialOptions>.Instance.AuraOuterRadius))
         {
             yield break;
         }
@@ -79,45 +79,15 @@ public sealed class AurialRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
 
         var position = player.transform.position;
         var colorID = player.Data.DefaultOutfit.ColorId;
-        var color = Color.white;
-
-        if (willColor)
-        {
-            color = Palette.PlayerColors[colorID];
-        }
-
+        var color = player.IsCrewmate() ? Color.green : Color.red;
         var arrow = MiscUtils.CreateArrow(Player.transform, color);
         arrow.target = position;
-
-        if (willColor)
-        {
-            var spr = arrow.gameObject.GetComponent<SpriteRenderer>();
-            var r = arrow.gameObject.AddComponent<BasicRainbowBehaviour>();
-
-            r.AddRend(spr, Player.cosmetics.ColorId);
-        }
-
-        try
-        {
-            DestroyArrow(position, colorID);
-        }
-        catch
-        {
-            /* ignored */
-        }
-
-        _senseArrows.Add((position, colorID), arrow);
-
+        DestroyArrow(position, colorID);
+        _senseArrows[(position, colorID)] = arrow;
         yield return new WaitForSeconds(OptionGroupSingleton<AurialOptions>.Instance.SenseDuration);
-
-        try
-        {
-            DestroyArrow(position, colorID);
-        }
-        catch
-        {
-            /* ignored */
-        }
+        // An older coroutine must not remove a newer arrow at the same location.
+        if (_senseArrows.TryGetValue((position,colorID), out var current) && current == arrow)
+            DestroyArrow(position,colorID);
     }
 
     public bool CheckRange(PlayerControl player, float radius)
@@ -137,19 +107,8 @@ public sealed class AurialRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
 
     public void DestroyArrow(Vector3 targetArea, int colourID)
     {
-        var arrow = _senseArrows.FirstOrDefault(x => x.Key == (targetArea, colourID));
-
-        if (arrow.Value != null)
-        {
-            Destroy(arrow.Value);
-        }
-
-        if (arrow.Value?.gameObject != null)
-        {
-            Destroy(arrow.Value.gameObject);
-        }
-
-        _senseArrows.Remove(arrow.Key);
+        if(!_senseArrows.Remove((targetArea,colourID),out var arrow)) return;
+        if(arrow && arrow.gameObject) Destroy(arrow.gameObject);
     }
 
     [MethodRpc((uint)TownOfUsRpc.AurialSense)]

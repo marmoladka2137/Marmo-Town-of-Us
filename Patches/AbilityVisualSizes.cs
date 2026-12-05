@@ -10,7 +10,7 @@ public static class AbilityVisualSizes
     private static ActionButton? typographyReference;
     private static float cooldownFontSize, labelFontSize;
     private static Vector3 cooldownLocalScale, labelLocalScale;
-    public const float CooldownTextScale = 1.30f;
+    public const float CooldownTextScale = 1.30f * .92f;
     // MiraAPI clones HudManager.AbilityButton without changing its typography.
     // Capture before TMP can shrink the inactive custom Fix button's digits.
     public static void CaptureNative(HudManager hud)
@@ -97,18 +97,24 @@ public static class AbilityVisualSizes
             report.sprite.bounds.size.y*Mathf.Abs(report.transform.lossyScale.y)) : MiraAbilityDiameter;
         if (MeetingHud.Instance)
             native = native.Concat(MeetingHud.Instance.GetComponentsInChildren<ActionButton>(true)).ToArray();
-        foreach(var b in SelectButtons(CustomButtonManager.Buttons,native))
+        var buttons=SelectButtons(CustomButtonManager.Buttons,native).ToArray();
+        var visible=buttons.Where(b=>b && b.gameObject.activeInHierarchy && b.buttonLabelText).ToArray();
+        foreach(var b in buttons)
         {
             if(b==null || !b) continue;
             if (b.graphic && b.graphic!=report && b.graphic.transform != b.transform) FitGraphic(b.graphic,diameter);
             CooldownVisualStyle.Apply(b.cooldownTimerText, sample, cooldownFontSize * CooldownTextScale, worldScale);
-            if (b.graphic && b.graphic.sprite && b.graphic.sprite.texture &&
-                b.graphic.sprite.texture.name.StartsWith("TouMarmo.Resources.", StringComparison.Ordinal) && b.buttonLabelText)
+            if (b.buttonLabelText && b.gameObject.activeInHierarchy)
             {
-                CooldownVisualStyle.Apply(b.buttonLabelText, label, labelFontSize, labelWorldScale);
-                // Only labels may shrink for long names; digits always stay fixed.
-                b.buttonLabelText.enableAutoSizing=true;
-                b.buttonLabelText.fontSizeMin=labelFontSize*.85f;
+                var space=new Vector2(diameter*.92f,diameter*.48f);
+                var position=b.buttonLabelText.transform.position;
+                foreach(var other in visible)
+                {
+                    if(other==b)continue;
+                    var delta=other.buttonLabelText.transform.position-position;
+                    space=AbilityLabelVisualStyle.ConstrainSpace(space,diameter,new Vector2(delta.x,delta.y));
+                }
+                AbilityLabelVisualStyle.Apply(b.buttonLabelText,label,labelFontSize,labelWorldScale,space.x,space.y);
             }
         }
     }

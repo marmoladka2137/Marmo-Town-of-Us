@@ -10,10 +10,10 @@ public sealed class MorphlingOptions : AbstractRoleOptionGroup<MorphlingRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Morphling", "Morphling");
 
-    [ModdedNumberOption("TouOptionMorphlingSamplesPerGame", 0f, 15f, 5f, MiraNumberSuffixes.None, "0", true)]
+    [ModdedNumberOption("TouOptionMorphlingSamplesPerGame", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxSamples { get; set; } = 0f;
 
-    [ModdedNumberOption("TouOptionMorphlingMorphUsesPerRound", 0f, 10f, 1f, MiraNumberSuffixes.None, "0", true)]
+    [ModdedNumberOption("TouOptionMorphlingMorphUsesPerRound", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxMorphs { get; set; } = 0f;
 
     [ModdedNumberOption("TouOptionMorphlingMorphCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]

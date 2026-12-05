@@ -1,4 +1,4 @@
-﻿using MiraAPI.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.Attributes;
 using MiraAPI.GameOptions.OptionTypes;
 using MiraAPI.Utilities;
@@ -21,7 +21,7 @@ public sealed class MedicOptions : AbstractRoleOptionGroup<MedicRole>
     [ModdedToggleOption("TouOptionMedicCanGiveShieldAwayNextRound")]
     public bool ChangeTarget { get; set; } = true;
 
-    public ModdedNumberOption MedicShieldUses { get; } = new("TouOptionMedicMaxAmountOfShieldUses", 3f, 0f, 15f, 1f, "∞", "#", MiraNumberSuffixes.None, "0", false)
+    public ModdedNumberOption MedicShieldUses { get; } = new("TouOptionMedicMaxAmountOfShieldUses", 3f, 0f, 30f, 1f, "∞", "#", MiraNumberSuffixes.None, "0", false)
     {
         Visible = () => OptionGroupSingleton<MedicOptions>.Instance.ChangeTarget
     };

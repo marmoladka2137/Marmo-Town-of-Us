@@ -10,7 +10,7 @@ public sealed class SwooperOptions : AbstractRoleOptionGroup<SwooperRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Swooper", "Swooper");
 
-    [ModdedNumberOption("TouOptionSwooperSwoopUsesPerRound", 0f, 10f, 1f, MiraNumberSuffixes.None, "0", true)]
+    [ModdedNumberOption("TouOptionSwooperSwoopUsesPerRound", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxSwoops { get; set; } = 0f;
 
     [ModdedNumberOption("TouOptionSwooperSwoopCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]

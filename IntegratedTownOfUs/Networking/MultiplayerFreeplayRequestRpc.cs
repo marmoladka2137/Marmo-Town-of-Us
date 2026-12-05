@@ -167,7 +167,7 @@ internal sealed class MultiplayerFreeplayRequestRpc(TouMarmo.TouMarmoPlugin plug
         {
             foreach (var mod in existing)
             {
-                comp.RemoveModifier(mod);
+                target.RpcRemoveModifier(mod.UniqueId);
             }
 
             return;
@@ -178,10 +178,10 @@ internal sealed class MultiplayerFreeplayRequestRpc(TouMarmo.TouMarmoPlugin plug
             return;
         }
 
-        if (Activator.CreateInstance(modifierType) is BaseModifier instance)
-        {
-            comp.AddModifier(instance);
-        }
+        // This handler executes only on the host. A local AddModifier leaves
+        // the selected client's HUD unchanged and gives every peer a different
+        // modifier state. Use MiraAPI's existing add/remove synchronization.
+        target.RpcAddModifier(modifierType);
     }
 
     private static void HandleSetLovers(byte loverAId, byte loverBId)

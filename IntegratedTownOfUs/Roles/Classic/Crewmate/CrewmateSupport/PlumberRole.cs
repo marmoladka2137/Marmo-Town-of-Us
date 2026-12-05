@@ -39,12 +39,14 @@ public sealed class PlumberRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
     [HideFromIl2Cpp] public List<CustomButtonWikiDescription> Abilities =>
     [
         new("Flush", MiraLocaleManager.Get("TownOfUsMira.Role.PlumberFlush.WikiDescription"), TouCrewAssets.FlushSprite),
-        new("Nail", MiraLocaleManager.Get("TownOfUsMira.Role.PlumberNail.WikiDescription"), TouMarmo.Assets.MarmoAssets.PlumberNail)
+        new("Nail", MiraLocaleManager.Get("TownOfUsMira.Role.PlumberNail.WikiDescription"), TouMarmo.Assets.MarmoAssets.PlumberNail),
+        new("Vent Sense", MiraLocaleManager.Get("TownOfUsMira.Role.PlumberVentSense.WikiDescription"), TouAssets.VentSprite)
     ];
     [HideFromIl2Cpp] public List<AdvancedWikiAbilityDescription> WikiAbilities =>
     [
         new("Flush", MiraLocaleManager.Get("MiraApi.AbilityType.Basic"), MiraLocaleManager.Get("TownOfUsMira.Role.PlumberFlush.WikiDescription"), TouCrewAssets.FlushSprite),
-        new("Nail", MiraLocaleManager.Get("MiraApi.AbilityType.Basic"), MiraLocaleManager.Get("TownOfUsMira.Role.PlumberNail.WikiDescription"), TouMarmo.Assets.MarmoAssets.PlumberNail)
+        new("Nail", MiraLocaleManager.Get("MiraApi.AbilityType.Basic"), MiraLocaleManager.Get("TownOfUsMira.Role.PlumberNail.WikiDescription"), TouMarmo.Assets.MarmoAssets.PlumberNail),
+        new("Vent Sense", "Passive", MiraLocaleManager.Get("TownOfUsMira.Role.PlumberVentSense.WikiDescription"), TouAssets.VentSprite)
     ];
     [HideFromIl2Cpp] public StringBuilder SetTabText() => ITownOfUsRole.SetNewTabText(this);
     public void LobbyStart() => ClearAll();

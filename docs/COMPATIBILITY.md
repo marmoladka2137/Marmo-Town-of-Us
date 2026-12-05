@@ -1,6 +1,6 @@
 # Compatibility evidence
 
-Reviewed on 2026-11-29. The README table describes the exact **target build**, not a guarantee that every role, map, storefront or multiplayer combination has been tested.
+Reviewed on 2026-12-05. The README table describes the exact **target build**, not a guarantee that every role, map, storefront or multiplayer combination has been tested.
 
 ## Public mod releases
 
@@ -27,11 +27,17 @@ Full Epic gameplay and complete multiplayer regression remain unverified. Launch
 
    ```sh
    python tools/compatibility.py --write
-   python tools/compatibility.py --check --release-tag v1.1.2
+   python tools/compatibility.py --check --release-tag v1.1.3
    ```
 
-   `v1.1.2` is an example for a future release, not a current compatibility claim.
+   Use the tag of the release being prepared.
 
 4. Commit the metadata, README and evidence together before the authorized publication. Run `python tools/compatibility.py --check --verify-published` after publication.
 
 The **Compatibility documentation** workflow checks README generation, the current assembly/integrated Mira/game-version source, and coverage of public mod releases. It runs on pull requests, pushes, manual dispatch and published/edited releases. Missing or stale information fails the check. It does not invent new compatibility, modify files automatically or prevent someone from manually publishing through GitHub's release UI; maintainers must keep this check green before publishing.
+
+## 1.1.2 evidence
+
+The 1.1.2 Release DLL was built as assembly/file version **1.1.2.0**, with plugin/display version **1.1.2**. The unchanged integrated Mira base remains `1.7.9-integrated`, upstream commit `b56f24a0e5fed86ce7decddf227e292672ebd857` (1.7.9 Beta 1). The retained installation validation targets Among Us `2026.9.29` (19.0.0). The local reference GameAssembly SHA-256 was checked again and matches `615A95C9E09B6FFD45570883CB8459311C2B457533A38B37ED1704D6205AEDF9`.
+
+The bundled MiraAPI, Reactor and CorsacCosmetics DLLs were byte-compared with the build references. The compatibility record's source commit identifies the code/compilation inputs; the final tag may add publication metadata only. The separate source ZIP is generated from that final tag tree. No newer game compatibility is inferred. Live multiplayer and Epic end-to-end testing were not performed for this release.

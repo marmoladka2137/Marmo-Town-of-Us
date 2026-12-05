@@ -46,7 +46,7 @@ public abstract class ArrowDeadBodyModifier(DeadBody deadBody, Color color, floa
 
     public override void FixedUpdate()
     {
-        if (DeadBody == null || DeadBody.gameObject == null || !DeadBody.gameObject.activeSelf)
+        if (!DeadBody || DeadBody.Reported || !DeadBody.gameObject.activeInHierarchy)
         {
             ModifierComponent!.RemoveModifier(this);
             return;

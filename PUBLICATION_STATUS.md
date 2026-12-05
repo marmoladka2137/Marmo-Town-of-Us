@@ -1,7 +1,7 @@
-# Publication status — 1.1.0 Beta
+# Publication status — 1.1.2
 
-Current publication: 2026-11-19. Game and launcher: **1.1.0 Beta**; file/assembly revision **1.1.0.19**.
+Prepared for the stable 1.1.2 release, 2026-12-05. Plugin/display version: **1.1.2**. Assembly/file version: **1.1.2.0**.
 
-[Download](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.0-beta). Extract the complete ZIP and run Marmo Town of Us.exe. The source commit for the launcher and the separate unchanged mod payload are recorded in installer-manifest.json. No Among Us executable is distributed.
+The release contains mod files and dependencies, with corresponding source supplied separately. Previous releases are preserved. No new launcher is provided.
 
-Combined source remains GPLv3; original MTOU graphics are Marmo / CC BY 4.0. Native Mira presentation resources retain their own rights. Resource-specific permission for upstream animations/audio is unverified; publication is not legal clearance. See LICENSE_AUDIT.md.
+Release validation and limitations: [release report](docs/RELEASE_1.1.2.md). GPLv3, identified Marmo artwork CC BY 4.0, and all third-party notices remain applicable. See LICENSE_AUDIT.md for unresolved asset-specific provenance/permission limitations; publication is not independent legal clearance.

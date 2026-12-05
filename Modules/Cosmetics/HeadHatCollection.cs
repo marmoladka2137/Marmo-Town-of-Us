@@ -92,5 +92,6 @@ public static class MtouInstallHeads
     {
         while (original.MoveNext()) yield return original.Current;
         HeadHatCollection.Install(manager);
+        MiniMarmoladaPet.Install(manager);
     }
 }

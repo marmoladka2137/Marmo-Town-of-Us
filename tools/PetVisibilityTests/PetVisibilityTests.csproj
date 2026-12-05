@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><NoWarn>CS9113</NoWarn></PropertyGroup><ItemGroup>
+<Compile Include="../../Modules/Cosmetics/MiniMarmoladaPet.cs" Link="MiniMarmoladaPet.cs"/>
+<Compile Include="../../Modules/Cosmetics/MiniMarmoladaPrefab.cs" Link="MiniMarmoladaPrefab.cs"/>
+<Compile Include="../../Modules/Cosmetics/MiniMarmoladaResourceMap.cs" Link="MiniMarmoladaResourceMap.cs"/>
+<Compile Include="../../Modules/Cosmetics/MiniMarmoladaBinding.cs" Link="MiniMarmoladaBinding.cs"/>
+<Compile Include="../../Modules/Cosmetics/MiniMarmoladaLayout.cs" Link="MiniMarmoladaLayout.cs"/>
+<Compile Include="../../Modules/Cosmetics/MiniMarmoladaWalk.cs" Link="MiniMarmoladaWalk.cs"/>
+<EmbeddedResource Include="../../Resources/MiniMarmolada/Frames.png" LogicalName="TouMarmo.Resources.MiniMarmolada.Frames.png"/>
+<EmbeddedResource Include="../../Resources/MiniMarmolada/Walk.png" LogicalName="TouMarmo.Resources.MiniMarmolada.Walk.png"/>
+<Compile Include="../../Modules/Cosmetics/MiniMarmoladaNativeModel.cs" Link="MiniMarmoladaNativeModel.cs"/>
+<Compile Include="../../Modules/Cosmetics/MiniMarmoladaShadow.cs" Link="MiniMarmoladaShadow.cs"/><Compile Include="../../Modules/Cosmetics/MiniMarmoladaGait.cs" Link="MiniMarmoladaGait.cs"/></ItemGroup></Project>

@@ -19,9 +19,9 @@ public sealed class TimeLordOptions : AbstractRoleOptionGroup<TimeLordRole>
     [ModdedNumberOption("TouOptionTimeLordRewindHistory", 1f, 15f, 0.5f, MiraNumberSuffixes.Seconds)]
     public float RewindHistorySeconds { get; set; } = 7.5f;
 
-    public ModdedNumberOption MaxUses { get; } = new("TouOptionTimeLordMaxUses", 3f, 0f, 15f, 1f, "∞", "∞", MiraNumberSuffixes.None, "0");
+    public ModdedNumberOption MaxUses { get; } = new("TouOptionTimeLordMaxUses", 3f, 0f, 31f, 1f, "∞", "∞", MiraNumberSuffixes.None, "0");
 
-    public ModdedNumberOption UsesPerTasks { get; } = new("TouOptionTimeLordUsesPerTasks", 3f, 0f, 15f, 1f, "Off", "#",
+    public ModdedNumberOption UsesPerTasks { get; } = new("TouOptionTimeLordUsesPerTasks", 3f, 0f, 30f, 1f, "Off", "#",
         MiraNumberSuffixes.None, "0")
     {
         Visible = () => OptionGroupSingleton<TimeLordOptions>.Instance.MaxUses.Value >= 0f

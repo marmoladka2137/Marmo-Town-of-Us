@@ -31,7 +31,7 @@ public sealed class MedusaOptions : AbstractRoleOptionGroup<MedusaRole>
         Visible = () => OptionGroupSingleton<MedusaOptions>.Instance.StoneGazeAvailable
     };
 
-    public ModdedNumberOption StoneGazeUses { get; set; } = new("TouOptionMedusaStoneGazeUses", 3f, 0f, 10f, 1f, MiraNumberSuffixes.None, zeroInfinity: true)
+    public ModdedNumberOption StoneGazeUses { get; set; } = new("TouOptionMedusaStoneGazeUses", 3f, 0f, 30f, 1f, MiraNumberSuffixes.None, zeroInfinity: true)
     {
         Visible = () => OptionGroupSingleton<MedusaOptions>.Instance.StoneGazeAvailable
     };

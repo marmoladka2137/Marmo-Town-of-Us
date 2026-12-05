@@ -26,6 +26,7 @@ public sealed class MinerPlaceVentButton : TownOfUsRoleButton<MinerRole>, IAfter
 
     public Vector2 VentSize { get; set; }
     public Vector3? SavedPos { get; set; }
+    private RoleBehaviour? placementRole;
 
     public override void CreateButton(Transform parent)
     {
@@ -70,19 +71,41 @@ public sealed class MinerPlaceVentButton : TownOfUsRoleButton<MinerRole>, IAfter
     protected override void OnClick()
     {
         SavedPos = PlayerControl.LocalPlayer.transform.position;
+        placementRole = PlayerControl.LocalPlayer.Data.Role;
+    }
+
+    public void CancelPlacement()
+    {
+        if (!SavedPos.HasValue) return;
+        SavedPos = null;
+        placementRole = null;
+        EffectActive = false;
+        SetTimer(Cooldown);
+    }
+
+    protected override void FixedUpdate(PlayerControl playerControl)
+    {
+        base.FixedUpdate(playerControl);
+        if (SavedPos.HasValue && !TouMarmo.Modules.DelayedPlacement.CanFinish(playerControl, placementRole))
+            CancelPlacement();
     }
 
     public override void OnEffectEnd()
     {
         base.OnEffectEnd();
 
+        var saved = SavedPos;
+        var ownerRole = placementRole;
+        SavedPos = null;
+        placementRole = null;
+        if (!saved.HasValue || !TouMarmo.Modules.DelayedPlacement.CanFinish(PlayerControl.LocalPlayer, ownerRole)) return;
+
         var id = GetNextVentId();
 
         var immediate = OptionGroupSingleton<MinerOptions>.Instance.MineVisibility == MineVisiblityOptions.Immediate;
 
-        MinerRole.RpcPlaceVent(PlayerControl.LocalPlayer, id, SavedPos!.Value, SavedPos.Value.z, immediate);
+        MinerRole.RpcPlaceVent(PlayerControl.LocalPlayer, id, saved.Value, saved.Value.z, immediate);
         TouAudio.PlaySound(TouAudio.MineSound);
-        SavedPos = null;
     }
 
     public static int GetNextVentId()

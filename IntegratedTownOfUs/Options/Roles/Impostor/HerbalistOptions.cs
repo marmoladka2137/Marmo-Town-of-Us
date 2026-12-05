@@ -13,11 +13,11 @@ public sealed class HerbalistOptions : AbstractRoleOptionGroup<HerbalistRole>
     [ModdedNumberOption("TouOptionHerbalistHerbCooldown", 10f, 90f, 2.5f, MiraNumberSuffixes.Seconds)]
     public float HerbCooldown { get; set; } = 30f;
 
-    public ModdedNumberOption MaxExposeUses { get; } = new("TouOptionHerbalistMaxExposeUses", 3f, 0f, 15f, 1f, "∞", "∞", MiraNumberSuffixes.None, "0");
+    public ModdedNumberOption MaxExposeUses { get; } = new("TouOptionHerbalistMaxExposeUses", 3f, 0f, 31f, 1f, "∞", "∞", MiraNumberSuffixes.None, "0");
 
-    public ModdedNumberOption MaxConfuseUses { get; } = new("TouOptionHerbalistMaxConfuseUses", 5f, 0f, 15f, 1f, "∞", "∞", MiraNumberSuffixes.None, "0");
+    public ModdedNumberOption MaxConfuseUses { get; } = new("TouOptionHerbalistMaxConfuseUses", 5f, 0f, 31f, 1f, "∞", "∞", MiraNumberSuffixes.None, "0");
 
-    public ModdedNumberOption MaxProtectUses { get; } = new("TouOptionHerbalistMaxProtectUses", 7f, 0f, 15f, 1f, "∞", "∞", MiraNumberSuffixes.None, "0");
+    public ModdedNumberOption MaxProtectUses { get; } = new("TouOptionHerbalistMaxProtectUses", 7f, 0f, 31f, 1f, "∞", "∞", MiraNumberSuffixes.None, "0");
 
     [ModdedNumberOption("TouOptionHerbalistConfuseDelay", 0.5f, 5f, 0.5f, MiraNumberSuffixes.Seconds)]
     public float ConfuseDelay{ get; set; } = 3f;

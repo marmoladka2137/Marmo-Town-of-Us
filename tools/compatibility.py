@@ -38,7 +38,7 @@ def render(rows):
     for r in rows:
         lines.append(f"| [{r['version']}](https://github.com/{REPO}/releases/tag/{r['tag']}) | {r['among_us']} ({r['store_version']}) | [{r['upstream']['version']}](https://github.com/AU-Avengers/TOU-Mira/releases/tag/{r['upstream']['tag']}) | {r['platforms']} | {r['verification']} |")
     lines += ['', 'Only the exact game builds above are documented targets. Other Among Us builds and platforms are unverified; a newer version is not automatically compatible.', '',
-              'ToU Mira is **integrated into MTOU**, not an additional plugin or a guarantee that separate ToU Mira clients can join. Do not install `TownOfUsMira.dll` alongside MTOU. Every player needs the same MTOU build. Launcher versions are independent of mod versions.', '',
+              'ToU Mira is **integrated into MTOU**, not an additional plugin or a guarantee that separate ToU Mira clients can join. Do not install `TownOfUsMira.dll` alongside MTOU. Every player needs the same MTOU build.', '',
               '[Evidence and release maintenance](docs/COMPATIBILITY.md).', END]
     return '\n'.join(lines)
 

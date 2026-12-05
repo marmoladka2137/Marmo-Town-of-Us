@@ -42,7 +42,7 @@ public static class BarszczEvents
         var sourcePosition = @event.Source.GetTruePosition();
         var farthest = PlayerControl.AllPlayerControls.ToArray()
             .Where(player => player != @event.Source && player.Data != null &&
-                             !player.Data.Disconnected && !player.HasDied())
+                             !player.Data.Disconnected && !player.HasDied() && !player.inVent && player.moveable && !player.IsInTargetingAnimState())
             .OrderByDescending(player => Vector2.Distance(sourcePosition, player.GetTruePosition()))
             .FirstOrDefault();
 
@@ -96,20 +96,24 @@ public static class BarszczEvents
     public static void RpcSwapPositions(PlayerControl barszcz, PlayerControl farthest,
         Vector2 barszczPosition, Vector2 farthestPosition)
     {
-        if (LobbyBehaviour.Instance || barszcz.Data.Role is not BarszczRole || barszcz.HasDied() ||
-            farthest == barszcz || farthest.HasDied())
+        if (!MarmoSession.InRound || !MarmoSession.Alive(barszcz) || !MarmoSession.Alive(farthest) ||
+            barszcz.Data.Role is not BarszczRole || farthest == barszcz || barszcz.inVent || farthest.inVent ||
+            barszcz.IsInTargetingAnimState() || farthest.IsInTargetingAnimState() || !farthest.moveable ||
+            !float.IsFinite(barszczPosition.x) || !float.IsFinite(barszczPosition.y) ||
+            !float.IsFinite(farthestPosition.x) || !float.IsFinite(farthestPosition.y) ||
+            Vector2.Distance(barszcz.GetTruePosition(),barszczPosition)>1f || Vector2.Distance(farthest.GetTruePosition(),farthestPosition)>1f)
         {
             return;
         }
 
         if (barszcz.AmOwner)
         {
-            barszcz.NetTransform.RpcSnapTo(farthestPosition);
+            barszcz.NetTransform.RpcSnapTo(farthestPosition + (Vector2)barszcz.transform.position - barszcz.GetTruePosition());
         }
 
         if (farthest.AmOwner)
         {
-            farthest.NetTransform.RpcSnapTo(barszczPosition);
+            farthest.NetTransform.RpcSnapTo(barszczPosition + (Vector2)farthest.transform.position - farthest.GetTruePosition());
         }
     }
 }

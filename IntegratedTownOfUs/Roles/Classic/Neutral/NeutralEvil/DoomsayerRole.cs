@@ -33,7 +33,7 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
         var playersAlive = PlayerControl.AllPlayerControls.ToArray()
             .Count(x => !x.HasDied() && !x.IsJailed() && x != Player);
         var completed = NumberOfGuesses;
-        var totalTasks = playersAlive < 3 ? 2 : (int)opts.DoomsayerGuessesToWin;
+        var totalTasks = TouMarmo.Modules.DynamicRequirements.Effective(opts.DoomsayerGuessesToWin);
         var colorbase = Color.yellow;
         var color = Color.yellow;
         if (completed <= 0)
@@ -97,7 +97,14 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
 
     public int NumberOfGuesses { get; set; }
     public int IncorrectGuesses { get; set; }
-    public bool AllGuessesCorrect { get; set; }
+    private bool earnedGuessWin;
+    public bool AllGuessesCorrect
+    {
+        get => earnedGuessWin || (Player && Player.Data && !Player.HasDied() &&
+            !OptionGroupSingleton<DoomsayerOptions>.Instance.DoomsayerGuessAllAtOnce &&
+            NumberOfGuesses >= TouMarmo.Modules.DynamicRequirements.Effective(OptionGroupSingleton<DoomsayerOptions>.Instance.DoomsayerGuessesToWin));
+        set => earnedGuessWin=value;
+    }
 
     [HideFromIl2Cpp] public List<PlayerControl> AllVictims { get; } = [];
 
@@ -108,7 +115,7 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
 
     public string RoleLongDescription =>
         MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}.TabDescription").Replace("<guessCount>",
-            $"{(int)OptionGroupSingleton<DoomsayerOptions>.Instance.DoomsayerGuessesToWin}");
+            $"{(int)TouMarmo.Modules.DynamicRequirements.Effective(OptionGroupSingleton<DoomsayerOptions>.Instance.DoomsayerGuessesToWin)}");
 
     public Color RoleColor => TownOfUsColors.Doomsayer;
     public ModdedRoleTeams Team => ModdedRoleTeams.Custom;
@@ -155,7 +162,7 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
             ? "TownOfUsMira.Role.Doomsayer.WikiDescription"
             : "TownOfUsMira.Role.DoomsayerWikiDescriptionIfCanObserve");
         return
-            shownDesc.Replace("<guessCount>", $"{(int)opts.DoomsayerGuessesToWin}") +
+            shownDesc.Replace("<guessCount>", $"{(int)TouMarmo.Modules.DynamicRequirements.Effective(opts.DoomsayerGuessesToWin)}") +
             MiscUtils.AppendOptionsText(GetType());
     }
 
@@ -473,8 +480,7 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
                 AllVictims.Add(victim);
             }
 
-            if (((NumberOfGuesses < 2 && playersAlive < 3) ||
-                 (NumberOfGuesses < (int)opts.DoomsayerGuessesToWin && playersAlive > 2)) &&
+            if ((NumberOfGuesses < TouMarmo.Modules.DynamicRequirements.Effective(opts.DoomsayerGuessesToWin)) &&
                 opts.DoomsayerGuessAllAtOnce)
             {
                 shapeMenu.Close();
@@ -541,7 +547,7 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
                     causeOfDeath: "Doomsayer");
             }
 
-            if (opts.DoomsayerGuessAllAtOnce || NumberOfGuesses == (int)opts.DoomsayerGuessesToWin)
+            if (opts.DoomsayerGuessAllAtOnce || NumberOfGuesses >= TouMarmo.Modules.DynamicRequirements.Effective(opts.DoomsayerGuessesToWin))
             {
                 meetingMenu?.HideButtons();
             }

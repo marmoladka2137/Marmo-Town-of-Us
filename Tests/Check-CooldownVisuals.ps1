@@ -53,3 +53,10 @@ $reference=Get-Content (Join-Path $Root 'Patches/AbilityVisualSizes.cs') -Raw
 if($reference -match 'OfType<EngineerFixButton>' -or $reference -notmatch 'var reference=hud.AbilityButton;' -or $reference -notmatch 'cooldownFontSize=sample.fontSize;'){throw 'Use the untouched native template that MiraAPI clones, not the already rendered Engineer button'}
 if($reference -notmatch 'nameof\(HudManager.Start\)' -or $reference -notmatch 'HarmonyPriority\(Priority.First\)' -or $reference -notmatch 'typographyReference != reference'){throw 'Capture native typography at HUD creation before custom buttons render; retain fallback for a new HUD'}
 'PASS original MiraAPI ability template captured before custom-button rendering; fixed size retained across frames.'
+
+$declaration=[regex]::Match($reference,'public const float CooldownTextScale\s*=.*?;').Value
+if(!$declaration){throw 'Missing shared cooldown scale'}
+Add-Type -TypeDefinition "public static class RequestedCooldownScale { $declaration }"
+$ratio=[RequestedCooldownScale]::CooldownTextScale/1.30
+if($ratio -lt .90 -or $ratio -gt .95){throw 'Cooldown reduction must be 5-10 percent'}
+'PASS production cooldown scale reduced by 8 percent from the previous 1.30 multiplier.'

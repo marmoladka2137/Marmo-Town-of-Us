@@ -3,10 +3,10 @@ using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.Attributes;
 using MiraAPI.GameOptions.OptionTypes;
 namespace TouMarmo.Options;
-public sealed class MeetingGuessingOptions : AbstractOptionGroup
+// Keep the type/property names so existing configuration values and presets survive.
+public sealed class MeetingGuessingOptions : AbstractRoleOptionGroup<TownOfUs.Roles.Neutral.PestilenceRole>
 {
-    public override string GroupName => "Meeting Guessing";
-    public override MenuCategory ParentMenu => MenuCategory.Game;
+    public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Pestilence", "Pestilence");
     public ModdedToggleOption PestilenceGuessable { get; } = new("Pestilence Can Be Guessed", false);
 }
 

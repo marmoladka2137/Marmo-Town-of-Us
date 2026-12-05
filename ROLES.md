@@ -18,7 +18,7 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 
 | Role | Ability | Goal | Origin |
 |---|---|---|---|
-| [Aurial](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/AurialRole.cs) | Sense nearby ability use. Very close use can reveal the player color. | Crew victory. | TOU Mira |
+| [Aurial](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/AurialRole.cs) | Sense nearby ability use at its location: green for Crew, red for Impostors and Neutrals. | Crew victory. | TOU Mira |
 | [Exorcist](Roles/ExorcistRole.cs) | Gather three bodies, or all available if fewer. Prayer reveals two living suspects (one real killer and one decoy) and the killer's role at the next meeting. | Crew victory. | MTOU |
 | [Forensic](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/ForensicRole.cs) | Inspect crime scenes and check players for evidence they were there. | Crew victory. | TOU Mira |
 | [Investigator](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/InvestigatorRole.cs) | Follow player footprints. Invisible players leave no visible trail. | Crew victory. | TOU Mira |
@@ -77,7 +77,7 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 | [Barkeeper](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/BarkeeperRole.cs) | Share drinks to roleblock players; spilled drinks can change movement speed. | Crew victory. | TOU Mira |
 | [Engineer](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/EngineerTouRole.cs) | Fix sabotages remotely and use vents. | Crew victory. | TOU Mira |
 | [Imitator](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/ImitatorRole.cs) | Copy a dead Crewmate role. Some roles are restricted when several Imitators are alive. | Crew victory. | TOU Mira |
-| [Plumber](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/PlumberRole.cs) | Drop nails into a nearby vent to trap eligible vent users. The trap disappears after triggering. | Crew victory. | ToU, reworked |
+| [Plumber](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/PlumberRole.cs) | Trap nearby vents with nails and flush players out of vents. | Crew victory. | ToU, reworked |
 | [Sentry](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/SentryRole.cs) | Place cameras and watch them like Security. | Crew victory. | TOU Mira |
 | [Transporter](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/TransporterRole.cs) | Swap the positions of two players, alive or dead. | Crew victory. | TOU Mira |
 | [Wladca](Roles/WladcaRole.cs) | Empower temporarily improves vision and resistance to Lights and Comms, as enabled in lobby settings. | Crew victory. | MTOU |
@@ -152,7 +152,7 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 | [Amnesiac](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/AmnesiacRole.cs) | Remember a dead player to take their role and win condition. | Follow your new role. | TOU Mira |
 | [Dirtek](Roles/SoulguardRole.cs) | An assigned player cannot be killed while you live. Your death kills them; you cannot be protected. | You and your target survive. | MTOU |
 | [Fairy](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/FairyRole.cs) | Protect your assigned target and share their victory. | Your target wins. | ToU, reworked |
-| [Gravedigger](Roles/GravediggerRole.cs) | Follow corpse arrows and bury nearby bodies. At a meeting, permanently inherit one buried role instead. | Bury the required bodies to win alone, or adopt the inherited role's victory condition. | MTOU |
+| [Gravedigger](Roles/GravediggerRole.cs) | Bury nearby bodies. At a meeting, permanently inherit one buried role instead. | Bury the required bodies to win alone, or adopt the inherited role's victory condition. | MTOU |
 | [Mercenary](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/MercenaryRole.cs) | Bribe players to gain access to their win conditions. | Win through a bribed player. | TOU Mira |
 | [Survivor](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/SurvivorRole.cs) | Stay alive; use vests to survive attacks. | Survive. | TOU Mira |
 
@@ -170,6 +170,7 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 
 | Role | Ability | Goal | Origin |
 |---|---|---|---|
+| [Pelican](Roles/PelicanRole.cs) | Select a nearby player, then move freely while Swallow activates. They stay playable but slow down. Reach the round target to eliminate them at the next meeting; dying frees them. | Standard Neutral Killing victory. | MTOU |
 | [Arsonist](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralKilling/ArsonistRole.cs) | Douse players, then ignite your marked targets. | Ignite the required survivors. | TOU Mira |
 | [Barszcz](Roles/BarszczRole.cs) | After a kill, swap with the farthest living player and reveal the body with an arrow to everyone. | Be the last killer alive. | MTOU |
 | [Glitch](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralKilling/GlitchRole.cs) | Hack players to block abilities, or mimic their appearance. | Be the last killer alive. | TOU Mira |

@@ -1302,7 +1302,7 @@ Killed [time]s ago.</string>
     <string name="TownOfUsMira.Role.Plumber">Plumber</string>
   <string name="TownOfUsMira.Role.Plumber.IntroBlurb">Kick out the pesky venters onboard</string>
   <string name="TownOfUsMira.Role.Plumber.MedDescription">Drop nails into a nearby vent to trap eligible vent users. The trap disappears after triggering.</string>
-  <string name="TownOfUsMira.Role.Plumber.TabDescription">Drop nails into a nearby vent to trap eligible vent users. The trap disappears after triggering.</string>
+  <string name="TownOfUsMira.Role.Plumber.TabDescription">Trap vents with nails. Vent Sense briefly points to vents used by other players after a configurable delay.</string>
   <string name="TownOfUsMira.Role.PlumberExtraTabText">Barricades Stay For [roundCount] Round(s)</string>
   <string name="TownOfUsMira.Role.PlumberExtraTabTextForever">Barricades Stay Forever</string>
   <string name="TownOfUsMira.Role.PlumberVentListTabText">Vents List</string>
@@ -1310,7 +1310,8 @@ Killed [time]s ago.</string>
   <string name="TownOfUsMira.Role.PlumberVentLabelTabText">[roomName] Vent</string>
   <string name="TownOfUsMira.Role.PlumberVentRoundsTabText">[roundsRemaining] Round(s) Remaining</string>
   <string name="TouNotifPlumberBlock">This vent will be blocked at the beginning of next round.</string>
-  <string name="TownOfUsMira.Role.Plumber.WikiDescription">Drop nails into a nearby vent to trap eligible vent users. The trap disappears after triggering.</string>
+  <string name="TownOfUsMira.Role.Plumber.WikiDescription">Drop nails into nearby vents. Each nail disappears after triggering. When Vent Sense Arrows is enabled, Vent Sense briefly points to a vent when another player enters, exits or moves to it, after the configured delay. It reveals the vent location, not the player. Meetings clear pending signals.</string>
+  <string name="TownOfUsMira.Role.PlumberVentSense.WikiDescription">When enabled in settings, a three-second arrow points to a vent used by another player after the configured delay. No name or role is revealed.</string>
   <string name="TownOfUsMira.Role.PlumberNail">Nail</string>
   <string name="TownOfUsMira.Role.PlumberNail.WikiDescription">Drop a nail into a nearby vent. Its next visitor consumes the nail and receives one hit. Repeated hits kill at the configured threshold and respect shields.</string>
   <string name="TownOfUsMira.Role.PlumberFlush">Flush</string>

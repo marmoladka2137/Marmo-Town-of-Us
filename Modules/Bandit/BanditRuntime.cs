@@ -1,4 +1,5 @@
 using System.Reflection;
+using TouMarmo.Modules.Performance;
 using AmongUs.GameOptions;
 using HarmonyLib;
 using MiraAPI.Events;
@@ -269,7 +270,7 @@ public static class BanditRuntime
 [HarmonyPatch]
 public static class BanditTeamPatch
 {
-    public static IEnumerable<MethodBase> TargetMethods()=>new[]{typeof(TownOfUs.TownOfUsPlugin).Assembly,typeof(BanditRole).Assembly}.SelectMany(a=>a.GetTypes())
+    public static IEnumerable<MethodBase> TargetMethods()=>StartupReflection.TypesFrom(typeof(TownOfUs.TownOfUsPlugin).Assembly,typeof(BanditRole).Assembly)
         .Where(t=>typeof(RoleBehaviour).IsAssignableFrom(t) && !t.ContainsGenericParameters)
         .Select(t=>t.GetProperty("Team",BindingFlags.Public|BindingFlags.Instance|BindingFlags.DeclaredOnly)?.GetMethod).Where(m=>m!=null).Cast<MethodBase>();
     [HarmonyPrefix] public static bool Prefix(RoleBehaviour __instance,ref ModdedRoleTeams __result)
@@ -278,7 +279,7 @@ public static class BanditTeamPatch
 [HarmonyPatch]
 public static class BanditWinGate
 {
-    public static IEnumerable<MethodBase> TargetMethods()=>new[]{typeof(TownOfUs.TownOfUsPlugin).Assembly,typeof(BanditRole).Assembly}.SelectMany(a=>a.GetTypes())
+    public static IEnumerable<MethodBase> TargetMethods()=>StartupReflection.TypesFrom(typeof(TownOfUs.TownOfUsPlugin).Assembly,typeof(BanditRole).Assembly)
         .Where(t=>typeof(RoleBehaviour).IsAssignableFrom(t) && !t.ContainsGenericParameters)
         .SelectMany(t=>t.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.DeclaredOnly))
         .Where(m=>(m.Name=="WinConditionMet" || m.Name=="get_MetWinCon") && m.ReturnType==typeof(bool));
@@ -288,7 +289,7 @@ public static class BanditWinGate
 [HarmonyPatch]
 public static class BanditDidWinPatch
 {
-    public static IEnumerable<MethodBase> TargetMethods()=>new[]{typeof(TownOfUs.TownOfUsPlugin).Assembly,typeof(BanditRole).Assembly,typeof(RoleBehaviour).Assembly}.SelectMany(a=>a.GetTypes())
+    public static IEnumerable<MethodBase> TargetMethods()=>StartupReflection.TypesFrom(typeof(TownOfUs.TownOfUsPlugin).Assembly,typeof(BanditRole).Assembly,typeof(RoleBehaviour).Assembly)
         .Where(t=>typeof(RoleBehaviour).IsAssignableFrom(t) && !t.ContainsGenericParameters)
         .SelectMany(t=>t.GetMethods(BindingFlags.Public|BindingFlags.Instance|BindingFlags.DeclaredOnly))
         .Where(m=>m.Name=="DidWin" && m.ReturnType==typeof(bool));
@@ -310,7 +311,7 @@ public static class BanditRoleChangeGuard
 [HarmonyPatch]
 public static class BanditAlignmentPatch
 {
-    public static IEnumerable<MethodBase> TargetMethods()=>new[]{typeof(TownOfUs.TownOfUsPlugin).Assembly,typeof(BanditRole).Assembly}.SelectMany(a=>a.GetTypes())
+    public static IEnumerable<MethodBase> TargetMethods()=>StartupReflection.TypesFrom(typeof(TownOfUs.TownOfUsPlugin).Assembly,typeof(BanditRole).Assembly)
         .Where(t=>typeof(RoleBehaviour).IsAssignableFrom(t) && !t.ContainsGenericParameters)
         .Select(t=>t.GetProperty("RoleAlignment",BindingFlags.Public|BindingFlags.Instance|BindingFlags.DeclaredOnly)?.GetMethod).Where(m=>m!=null).Cast<MethodBase>();
     [HarmonyPrefix] public static bool Prefix(RoleBehaviour __instance,ref RoleAlignment __result)
@@ -319,7 +320,7 @@ public static class BanditAlignmentPatch
 [HarmonyPatch]
 public static class BanditKillAccessPatch
 {
-    public static IEnumerable<MethodBase> TargetMethods()=>new[]{typeof(RoleBehaviour).Assembly,typeof(TownOfUs.TownOfUsPlugin).Assembly,typeof(BanditRole).Assembly}.SelectMany(a=>a.GetTypes())
+    public static IEnumerable<MethodBase> TargetMethods()=>StartupReflection.TypesFrom(typeof(RoleBehaviour).Assembly,typeof(TownOfUs.TownOfUsPlugin).Assembly,typeof(BanditRole).Assembly)
         .Where(t=>typeof(RoleBehaviour).IsAssignableFrom(t) && !t.ContainsGenericParameters)
         .Select(t=>t.GetProperty("CanUseKillButton",BindingFlags.Public|BindingFlags.Instance|BindingFlags.DeclaredOnly)?.GetMethod).Where(m=>m!=null).Cast<MethodBase>();
     [HarmonyPostfix] public static void Postfix(RoleBehaviour __instance,ref bool __result)

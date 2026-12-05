@@ -719,6 +719,7 @@ public static class TouAssets
 
     public static void Initialize()
     {
+        using var startupTiming=TouMarmo.Modules.Performance.StartupTimings.Begin("asset-initialization");
         MeetingAbilityHolder.TryInit();
         AbilityHolder.TryInit();
         RoleBannerHolder.TryInit();

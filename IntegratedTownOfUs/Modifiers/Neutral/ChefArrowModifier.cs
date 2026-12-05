@@ -35,7 +35,10 @@ public sealed class ChefArrowModifier(DeadBody deadBody, Color color) : TimedMod
     public override void FixedUpdate()
     {
         base.FixedUpdate();
-        if (DeadBody == null)
+        if (!Player || !Player.Data || Player.Data.Disconnected || Player.HasDied() ||
+            Player.Data.Role is not TownOfUs.Roles.Neutral.ChefRole ||
+            !OptionGroupSingleton<ChefOptions>.Instance.ChefArrows ||
+            !DeadBody || DeadBody.Reported || !DeadBody.gameObject.activeInHierarchy)
         {
             ModifierComponent!.RemoveModifier(this);
             return;

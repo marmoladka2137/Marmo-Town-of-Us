@@ -36,7 +36,7 @@ public static class ExorcistRuntime
     }
     private static readonly Dictionary<byte, State> States = new();
     private static readonly Dictionary<byte, byte> Carriers = new();
-    private static State For(PlayerControl p)
+    public static State For(PlayerControl p)
     {
         if (!States.TryGetValue(p.PlayerId, out var s)) States[p.PlayerId] = s = new();
         return s;

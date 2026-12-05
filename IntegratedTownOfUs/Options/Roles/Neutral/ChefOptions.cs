@@ -1,4 +1,4 @@
-﻿using MiraAPI.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.Attributes;
 using MiraAPI.GameOptions.OptionTypes;
 using MiraAPI.Utilities;
@@ -19,7 +19,7 @@ public sealed class ChefOptions : AbstractRoleOptionGroup<ChefRole>
     [ModdedToggleOption("TouOptionChefLinkedCooldowns")]
     public bool ResetCooldowns { get; set; } = true;
 
-    [ModdedNumberOption("TouOptionChefServingAmount", 2f, 5f)]
+    [ModdedNumberOption("TouOptionChefServingAmount", 1f, 30f)]
     public float ServingsNeeded { get; set; } = 3f;
 
     public ModdedNumberOption SideEffectDuration { get; set; } =

@@ -87,8 +87,8 @@ public static class BigBrainButtonPatch
         {
             AccessTools.Method(typeof(CustomActionButton),nameof(CustomActionButton.ClickHandler))
         };
-        foreach(var assembly in new[]{typeof(TownOfUsTargetButton<>).Assembly,typeof(BigBrainButtonPatch).Assembly})
-            foreach(var type in assembly.GetTypes().Where(t=>!t.ContainsGenericParameters && typeof(CustomActionButton<PlayerControl>).IsAssignableFrom(t)))
+        foreach(var type in TouMarmo.Modules.Performance.StartupReflection.TypesFrom(typeof(TownOfUsTargetButton<>).Assembly,typeof(BigBrainButtonPatch).Assembly)
+            .Where(t=>!t.ContainsGenericParameters && typeof(CustomActionButton<PlayerControl>).IsAssignableFrom(t)))
             {
                 var method=type.GetMethod(nameof(CustomActionButton.ClickHandler), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
                 if(method!=null) methods.Add(method);
@@ -120,6 +120,6 @@ public static class NewModifierGuessPatch
 {
     [HarmonyPostfix] public static void Postfix(BaseModifier baseModifier,ref bool __result)
     {
-        if(baseModifier is BigBrainModifier or TripleShotModifier or SimpModifier) __result=true;
+        if(baseModifier is BigBrainModifier or TripleShotModifier or SimpModifier or SwapModifier) __result=true;
     }
 }

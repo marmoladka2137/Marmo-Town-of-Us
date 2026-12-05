@@ -268,7 +268,7 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
     #pragma warning restore S2325
     public static void UpdateCamouflageComms()
     {
-        var isActive = HudManagerPatches.CommsSaboActive();
+        var isActive = HudManagerPatches.CommsSaboActive() && !TouMarmo.Roles.WladcaRole.IgnoreCamouflageComms;
         if (PlayerControl.LocalPlayer.IsHysteria())
         {
             return;
@@ -466,7 +466,7 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
                     player.cosmetics.colorBlindText.enabled = true;
                 }
 
-                if (!localDead && !player.AmOwner && PlayerControl.LocalPlayer.Data.Role is TouMarmo.Roles.SoulguardRole &&
+                if (!localDead && !player.AmOwner && PlayerControl.LocalPlayer.Data.Role is (TouMarmo.Roles.SoulguardRole or TouMarmo.Roles.WladcaRole { HasCommsImmunity: false }) &&
                     HudManagerPatches.CommsSaboActive())
                 {
                     playerName = string.Empty;

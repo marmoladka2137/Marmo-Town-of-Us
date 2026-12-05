@@ -130,6 +130,7 @@ public static class ModCompatibility
 
     public static void Initialize()
     {
+        using var startupTiming=TouMarmo.Modules.Performance.StartupTimings.Begin("compatibility");
         InitApiExposing();
         InitBetterAmongUs();
         InitSubmerged();
@@ -151,6 +152,8 @@ public static class ModCompatibility
         }
 
         InternalModList = sBuilder.ToString();
+        startupTiming.Dispose();
+        TouMarmo.Modules.Performance.StartupTimings.Report(message=>Info(message));
     }
 
     private static void InitApiExposing()
@@ -314,6 +317,7 @@ public static class ModCompatibility
     };
     public static void InitCorsac()
     {
+        using var startupTiming=TouMarmo.Modules.Performance.StartupTimings.Begin("cosmetics-registration");
         if (TownOfUsPlugin.AutoDownloadCosmetics.Value)
         {
             Message("Attempting to add ToU Cosmetics and Pets.");

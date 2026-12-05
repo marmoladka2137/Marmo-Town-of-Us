@@ -18,7 +18,7 @@ public static class PhysicsHelpers {public static bool Wall;public static int Ma
 $code+='public static class ProductionRange {'+$method+'}'
 $code+=@'
 public static class RangeTests {
- public static int Run(){int n=0;var p=new PlayerControl();var vent=new Vent();
+ public static int Run(){int n=0;var p=new PlayerControl();var vent=new Vent();p.Position=new Vector2(10,10);
   vent.transform.position=new Vector2(.5f,0);
   if(!ProductionRange.InRange(p,vent))throw new Exception("Vent/prop must not block its own interaction");n++;
   if(PhysicsHelpers.Mask!=Constants.ShipOnlyMask)throw new Exception("Use vanilla vent wall mask");n++;

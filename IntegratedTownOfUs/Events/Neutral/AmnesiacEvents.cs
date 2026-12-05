@@ -7,6 +7,7 @@ using MiraAPI.Roles;
 using Reactor.Utilities;
 using TownOfUs.Events.TouEvents;
 using TownOfUs.Modifiers.Neutral;
+using TownOfUs.Modules;
 using TownOfUs.Options.Roles.Neutral;
 using TownOfUs.Roles.Neutral;
 using UnityEngine;
@@ -54,7 +55,7 @@ public static class AmnesiacEvents
                 continue;
             }
 
-            var arrowModifiers = amne.GetModifiers<AmnesiacArrowModifier>();
+            var arrowModifiers = amne.GetModifiers<AmnesiacArrowModifier>().ToArray();
             foreach (var arrowMod in arrowModifiers)
             {
                 if (arrowMod.DeadBody != null && arrowMod.DeadBody.ParentId == cleanedBody.ParentId)
@@ -67,9 +68,16 @@ public static class AmnesiacEvents
 
     private static IEnumerator CoCreateArrow(PlayerControl target)
     {
+        if (!target || !target.Data) yield break;
+        var ship = ShipStatus.Instance;
+        var generation = BodyArrowLifecycle.Generation;
+        var targetId = target.PlayerId;
         yield return new WaitForSeconds(OptionGroupSingleton<AmnesiacOptions>.Instance.RememberArrowDelay.Value);
 
-        var deadBody = Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == target.PlayerId);
+        if (!BodyArrowLifecycle.CanCreate(ship, generation) || !target || !target.Data ||
+            target.Data.Disconnected || !target.HasDied() || !OptionGroupSingleton<AmnesiacOptions>.Instance.RememberArrows) yield break;
+        var deadBody = Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x =>
+            x && x.gameObject.activeInHierarchy && !x.Reported && x.ParentId == targetId);
 
         if (deadBody == null)
         {
@@ -78,7 +86,7 @@ public static class AmnesiacEvents
 
         foreach (var amne in CustomRoleUtils.GetActiveRolesOfType<AmnesiacRole>().Select(x => x.Player))
         {
-            if (amne.AmOwner)
+            if (amne && amne.Data && !amne.Data.Disconnected && !amne.HasDied() && amne.AmOwner)
             {
                 amne.AddModifier<AmnesiacArrowModifier>(deadBody, Color.white);
             }

@@ -1,8 +1,6 @@
 using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Utilities;
-using Reactor.Utilities;
-using System.Collections;
 using TownOfUs.Modules;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
@@ -56,16 +54,9 @@ public sealed class SentryPlaceCameraButton : TownOfUsRoleButton<SentryRole>, IA
         return UsesLeft > 0;
     }
 
-    public bool PlacementInProgress =>
-        EffectActive ||
-        SavedPos.HasValue ||
-        _pendingPlacement ||
-        placementCoroutine != null;
-
+    public bool PlacementInProgress => EffectActive || SavedPos.HasValue;
     public Vector3? SavedPos { get; set; }
-    private const float MaxPlacementDistance = 0.5f; private IEnumerator? placementCoroutine;
-    private bool _pendingPlacement;
-    private bool _refundApplied;
+    private RoleBehaviour? placementRole;
     private static float _lastMaxPlacedNotifyTime;
 
     private static bool IsAtMaxPlaced(SentryOptions options)
@@ -201,133 +192,48 @@ public sealed class SentryPlaceCameraButton : TownOfUsRoleButton<SentryRole>, IA
 
     protected override void OnClick()
     {
-        var options = OptionGroupSingleton<SentryOptions>.Instance;
-        var afterMeeting = options.DeployedCamerasVisibility is SentryDeployedCamerasVisibility.AfterMeeting;
-        var canMove = options.CanMoveWhilePlacingCameras.Value;
-
-        if (!afterMeeting || canMove)
-        {
-            SavedPos = PlayerControl.LocalPlayer.transform.position;
-            return;
-        }
-
-        _pendingPlacement = true;
-        _refundApplied = false;
         SavedPos = PlayerControl.LocalPlayer.transform.position;
-        if (placementCoroutine != null)
-        {
-            Coroutines.Stop(placementCoroutine);
-        }
-        placementCoroutine = Coroutines.Start(PlaceCameraCoroutine());
+        placementRole = PlayerControl.LocalPlayer.Data.Role;
     }
 
-    private IEnumerator PlaceCameraCoroutine()
+    public void CancelPlacement()
     {
-        var startPos = SavedPos!.Value;
-        yield return new WaitForSeconds(EffectDuration);
-
-        if (SavedPos.HasValue && _pendingPlacement)
-        {
-            var distance = Vector2.Distance(PlayerControl.LocalPlayer.transform.position, startPos);
-            if (distance <= MaxPlacementDistance)
-            {
-                var newPos = SavedPos.GetValueOrDefault();
-                var vec2 = new Vector2(newPos.x, newPos.y);
-                SentryRole.RpcPlaceCamera(PlayerControl.LocalPlayer, vec2);
-                SentryRole.RpcRevealCamera(PlayerControl.LocalPlayer, vec2, newPos.z);
-                TouAudio.PlaySound(TouAudio.SentryPlaceSound);
-                RefreshPortableButtons();
-            }
-            else
-            {
-                if (LimitedUses && !_refundApplied)
-                {
-                    _refundApplied = true;
-                    UsesLeft++;
-                    SetUses(UsesLeft);
-                }
-
-                EffectActive = false;
-                Timer = 0f;
-            }
-            SavedPos = null;
-        }
-        _pendingPlacement = false;
-        placementCoroutine = null;
+        if (!SavedPos.HasValue) return;
+        SavedPos = null;
+        placementRole = null;
+        EffectActive = false;
+        SetTimer(Cooldown);
     }
 
     protected override void FixedUpdate(PlayerControl playerControl)
     {
         base.FixedUpdate(playerControl);
-
-        var options = OptionGroupSingleton<SentryOptions>.Instance;
-        var afterMeeting = options.DeployedCamerasVisibility is SentryDeployedCamerasVisibility.AfterMeeting;
-        if (!afterMeeting || options.CanMoveWhilePlacingCameras.Value)
-        {
-            return;
-        }
-
-        if (SavedPos.HasValue && placementCoroutine != null && _pendingPlacement)
-        {
-            var distance = Vector2.Distance(playerControl.transform.position, SavedPos.Value);
-            if (distance > MaxPlacementDistance)
-            {
-                Coroutines.Stop(placementCoroutine);
-                placementCoroutine = null;
-                _pendingPlacement = false;
-
-                if (LimitedUses && !_refundApplied)
-                {
-                    _refundApplied = true;
-                    UsesLeft++;
-                    SetUses(UsesLeft);
-                }
-
-                EffectActive = false;
-                Timer = 0f;
-                SavedPos = null;
-            }
-        }
+        if (SavedPos.HasValue && !TouMarmo.Modules.DelayedPlacement.CanFinish(playerControl, placementRole))
+            CancelPlacement();
     }
 
     public override void OnEffectEnd()
     {
         base.OnEffectEnd();
+        var saved = SavedPos;
+        var ownerRole = placementRole;
+        // Consume the pending position before emitting RPCs: completion is once-only.
+        SavedPos = null;
+        placementRole = null;
+        if (!saved.HasValue || !TouMarmo.Modules.DelayedPlacement.CanFinish(PlayerControl.LocalPlayer, ownerRole)) return;
 
-        var options = OptionGroupSingleton<SentryOptions>.Instance;
-        var afterMeeting = options.DeployedCamerasVisibility is SentryDeployedCamerasVisibility.AfterMeeting;
-        if (afterMeeting && !options.CanMoveWhilePlacingCameras.Value)
-        {
-            return;
-        }
-
-        if (!SavedPos.HasValue)
-        {
-            return;
-        }
-
-        var pos = SavedPos.Value;
+        var pos = saved.Value;
         var pos2D = new Vector2(pos.x, pos.y);
         SentryRole.RpcPlaceCamera(PlayerControl.LocalPlayer, pos2D);
         SentryRole.RpcRevealCamera(PlayerControl.LocalPlayer, pos2D, pos.z);
         TouAudio.PlaySound(TouAudio.SentryPlaceSound);
-        SavedPos = null;
         RefreshPortableButtons();
     }
 
     private static void RefreshPortableButtons()
     {
-        try
-        {
-            var role = PlayerControl.LocalPlayer?.Data?.Role as SentryRole;
-            if (role == null) return;
-
-            CustomButtonSingleton<SentryPortableCameraButton>.Instance.SetActive(true, role);
-            CustomButtonSingleton<SentryPortableCameraSecondaryButton>.Instance.SetActive(true, role);
-        }
-        catch
-        {
-            // Ignored: Button refresh may fail if role is null or buttons don't exist
-        }
+        if (PlayerControl.LocalPlayer?.Data?.Role is not SentryRole role) return;
+        CustomButtonSingleton<SentryPortableCameraButton>.Instance.SetActive(true, role);
+        CustomButtonSingleton<SentryPortableCameraSecondaryButton>.Instance.SetActive(true, role);
     }
 }

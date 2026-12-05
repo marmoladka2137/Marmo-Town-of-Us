@@ -12,7 +12,7 @@ public sealed class JailorOptions : AbstractRoleOptionGroup<JailorRole>
     [ModdedNumberOption("TouOptionJailorJailCooldown", 1f, 30f, 1f, MiraNumberSuffixes.Seconds)]
     public float JailCooldown { get; set; } = 20f;
 
-    [ModdedNumberOption("TouOptionJailorMaxExecutes", 1f, 5f, 1f, MiraNumberSuffixes.None, "0")]
+    [ModdedNumberOption("TouOptionJailorMaxExecutes", 1f, 30f, 1f, MiraNumberSuffixes.None, "0")]
     public float MaxExecutes { get; set; } = 3f;
 
     [ModdedToggleOption("TouOptionJailorJailInARow")]

@@ -10,7 +10,7 @@ public sealed class BomberOptions : AbstractRoleOptionGroup<BomberRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Bomber", "Bomber");
 
-    [ModdedNumberOption("TouOptionBomberBombUsesPerGame", 0f, 15f, 1f, MiraNumberSuffixes.None, "0", true)]
+    [ModdedNumberOption("TouOptionBomberBombUsesPerGame", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxBombs { get; set; } = 3f;
 
     [ModdedNumberOption("TouOptionBomberDetonateDelay", 1f, 15f, 1f, MiraNumberSuffixes.Seconds)]
@@ -19,7 +19,7 @@ public sealed class BomberOptions : AbstractRoleOptionGroup<BomberRole>
     [ModdedNumberOption("TouOptionBomberDetonateRadius", 0.05f, 1f, 0.05f, MiraNumberSuffixes.Distance, "0.00")]
     public float DetonateRadius { get; set; } = 0.25f;
 
-    [ModdedNumberOption("TouOptionBomberMAxKillsInDetonation", 1f, 15f, 1f, MiraNumberSuffixes.None, "0")]
+    [ModdedNumberOption("TouOptionBomberMAxKillsInDetonation", 1f, 30f, 1f, MiraNumberSuffixes.None, "0")]
     public float MaxKillsInDetonation { get; set; } = 5f;
 
     [ModdedToggleOption("TouOptionBomberAllImpostorsSeeBomb")]

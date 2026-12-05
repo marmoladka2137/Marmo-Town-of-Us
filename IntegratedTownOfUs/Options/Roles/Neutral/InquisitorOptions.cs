@@ -29,13 +29,13 @@ public sealed class InquisitorOptions : AbstractRoleOptionGroup<InquisitorRole>
         };
 
     public ModdedNumberOption MaxUses { get; set; } =
-        new("TouOptionInquisitorMaxInquiries", 5f, 0f, 15f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)
+        new("TouOptionInquisitorMaxInquiries", 5f, 0f, 30f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)
         {
             Visible = () => !OptionGroupSingleton<InquisitorOptions>.Instance.CantInquire
         };
 
     public ModdedNumberOption AmountOfHeretics { get; set; } =
-        new("TouOptionInquisitorHereticAmount", 3f, 3f, 5f, 1f, MiraNumberSuffixes.None, "0");
+        new("TouOptionInquisitorHereticAmount", 3f, 1f, 30f, 1f, MiraNumberSuffixes.None, "0");
 
     [ModdedToggleOption("TouOptionNeutAnonymousVictoryWin")]
     public bool InquisAnonymizeWin { get; set; } = false;

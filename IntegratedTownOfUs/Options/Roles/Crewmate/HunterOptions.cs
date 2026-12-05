@@ -19,10 +19,10 @@ public sealed class HunterOptions : AbstractRoleOptionGroup<HunterRole>
     [ModdedNumberOption("TouOptionHunterStalkDuration", 5f, 60f, 2.5f, MiraNumberSuffixes.Seconds)]
     public float HunterStalkDuration { get; set; } = 25f;
 
-    public ModdedNumberOption StalkUses { get; } = new("TouOptionHunterStalkUses", 5f, 0f, 30f, 1f, "0", "∞",
+    public ModdedNumberOption StalkUses { get; } = new("TouOptionHunterStalkUses", 5f, 0f, 31f, 1f, "0", "∞",
         MiraNumberSuffixes.None, "0");
 
-    public ModdedNumberOption StalkPerTasks { get; } = new("TouOptionHunterStalksPerTasks", 1f, 0f, 15f, 1f, "Off", "#",
+    public ModdedNumberOption StalkPerTasks { get; } = new("TouOptionHunterStalksPerTasks", 1f, 0f, 30f, 1f, "Off", "#",
         MiraNumberSuffixes.None, "0")
     {
         Visible = () => OptionGroupSingleton<HunterOptions>.Instance.StalkUses != -1

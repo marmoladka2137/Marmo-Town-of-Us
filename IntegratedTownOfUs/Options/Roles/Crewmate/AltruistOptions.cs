@@ -25,7 +25,7 @@ public sealed class AltruistOptions : AbstractRoleOptionGroup<AltruistRole>
             MiraNumberSuffixes.Seconds);
 
     public ModdedNumberOption MaxRevives { get; } =
-        new("TouOptionAltruistMaxRevives", 2f, 1f, 5f, 1f, MiraNumberSuffixes.None, "0")
+        new("TouOptionAltruistMaxRevives", 2f, 1f, 30f, 1f, MiraNumberSuffixes.None, "0")
         {
             Visible = () => !OptionGroupSingleton<AltruistOptions>.Instance.KillOnStartRevive.Value
         };

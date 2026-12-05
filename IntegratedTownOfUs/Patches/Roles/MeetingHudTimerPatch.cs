@@ -65,10 +65,10 @@ public static class MeetingHudTimerPatch
                 var doomOpt = OptionGroupSingleton<DoomsayerOptions>.Instance;
                 newText = "\n" + (doomOpt.DoomsayerGuessAllAtOnce
                     ? MiraLocaleManager.Get("TownOfUsMira.Role.DoomsayerGuessAllAtOnce").Replace("<amount>",
-                        ((int)doomOpt.DoomsayerGuessesToWin).ToString(TownOfUsPlugin.Culture))
+                        (TouMarmo.Modules.DynamicRequirements.Effective(doomOpt.DoomsayerGuessesToWin)).ToString(TownOfUsPlugin.Culture))
                     : MiraLocaleManager.Get("TownOfUsMira.Role.DoomsayerSuccessfulGuesses")
                         .Replace("<current>", doom.NumberOfGuesses.ToString(TownOfUsPlugin.Culture)).Replace("<total>",
-                            ((int)doomOpt.DoomsayerGuessesToWin).ToString(TownOfUsPlugin.Culture)));
+                            (TouMarmo.Modules.DynamicRequirements.Effective(doomOpt.DoomsayerGuessesToWin)).ToString(TownOfUsPlugin.Culture)));
                 break;
             case VigilanteRole vigi:
                 newText =

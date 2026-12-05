@@ -9,7 +9,7 @@ public sealed class JanitorOptions : AbstractRoleOptionGroup<JanitorRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Janitor", "Janitor");
 
-    [ModdedNumberOption("TouOptionJanitorCleanUsesPerGame", 0f, 15f, 5f, MiraNumberSuffixes.None, "0", true)]
+    [ModdedNumberOption("TouOptionJanitorCleanUsesPerGame", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxClean { get; set; } = 0f;
 
     [ModdedNumberOption("TouOptionJanitorCleanCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]

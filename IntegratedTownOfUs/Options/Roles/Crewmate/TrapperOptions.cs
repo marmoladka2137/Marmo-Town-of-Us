@@ -16,7 +16,7 @@ public sealed class TrapperOptions : AbstractRoleOptionGroup<TrapperRole>
     [ModdedNumberOption("TouOptionTrapperMinAmountOfTimeInTrap", 0f, 15f, 0.5f, MiraNumberSuffixes.Seconds)]
     public float MinAmountOfTimeInTrap { get; set; } = 5f;
 
-    [ModdedNumberOption("TouOptionTrapperMaxNumberOfTraps", 0f, 15f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
+    [ModdedNumberOption("TouOptionTrapperMaxNumberOfTraps", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
     public float MaxTraps { get; set; } = 5f;
 
     [ModdedNumberOption("TouOptionTrapperTrapSize", 0.05f, 1f, 0.05f, MiraNumberSuffixes.Multiplier, "0.00")]
@@ -30,6 +30,6 @@ public sealed class TrapperOptions : AbstractRoleOptionGroup<TrapperRole>
         Visible = () => !OptionGroupSingleton<TrapperOptions>.Instance.TrapsRemoveOnNewRound
     };
 
-    [ModdedNumberOption("TouOptionTrapperMinimumNumberOfRoles", 1f, 15f)]
+    [ModdedNumberOption("TouOptionTrapperMinimumNumberOfRoles", 1f, 30f)]
     public float MinAmountOfPlayersInTrap { get; set; } = 3f;
 }

@@ -15,7 +15,7 @@ public sealed class FairyOptions : AbstractRoleOptionGroup<FairyRole>
     [ModdedNumberOption("TouOptionFairyDuration", 5f, 15f, 1f, MiraNumberSuffixes.Seconds)]
     public float ProtectDuration { get; set; } = 10f;
 
-    [ModdedNumberOption("TouOptionFairyMaxProtects", 0f, 15, 1, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
+    [ModdedNumberOption("TouOptionFairyMaxProtects", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
     public float MaxProtects { get; set; } = 5;
 
     [ModdedToggleOption("TouOptionFairyGetMoreUsesFromCompletingTasks")]

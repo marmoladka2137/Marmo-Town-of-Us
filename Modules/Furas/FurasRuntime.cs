@@ -99,6 +99,7 @@ public static class FurasRuntime
                 if (owner.lightSource)
                 {
                     owner.lightSource.transform.SetParent(owner.transform, false);
+                    owner.lightSource.transform.localPosition=Vector3.zero;
                     owner.lightSource.Initialize(owner.Collider.offset / 2f);
                 }
             }
@@ -220,7 +221,7 @@ public static class FurasRuntime
         try
         {
             s.View = obj.AddComponent<FurasPetView>();
-            s.Animation = new FurasPetAnimation(obj.transform, FurasAssets.Pet.LoadAsset(), owner.AmOwner || Options.VisiblePet.Value);
+            s.Animation = new FurasPetAnimation(obj.transform, FurasAssets.Pet.LoadAsset(), owner.AmOwner || Options.VisiblePet.Value, owner.AmOwner);
         }
         catch (Exception error)
         {

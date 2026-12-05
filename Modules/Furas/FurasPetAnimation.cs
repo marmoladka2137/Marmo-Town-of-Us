@@ -10,16 +10,17 @@ public sealed class FurasPetAnimation : IDisposable
     private readonly GameObject visual;
     private readonly SpriteRenderer renderer;
     private readonly bool allowed;
+    private readonly bool localOwner;
     private float walkDistance;
     private float stationaryTime;
     private bool disposed;
 
-    public FurasPetAnimation(Transform root, Sprite sprite, bool visible)
+    public FurasPetAnimation(Transform root, Sprite sprite, bool visible, bool owned = false)
     {
         visual = new GameObject("FurasWalkingFox");
         visual.transform.SetParent(root, false);
         visual.transform.localScale = Vector3.one * 0.52f;
-        allowed = visible;
+        allowed = visible; localOwner = owned;
         renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         renderer.enabled = visible;
@@ -32,7 +33,7 @@ public sealed class FurasPetAnimation : IDisposable
         if (disposed || !visual) return;
         var local = PlayerControl.LocalPlayer;
         bool inSight = allowed && local && local.Data && ShipStatus.Instance;
-        if (inSight && !local!.HasDied())
+        if (inSight && !localOwner && !local!.HasDied())
         {
             var origin = local.lightSource ? (Vector2)local.lightSource.transform.position : local.GetTruePosition();
             var position = (Vector2)visual.transform.parent.position;

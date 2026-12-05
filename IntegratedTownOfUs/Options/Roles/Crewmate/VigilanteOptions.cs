@@ -11,7 +11,7 @@ public sealed class VigilanteOptions : AbstractRoleOptionGroup<VigilanteRole>, I
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Vigilante", "Vigilante");
 
-    [ModdedNumberOption("TouOptionVigilanteNumberOfGuesses", 1f, 15f)]
+    [ModdedNumberOption("TouOptionVigilanteNumberOfGuesses", 1f, 30f)]
     public float VigilanteKills { get; set; } = 5f;
 
     [ModdedToggleOption("TouOptionVigilanteCanGuessMoreThanOncePerMeeting")]
@@ -31,7 +31,7 @@ public sealed class VigilanteOptions : AbstractRoleOptionGroup<VigilanteRole>, I
     [ModdedToggleOption("TouOptionVigilanteCanGuessAlliances")]
     public bool VigilanteGuessAlliances { get; set; } = true;
 
-    [ModdedNumberOption("TouOptionVigilanteSafeShotsAvailable", 0f, 3f, 1f, MiraNumberSuffixes.None, "0")]
+    [ModdedNumberOption("TouOptionVigilanteSafeShotsAvailable", 0f, 30f, 1f, MiraNumberSuffixes.None, "0")]
     public float MultiShots { get; set; } = 3;
     
     public IReadOnlySet<StringNames> WikiHiddenOptionKeys =>

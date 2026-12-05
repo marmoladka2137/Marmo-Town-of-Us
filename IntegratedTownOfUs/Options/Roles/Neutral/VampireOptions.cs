@@ -14,7 +14,7 @@ public sealed class VampireOptions : AbstractRoleOptionGroup<VampireRole>, IWiki
     [ModdedNumberOption("TouOptionVampireBiteCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]
     public float BiteCooldown { get; set; } = 25f;
 
-    [ModdedNumberOption("TouOptionVampireMaxVamps", 2, 5, 1, MiraNumberSuffixes.None, "0")]
+    [ModdedNumberOption("TouOptionVampireMaxVamps", 1f, 30f, 1f, MiraNumberSuffixes.None, "0")]
     public float MaxVampires { get; set; } = 2;
 
     [ModdedToggleOption("TouOptionVampireImpostorVision")]

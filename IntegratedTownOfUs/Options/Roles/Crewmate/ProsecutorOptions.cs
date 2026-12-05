@@ -1,4 +1,4 @@
-﻿using MiraAPI.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.Attributes;
 using MiraAPI.GameOptions.OptionTypes;
 using TownOfUs.Roles.Crewmate;
@@ -13,7 +13,7 @@ public sealed class ProsecutorOptions : AbstractRoleOptionGroup<ProsecutorRole>
         new("TouOptionProsecutorWrongfulProsecutionResult", (int)BadProsecuteResult.EjectPros, typeof(BadProsecuteResult),
             ["TouOptionProsecutorWrongProsEnumPros", "TouOptionProsecutorWrongProsEnumTarget", "TouOptionProsecutorWrongProsEnumProsTarget"]);
 
-    [ModdedNumberOption("TouOptionProsecutorMaxProsecutions", 1, 5)]
+    [ModdedNumberOption("TouOptionProsecutorMaxProsecutions", 1f, 30f)]
     public float MaxProsecutions { get; set; } = 2f;
 }
 

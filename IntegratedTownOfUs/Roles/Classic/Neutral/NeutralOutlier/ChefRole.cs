@@ -60,7 +60,7 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
     }
     public string GetBodyTally()
     {
-        var count = OptionGroupSingleton<ChefOptions>.Instance.ServingsNeeded;
+        var count = TouMarmo.Modules.DynamicRequirements.Effective(OptionGroupSingleton<ChefOptions>.Instance.ServingsNeeded);
         var tally = new StringBuilder();
         foreach (var pair in DisconnectedServings)
         {
@@ -147,7 +147,13 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
     [HideFromIl2Cpp] public List<KeyValuePair<int, PlatterType>> StoredBodies { get; set; } = [];
     public string IdPart => "Chef";
     private static string _tabCounter = MiraLocaleManager.Get("TownOfUsMira.Role.ChefTabCounter");
-    public bool TargetsServed { get; set; }
+    private bool earnedServingWin;
+    public bool TargetsServed
+    {
+        get => earnedServingWin || (Player && Player.Data && !Player.HasDied() &&
+            BodiesServed >= TouMarmo.Modules.DynamicRequirements.Effective(OptionGroupSingleton<ChefOptions>.Instance.ServingsNeeded));
+        set => earnedServingWin=value;
+    }
     public int BodiesServed { get; set; }
     public static Dictionary<byte, int> DisconnectedServings { get; set; } = [];
 
@@ -219,7 +225,7 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
     public StringBuilder SetTabText()
     {
         var stringB = ITownOfUsRole.SetNewTabText(this);
-        stringB.AppendLine(TownOfUsPlugin.Culture, $"<b>{_tabCounter.Replace("<bodiesFed>", $"{BodiesServed}")}</b>");
+        stringB.AppendLine(TownOfUsPlugin.Culture, $"<b>{MiraLocaleManager.Get("TownOfUsMira.Role.ChefTabCounter").Replace("<bodiesTotal>", $"{TouMarmo.Modules.DynamicRequirements.Effective(OptionGroupSingleton<ChefOptions>.Instance.ServingsNeeded)}").Replace("<bodiesFed>", $"{BodiesServed}")}</b>");
 
         return stringB;
     }
@@ -228,11 +234,11 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
     {
         RoleBehaviourStubs.Initialize(this, player);
         _tabCounter = MiraLocaleManager.Get("TownOfUsMira.Role.ChefTabCounter").Replace("<bodiesTotal>",
-            $"{(int)OptionGroupSingleton<ChefOptions>.Instance.ServingsNeeded}");
+            $"{(int)TouMarmo.Modules.DynamicRequirements.Effective(OptionGroupSingleton<ChefOptions>.Instance.ServingsNeeded)}");
 
         var serveMods = ModifierUtils.GetActiveModifiers<ChefServedModifier>().ToList();
         BodiesServed = serveMods.Count + DisconnectedServings.Count;
-        if (BodiesServed >= OptionGroupSingleton<ChefOptions>.Instance.ServingsNeeded)
+        if (BodiesServed >= TouMarmo.Modules.DynamicRequirements.Effective(OptionGroupSingleton<ChefOptions>.Instance.ServingsNeeded))
         {
             TargetsServed = true;
         }
@@ -261,6 +267,8 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
     {
         RoleBehaviourStubs.Deinitialize(this, targetPlayer);
         TouRoleUtils.ClearTaskHeader(Player);
+        foreach (var arrow in Player.GetModifiers<ChefArrowModifier>().ToArray())
+            Player.RemoveModifier(arrow.UniqueId);
 
         if (!Player.HasModifier<BasicGhostModifier>() && TargetsServed)
         {
@@ -370,7 +378,7 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
 
         var platter = role.StoredBodies[0];
         ++role.BodiesServed;
-        if (role.BodiesServed >= OptionGroupSingleton<ChefOptions>.Instance.ServingsNeeded)
+        if (role.BodiesServed >= TouMarmo.Modules.DynamicRequirements.Effective(OptionGroupSingleton<ChefOptions>.Instance.ServingsNeeded))
         {
             role.TargetsServed = true;
         }

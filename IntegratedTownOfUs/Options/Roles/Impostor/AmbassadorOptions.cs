@@ -1,4 +1,4 @@
-﻿using MiraAPI.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.Attributes;
 using MiraAPI.GameOptions.OptionTypes;
 using MiraAPI.Utilities;
@@ -10,13 +10,13 @@ public sealed class AmbassadorOptions : AbstractRoleOptionGroup<AmbassadorRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Ambassador", "Ambassador");
 
-    [ModdedNumberOption("TouOptionAmbassadorMaxRetrainsAvailable", 1, 3)]
+    [ModdedNumberOption("TouOptionAmbassadorMaxRetrainsAvailable", 1f, 30f)]
     public float MaxRetrains { get; set; } = 2f;
 
     [ModdedToggleOption("TouOptionAmbassadorRetrainRequiresConfirmation")]
     public bool RetrainConfirmation { get; set; } = true;
 
-    [ModdedNumberOption("TouOptionAmbassadorKillsNeededByAmbassadorOrTeammateToRetrain", 0, 4)]
+    [ModdedNumberOption("TouOptionAmbassadorKillsNeededByAmbassadorOrTeammateToRetrain", 0f, 30f)]
     public float KillsNeeded { get; set; } = 2f;
 
     [ModdedNumberOption("TouOptionAmbassadorRoundInWhichRetrainingIsPossible", 1, 5)]

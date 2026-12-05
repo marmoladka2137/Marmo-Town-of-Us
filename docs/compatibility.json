@@ -2,6 +2,23 @@
   "schema": 1,
   "releases": [
     {
+      "tag": "v1.1.2",
+      "version": "1.1.2",
+      "assembly_revision": "1.1.2.0",
+      "source_commit": "81a35a836d5c0fce8574c464134beb80f73a363a",
+      "among_us": "2026.9.29",
+      "store_version": "19.0.0",
+      "platforms": "Windows x64 \u2014 Steam / Epic",
+      "game_assembly_sha256": "615A95C9E09B6FFD45570883CB8459311C2B457533A38B37ED1704D6205AEDF9",
+      "upstream": {
+        "version": "1.7.9 Beta 1",
+        "tag": "1.7.9-beta1",
+        "commit": "b56f24a0e5fed86ce7decddf227e292672ebd857",
+        "integrated_version": "1.7.9-integrated"
+      },
+      "verification": "Pinned target; automated checks only; full multiplayer and Epic gameplay unverified"
+    },
+    {
       "tag": "v1.1.1",
       "version": "1.1.1",
       "assembly_revision": "1.1.1.0",

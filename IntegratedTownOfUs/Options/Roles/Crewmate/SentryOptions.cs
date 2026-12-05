@@ -28,26 +28,27 @@ public sealed class SentryOptions : AbstractRoleOptionGroup<SentryRole>, IWikiOp
     public ModdedToggleOption CanMoveWhilePlacingCameras { get; } =
         new("TouOptionSentryCanMoveWhilePlacingCameras", false)
         {
-            Visible = () =>
-                OptionGroupSingleton<SentryOptions>.Instance.DeployedCamerasVisibility is SentryDeployedCamerasVisibility.AfterMeeting
+            // Retain the option slot for existing configurations/network ordering.
+            // Placement now always commits at activation, regardless of movement.
+            Visible = () => false
         };
 
     [ModdedEnumOption("TouOptionSentryPortableCamerasMode", typeof(SentryPortableCamerasMode),
         ["TouOptionSentryPortableModeEnumAlways", "TouOptionSentryPortableModeEnumAfterTasks", "TouOptionSentryPortableModeEnumCamlessMaps"])]
     public SentryPortableCamerasMode PortableCamerasMode { get; set; } = SentryPortableCamerasMode.OnMapsWithoutCameras;
 
-    public ModdedNumberOption InitialCameras { get; } = new("TouOptionSentryInitialCameras", 2f, 0f, 15f, 1f, "∞", "#", MiraNumberSuffixes.None, "0", false);
+    public ModdedNumberOption InitialCameras { get; } = new("TouOptionSentryInitialCameras", 2f, 0f, 30f, 1f, "∞", "#", MiraNumberSuffixes.None, "0", false);
 
     [ModdedNumberOption("TouOptionSentryCameraRoundsLast", 0f, 15f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float CameraRoundsLast { get; set; } = 2f;
 
-    public ModdedNumberOption TasksPerCamera { get; } = new("TouOptionSentryTasksPerCamera", 2f, 0f, 15f, 1f, "Off", "#",
+    public ModdedNumberOption TasksPerCamera { get; } = new("TouOptionSentryTasksPerCamera", 2f, 0f, 30f, 1f, "Off", "#",
         MiraNumberSuffixes.None, "0")
     {
         Visible = () => OptionGroupSingleton<SentryOptions>.Instance.InitialCameras.Value != 0f
     };
 
-    [ModdedNumberOption("TouOptionSentryMaxCamerasPlaced", 0f, 20f, 1f, MiraNumberSuffixes.None, "0", true)]
+    [ModdedNumberOption("TouOptionSentryMaxCamerasPlaced", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxCamerasPlaced { get; set; } = 4f;
 
     [ModdedNumberOption("TouOptionSentryPortableCamsBattery", 0f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]

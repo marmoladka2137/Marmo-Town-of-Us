@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup>
+<Compile Include="../../Modules/Pelican/SwallowLedger.cs" Link="SwallowLedger.cs"/>
+<Compile Include="../../Modules/Pelican/PelicanRuntime.cs" Link="PelicanRuntime.cs"/>
+<Compile Include="../../Modules/DelayedRoleActions.cs" Link="DelayedRoleActions.cs"/>
+<Compile Include="../../Events/MarmoMeetingCooldowns.cs" Link="MarmoMeetingCooldowns.cs"/>
+<Compile Include="../../Modules/Cosmetics/MtouHeadWardrobe.cs" Link="MtouHeadWardrobe.cs"/>
+<Compile Include="../../Modules/Cosmetics/MtouPetWardrobe.cs" Link="MtouPetWardrobe.cs"/>
+<Compile Include="../../Modules/Cosmetics/MiniMarmoladaLayout.cs" Link="MiniMarmoladaLayout.cs"/>
+</ItemGroup></Project>

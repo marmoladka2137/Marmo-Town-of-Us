@@ -13,18 +13,18 @@ public sealed class MercenaryOptions : AbstractRoleOptionGroup<MercenaryRole>
     [ModdedNumberOption("TouOptionMercenaryCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]
     public float GuardCooldown { get; set; } = 25f;
 
-    [ModdedNumberOption("TouOptionMercenaryMaxGuards", 0f, 15f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
+    [ModdedNumberOption("TouOptionMercenaryMaxGuards", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
     public float MaxUses { get; set; } = 6f;
 
     [ModdedToggleOption("TouOptionMercenaryGetMoreUsesFromCompletingTasks")]
     public bool TaskUses { get; set; } = false;
 
-    [ModdedNumberOption("TouOptionMercenaryBribeCost", 1f, 15f, 1f, MiraNumberSuffixes.None, "0")]
+    [ModdedNumberOption("TouOptionMercenaryBribeCost", 1f, 30f, 1f, MiraNumberSuffixes.None, "0")]
     public float BribeCost { get; set; } = 2f;
 
     public ModdedToggleOption GuardProtection { get; set; } = new("TouOptionMercenaryProtectiveGuard", true);
 
-    public ModdedNumberOption GoldGivenFromAttack { get; set; } = new("TouOptionMercenaryProtectiveGuardGold", 2f, 0f, 3f, 1f, MiraNumberSuffixes.None, "0")
+    public ModdedNumberOption GoldGivenFromAttack { get; set; } = new("TouOptionMercenaryProtectiveGuardGold", 2f, 0f, 30f, 1f, MiraNumberSuffixes.None, "0")
     {
         Visible = () => OptionGroupSingleton<MercenaryOptions>.Instance.GuardProtection.Value
     };

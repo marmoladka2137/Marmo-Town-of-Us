@@ -220,11 +220,11 @@ public sealed class AmbassadorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownO
             var killedPlayerPlayers = GameHistory.KilledPlayers.Count(x =>
                 x.KillerId == voteArea.GetPlayer()?.PlayerId && x.VictimId != voteArea.GetPlayer()?.PlayerId);
 
-            if (killedAmbassPlayers < (int)opt.KillsNeeded && killedPlayerPlayers < (int)opt.KillsNeeded)
+            if (killedAmbassPlayers < (int)TouMarmo.Modules.DynamicRequirements.Effective(opt.KillsNeeded) && killedPlayerPlayers < (int)TouMarmo.Modules.DynamicRequirements.Effective(opt.KillsNeeded))
             {
                 var text =
                     MiraLocaleManager.Get("TownOfUsMira.Role.AmbassadorNeedKills")
-                        .Replace("<requiredKills>", $"{(int)opt.KillsNeeded}");
+                        .Replace("<requiredKills>", $"{(int)TouMarmo.Modules.DynamicRequirements.Effective(opt.KillsNeeded)}");
                 var notif1 =
                     Helpers.CreateAndShowNotification(text, Color.white, new Vector3(0f, 1f, -20f),
                         spr: TouRoleIcons.Ambassador.LoadAsset());

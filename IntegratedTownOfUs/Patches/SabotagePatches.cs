@@ -16,6 +16,8 @@ public static class SabotagePatches
             return true;
         }
 
+        if (TouMarmo.Patches.PracticeSabotagePatches.Active) return true;
+
         if (MiscUtils.CurrentGamemode() is not TouGamemode.Normal)
         {
             return true;

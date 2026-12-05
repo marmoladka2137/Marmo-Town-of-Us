@@ -23,7 +23,10 @@ public sealed class PlumberNailButton : TownOfUsVentRoleButton<PlumberRole>, ILe
     // Uses and cooldown start on the authoritative success receipt, not on a rejected click.
     public override void ClickHandler()
     {
-        if (!CanClick() || Time.unscaledTime - requestedAt < .4f) return;
+        if (Time.unscaledTime - requestedAt < .4f) return;
+        RefreshUses(PlayerControl.LocalPlayer);
+        if (!CanUse() || !CanClick())
+        { PlumberNailRuntime.LogRejected(PlayerControl.LocalPlayer, Target, "local button unavailable"); return; }
         requestedAt = Time.unscaledTime;
         OnClick();
     }
@@ -38,9 +41,17 @@ public sealed class PlumberNailButton : TownOfUsVentRoleButton<PlumberRole>, ILe
 
     public override void FixedUpdateHandler(PlayerControl player)
     {
+        RefreshUses(player);
         base.FixedUpdateHandler(player);
         // Placing a nail is an interaction with the vent, not entering it.
         if (DisableSprite) DisableSprite.SetActive(false);
+    }
+
+    private void RefreshUses(PlayerControl player)
+    {
+        if (!player || !player.Data || player.Data.Role is not PlumberRole) return;
+        var uses = MaxUses == 0 ? 0 : PlumberNailRuntime.AvailableUses(player);
+        if (UsesLeft != uses) SetUses(uses);
     }
 
     public override bool IsTargetValid(Vent? target)

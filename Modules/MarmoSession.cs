@@ -10,13 +10,18 @@ namespace TouMarmo.Modules;
 public static class MarmoSession
 {
     private static bool inLobby;
-    public static PlayerControl? Player(byte id) => PlayerControl.AllPlayerControls.ToArray().FirstOrDefault(p=>p.PlayerId==id);
+    public static PlayerControl? Player(byte id)
+    {
+        foreach(var player in PlayerControl.AllPlayerControls) if(player && player.PlayerId==id) return player;
+        return null;
+    }
     public static bool Alive(PlayerControl? p) => p && p!.Data!=null && !p.Data.Disconnected && !p.HasDied();
     public static bool IsHost => PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.IsHost();
     public static bool InRound => FurasRuntime.InRound && AmongUsClient.Instance && (TutorialManager.InstanceExists || !AmongUsClient.Instance.IsGameOver);
     public static void Notify(string text) => Helpers.CreateAndShowNotification(text,Color.white,new Vector3(0,1,-20));
     public static void Clear()
     {
+        DelayedRoleActions.Clear(); TouMarmo.Modules.Pelican.PelicanRuntime.Clear();
         TouMarmo.Modules.Papetir.PapetirRuntime.Reset();
         FurasRuntime.Clear();
         TouMarmo.Modules.Gravedigger.GravediggerRuntime.Clear();
@@ -27,6 +32,7 @@ public static class MarmoSession
     [RegisterEvent] public static void End(GameEndEvent e) { FurasRuntime.Clear(); ChanceMisfireRuntime.Clear(); ProtectionRuntime.Clear(); DirtekBondRuntime.Clear(); NecromancerRuntime.Clear(); BanditRuntime.RestoreAll(); SweetsRuntime.Clear(); ExorcistRuntime.Clear(); }
     public static void Tick()
     {
+        TownOfUs.Modules.Plumber.PlumberVentSense.Tick();
         TouMarmo.Modules.LobbyMimic.MimicRuntime.Tick();
         TouMarmo.Modules.Profile.CosmeticSelectionRuntime.Tick();
         var lobby=LobbyBehaviour.Instance || !ShipStatus.Instance;
@@ -40,6 +46,7 @@ public static class MarmoSession
                 if (player && player.Data && player.Data.Role && !TownOfUs.Modules.GameHistory.PlayerStats.ContainsKey(player.PlayerId))
                     TownOfUs.Modules.GameHistory.RegisterRole(player, player.Data.Role);
         }
+        DelayedRoleActions.Tick(); TouMarmo.Modules.Pelican.PelicanRuntime.Tick();
         TouMarmo.Modules.Gravedigger.GravediggerRuntime.Tick();
         DirtekBondRuntime.Tick(); BanditRuntime.Tick(); NecromancerRuntime.Tick(); DoctorRuntime.Tick();
         if (IsHost && InRound)

@@ -16,6 +16,7 @@ namespace TouMarmo.Modules.Papetir;
 
 public static class PapetirRuntime
 {
+    private static readonly BepInEx.Logging.ManualLogSource Log = BepInEx.Logging.Logger.CreateLogSource("MTOU.Papetir");
     public sealed record Paper(int Id,byte Owner,byte Appearance,DeadBody Body);
     public static PaperLedger Ledger {get;private set;}=new();
     private static readonly Dictionary<int,Paper> papers=new();
@@ -29,17 +30,24 @@ public static class PapetirRuntime
     public static bool IsPaper(DeadBody? b)=>b && papers.Values.Any(p=>p.Body==b);
     public static float Remaining(PlayerControl p)=>Mathf.Max(0,ready.GetValueOrDefault(p.PlayerId)-Time.time);
     public static int Created(PlayerControl p)=>created.GetValueOrDefault(p.PlayerId);
-    public static bool CanCreate(PlayerControl p)=>MarmoSession.InRound && MarmoSession.Alive(p) && p.Data.Role is PapetirRole &&
-        p.moveable && !p.inVent && Remaining(p)<=0 && created.GetValueOrDefault(p.PlayerId)<AbilityLimits.Count(Options.BodyLimit.Value);
+    public static bool CanFinishCreate(PlayerControl p)=>MarmoSession.InRound && !MeetingHud.Instance && MarmoSession.Alive(p) && p.Data.Role is PapetirRole &&
+        Remaining(p)<=0 && created.GetValueOrDefault(p.PlayerId)<AbilityLimits.Count(Options.BodyLimit.Value);
+    public static bool CanCreate(PlayerControl p)=>CanFinishCreate(p) && p.moveable && !p.inVent;
 
     [MethodRpc(4500,LocalHandling=RpcLocalHandling.Before)]
     public static void RpcCreate(PlayerControl owner)
     {
         if(!MarmoSession.IsHost || !CanCreate(owner)) return;
+        DelayedRoleActions.Request(owner,DelayedRoleActions.Paper,byte.MaxValue,Options.CreateDelay.Value);
+    }
+    public static void ResetCooldown(PlayerControl p)=>ready[p.PlayerId]=Time.time+Options.CreateCooldown.Value;
+    public static void CompleteCreate(PlayerControl owner,Vector2 position)
+    {
+        if(!MarmoSession.IsHost || !CanFinishCreate(owner))return;
         var appearances=PlayerControl.AllPlayerControls.ToArray().Where(p=>MarmoSession.Alive(p)).ToArray();
         if(appearances.Length==0) return;
         var model=appearances[System.Random.Shared.Next(appearances.Length)];
-        RpcSpawn(PlayerControl.LocalPlayer,++serial,owner.PlayerId,model.PlayerId,owner.GetTruePosition());
+        RpcSpawn(PlayerControl.LocalPlayer,++serial,owner.PlayerId,model.PlayerId,position);
     }
     [MethodRpc(4501,LocalHandling=RpcLocalHandling.Before)]
     public static void RpcSpawn(PlayerControl host,int id,byte owner,byte appearance,Vector2 position)
@@ -70,7 +78,7 @@ public static class PapetirRuntime
         .OrderBy(b=>Vector2.Distance(p.GetTruePosition(),b.TruePosition)).FirstOrDefault();
     public static bool InterceptReport(PlayerControl reporter,NetworkedPlayerInfo? target)
     {
-        if(!reporter.AmOwner || target==null) return true;
+        if(!reporter || !reporter.AmOwner || target==null) return true;
         var closest=Closest(reporter);
         var paper=papers.Values.FirstOrDefault(p=>p.Body==closest && p.Appearance==target.PlayerId);
         if(paper==null) return true;
@@ -92,7 +100,9 @@ public static class PapetirRuntime
     public static void RpcReported(PlayerControl host,int id,byte owner,byte reporter,int reportingMeeting)
     {
         if(!host || !host.IsHost()) return;
-        if(Ledger.Report(id,owner,reporter,reportingMeeting,(int)Options.ReportsRequired.Value) &&
+        var cursed=Ledger.Report(id,owner,reporter,reportingMeeting,(int)Options.ReportsRequired.Value);
+        Log.LogInfo($"Paper report confirmed: body={id}, owner={owner}, reporter={reporter}, meeting={reportingMeeting}, reports={Ledger.Reports(owner,reporter)}, cursed={cursed}.");
+        if(cursed &&
             PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.PlayerId==reporter)
             MarmoSession.Notify("You are cursed! You will die at the next meeting unless Papetir dies first.");
     }
@@ -118,6 +128,7 @@ public static class PapetirRuntime
             Ledger.Resolve(ownerId,victimId);
             if(!MarmoSession.Alive(owner) || owner!.Data.Role is not PapetirRole || !MarmoSession.Alive(victim)) continue;
             executing[victimId]=ownerId;
+            Log.LogInfo($"Executing paper curse: owner={ownerId}, victim={victimId}, meeting={meeting}.");
             owner.RpcSpecialMurder(victim!,MeetingCheck.Ignore,isIndirect:true,ignoreShield:true,resetKillTimer:false,
                 createDeadBody:false,teleportMurderer:false,showKillAnim:false,causeOfDeath:"PaperCurse");
         }
@@ -144,11 +155,13 @@ public static class PapetirRuntime
     [RegisterEvent] public static void End(GameEndEvent e)=>ClearBodies();
 }
 
-[HarmonyPatch(typeof(PlayerControl),nameof(PlayerControl.ReportDeadBody))]
+// CmdReportDeadBody runs on the reporting client. ReportDeadBody is the native
+// receive path; requiring AmOwner there misses reports received for remote players.
+[HarmonyPatch(typeof(PlayerControl),nameof(PlayerControl.CmdReportDeadBody))]
 public static class PaperReportPatch
 {
     [HarmonyPrefix,HarmonyPriority(Priority.First)]
-    public static bool Prefix(PlayerControl __instance,NetworkedPlayerInfo target)=>PapetirRuntime.InterceptReport(__instance,target);
+    public static bool Prefix(PlayerControl __instance,NetworkedPlayerInfo? target)=>PapetirRuntime.InterceptReport(__instance,target);
 }
 
 // Paper is report bait, not a real death to remember, eat or control.

@@ -86,6 +86,9 @@ public static class ChatControllerPatches
     [HarmonyPatch(typeof(TextBoxTMP), nameof(TextBoxTMP.Start))]
     public static void TextBoxPostfix(TextBoxTMP __instance)
     {
+        // These are CHAT rules. Room codes, player-count fields and other
+        // native text boxes must retain their own input validation.
+        if (!__instance || !__instance.GetComponentInParent<FreeChatInputField>()) return;
         __instance.allowAllCharacters = true;
         __instance.AllowEmail = true;
         __instance.AllowSymbols = true;

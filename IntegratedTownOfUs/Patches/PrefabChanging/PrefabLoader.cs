@@ -65,6 +65,7 @@ public class PrefabLoader
 
     public static IEnumerator LoadMaps()
     {
+        using var startupTiming=TouMarmo.Modules.Performance.StartupTimings.Begin("map-prefabs");
         while (!AmongUsClient.Instance)
         {
             yield return null;
@@ -107,6 +108,8 @@ public class PrefabLoader
             yield return LoadMap(MapNames.Fungle, o);
             Fungle = o;
         }
+        startupTiming.Dispose();
+        TouMarmo.Modules.Performance.StartupTimings.Report(message=>UnityEngine.Debug.Log(message));
     }
 
     private static IEnumerator LoadMap<T>(MapNames map, Out<T> shipStatus) where T : ShipStatus

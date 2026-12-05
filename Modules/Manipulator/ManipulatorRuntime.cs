@@ -43,6 +43,7 @@ public static class ManipulatorRuntime
     public static ManipulatorOptions Options => OptionGroupSingleton<ManipulatorOptions>.Instance;
     public static bool Observing(PlayerControl p) => p && sessions.ContainsKey(p.PlayerId);
     public static Session? VictimSession(PlayerControl p) => p ? sessions.Values.FirstOrDefault(s => s.Target == p && !s.Clock.Resolved) : null;
+    public static void ResetCooldown(PlayerControl p)=>ready[p.PlayerId]=Time.time+Options.Cooldown.Value;
     public static float Cooldown(PlayerControl p) => p && ready.TryGetValue(p.PlayerId, out var at) ? Mathf.Max(0, at - Time.time) : 0;
     public static float Range => GameOptionsManager.Instance.currentNormalGameOptions.GetFloatArray(FloatArrayOptionNames.KillDistances)[GameOptionsManager.Instance.currentNormalGameOptions.KillDistance];
     public static bool CanStart(PlayerControl p) => MarmoSession.Alive(p) && p.Data.Role is ManipulatorRole &&
@@ -177,6 +178,7 @@ public static class ManipulatorRuntime
                 if(s.Owner.lightSource)
                 {
                     s.Owner.lightSource.transform.SetParent(s.Owner.transform,false);
+                    s.Owner.lightSource.transform.localPosition=Vector3.zero;
                     s.Owner.lightSource.Initialize(s.Owner.Collider.offset/2f);
                 }
             }
@@ -203,7 +205,7 @@ public static class ManipulatorRuntime
         foreach(var s in sessions.Values.ToArray())
         {
             if(!ShipStatus.Instance || LobbyBehaviour.Instance || !GameData.Instance || !MarmoSession.Alive(s.Owner) ||
-                s.Owner.Data.Role is not ManipulatorRole || !s.Target || s.Target.Data.Disconnected)
+                s.Owner.Data.Role is not ManipulatorRole || !s.Target || !s.Target.Data || s.Target.Data.Disconnected)
             {Release(s);continue;}
             if(meeting && Options.MeetingCancels.Value) {Release(s);continue;}
             if(meeting)
@@ -251,7 +253,8 @@ public static class ManipulatorRuntime
             countdown.fontSize=2.5f; countdown.color=Color.red;
             countdown.gameObject.SetActive(true);
         }
-        countdown!.text=$"KILL OR DIE: {Mathf.CeilToInt(victim.Clock.Remaining)}";
+        countdown!.enabled=true; countdown.gameObject.SetActive(true);
+        countdown.text=$"KILL OR DIE: {Mathf.CeilToInt(victim.Clock.Remaining)}";
         countdown.transform.localPosition=new Vector3(Mathf.Sin(Time.unscaledTime*61f)*.035f,1.6f+Mathf.Sin(Time.unscaledTime*83f)*.018f,-30);
     }
 }

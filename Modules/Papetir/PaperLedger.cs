@@ -15,6 +15,7 @@ public sealed class PaperLedger
         due[key]=meeting+1; return true;
     }
     public (byte owner,byte victim)[] Due(int meeting) => due.Where(p=>p.Value<=meeting).Select(p=>p.Key).ToArray();
+    public int Reports(byte owner, byte reporter) => counts.GetValueOrDefault((owner,reporter));
     public void Resolve(byte owner, byte victim) { due.Remove((owner,victim)); counts.Remove((owner,victim)); }
     public void Cancel(byte owner)
     {

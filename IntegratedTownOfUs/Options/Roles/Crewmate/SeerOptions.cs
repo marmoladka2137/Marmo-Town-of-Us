@@ -15,7 +15,7 @@ public sealed class SeerOptions : AbstractRoleOptionGroup<SeerRole>
     [ModdedNumberOption("TouOptionSeerCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]
     public float SeerCooldown { get; set; } = 20f;
 
-    [ModdedNumberOption("TouOptionSeerUses", 0f, 15f, 1f, MiraNumberSuffixes.None, "0", true)]
+    [ModdedNumberOption("TouOptionSeerUses", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxCompares { get; set; } = 5f;
 
     public ModdedToggleOption CanUseMultiplePerRound { get; set; } = new("TouOptionSeerMultiplePerRound", false);

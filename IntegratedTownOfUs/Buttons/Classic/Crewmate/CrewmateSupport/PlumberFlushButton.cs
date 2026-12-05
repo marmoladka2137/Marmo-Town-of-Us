@@ -26,9 +26,5 @@ public sealed class PlumberFlushButton : TownOfUsVentRoleButton<PlumberRole>, IL
         }
 
         PlumberRole.RpcPlumberFlush(PlayerControl.LocalPlayer);
-
-        var block = CustomButtonSingleton<PlumberNailButton>.Instance;
-
-        block?.SetTimer(block.Cooldown);
     }
 }

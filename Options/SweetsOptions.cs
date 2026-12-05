@@ -14,7 +14,7 @@ public sealed class SweetsOptions : AbstractRoleOptionGroup<SweetsRole>
 
 
     // Number of flowers handed out before the ability button becomes Pollinate.
-    public ModdedNumberOption MaxFlowers { get; } = new("TouMarmo.Option.SweetsMaxFlowers", 3f, 1f, 10f, 1f, "#", "#", MiraNumberSuffixes.None, null, halfIncrements: true);
+    public ModdedNumberOption MaxFlowers { get; } = new("TouMarmo.Option.SweetsMaxFlowers", 3f, 1f, 30f, 1f, "#", "#", MiraNumberSuffixes.None, null, halfIncrements: true);
 
 
     public ModdedNumberOption PollinatedKillChance { get; } = new("TouMarmo.Option.SweetsKillChance", 40f, 0f, 100f, 5f, "#", "#", MiraNumberSuffixes.Percent, null, halfIncrements: false);

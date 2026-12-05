@@ -1,3 +1,9 @@
+# MTOU 1.1.2 source provenance
+
+The 1.1.2 source archive corresponds to the tagged release tree and the DLL described in `docs/RELEASE_1.1.2.md`. Compilation inputs and resources are recorded in `BUILD_INPUT_SHA256SUMS.txt`; generated binaries and local game references are excluded. The code remains GPLv3 and third-party assets retain their notices.
+
+The following inherited provenance notes are historical evidence. Their earlier version headlines do not identify the current release.
+
 # Source provenance
 
 Current MTOU publication: **1.1.0 Beta**, file revision **1.1.0.19**. Plugin ID: pl.marmo.toumarmo. The launcher and mod payload each record their corresponding source commit in installer-manifest.json; packaging-only commits do not change the gameplay DLL.

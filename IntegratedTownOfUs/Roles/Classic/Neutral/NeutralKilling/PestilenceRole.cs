@@ -58,7 +58,8 @@ public sealed class PestilenceRole(IntPtr cppPtr)
     {
         IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Pestilence.LoadAsset(), "TouMira.Role.Neutral.Pestilence", 1.45f),
         CanUseVent = OptionGroupSingleton<PlaguebearerOptions>.Instance.CanVent,
-        HideSettings = true,
+        // Settings-only row: no count/chance controls and still not draftable.
+        HideSettings = false,
         CanModifyChance = false,
         DefaultChance = 0,
         DefaultRoleCount = 0,

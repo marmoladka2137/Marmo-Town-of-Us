@@ -1,4 +1,6 @@
-﻿using System.Collections;
+using System.Collections;
+using MiraAPI.Modifiers;
+using TouMarmo.Modifiers;
 using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Meeting.Voting;
 using MiraAPI.Roles;
@@ -18,11 +20,8 @@ public static class SwapperEvents
     public static void ProcessVotesEventHandler(ProcessVotesEvent @event)
     {
         // Error($"SwapperEvents.ProcessVotesEventHandler");
-        var swapper = CustomRoleUtils.GetActiveRolesOfType<SwapperRole>().FirstOrDefault(swapper => !swapper.Player.HasDied() && swapper.Swap1 && swapper.Swap2);
-        if (swapper == null)
-        {
-            return;
-        }
+        var swaps = ActiveSwaps().ToList();
+        if (swaps.Count == 0) return;
 
         var prosecutor = CustomRoleUtils.GetActiveRolesOfType<ProsecutorRole>()
             .FirstOrDefault(x => !x.Player.HasDied() && x.HasProsecuted && x.ProsecuteVictim != byte.MaxValue);
@@ -31,9 +30,6 @@ public static class SwapperEvents
         {
             return;
         }
-
-        var swap1 = swapper.Swap1.PlayerId;
-        var swap2 = swapper.Swap2.PlayerId;
 
         var originalVoteList = @event.Votes.ToList();
 
@@ -47,33 +43,42 @@ public static class SwapperEvents
 
         foreach (var vote in originalVoteList)
         {
-            if (vote.Suspect == swap1)
-            {
-                voteList.Add(new CustomVote(vote.Voter, swap2));
-                @event.Votes.Add(new CustomVote(vote.Voter, swap2));
-            }
-            else if (vote.Suspect == swap2)
-            {
-                voteList.Add(new CustomVote(vote.Voter, swap1));
-                @event.Votes.Add(new CustomVote(vote.Voter, swap1));
-            }
-            else
-            {
-                voteList.Add(vote);
-                @event.Votes.Add(vote);
-            }
+            var suspect = vote.Suspect;
+            foreach (var (first, second) in swaps)
+                suspect = suspect == first.PlayerId ? second.PlayerId : suspect == second.PlayerId ? first.PlayerId : suspect;
+            var transformed = new CustomVote(vote.Voter, suspect);
+            voteList.Add(transformed);
+            @event.Votes.Add(transformed);
         }
 
         if (@event.ExiledPlayer != null)
         {
             @event.ExiledPlayer = VotingUtils.GetExiled(voteList, out _);
         }
+        // A selected pair is only a preview until it has actually participated
+        // in the accepted vote calculation. Prosecutor/invalid pairs return
+        // before this point and therefore never spend a modifier's use.
+        var host = PlayerControl.LocalPlayer;
+        if (host && host.IsHost())
+            foreach (var player in PlayerControl.AllPlayerControls)
+            {
+                if (!player || !player.Data || player.Data.Disconnected || player.HasDied() ||
+                    player.GetModifier<SwapModifier>() is not { } modifier || modifier.State.Used) continue;
+                var a = GameData.Instance.GetPlayerById(modifier.State.First)?.Object;
+                var b = GameData.Instance.GetPlayerById(modifier.State.Second)?.Object;
+                if (a is null || b is null || !a || !b || a.Data is null || b.Data is null ||
+                    a.HasDied() || b.HasDied() || a.Data.Disconnected || b.Data.Disconnected) continue;
+                if (swaps.Any(pair => pair.Swap1.PlayerId == modifier.State.First && pair.Swap2.PlayerId == modifier.State.Second))
+                    SwapModifier.RpcApplied(host, player, modifier.MeetingNumber, modifier.State.First, modifier.State.Second);
+            }
     }
 
     [RegisterEvent]
     public static void VotingCompleteEventHandler(VotingCompleteEvent _)
     {
-        if (!CustomRoleUtils.GetActiveRolesOfType<SwapperRole>().HasAny())
+        foreach (var player in PlayerControl.AllPlayerControls)
+            if (player) player.GetModifier<SwapModifier>()?.CloseMenu();
+        if (!ActiveSwaps().Any())
         {
             return;
         }
@@ -92,11 +97,8 @@ public static class SwapperEvents
     [RegisterEvent]
     public static void PopulateResultsEventHandler(PopulateResultsEvent @event)
     {
-        var swapper = CustomRoleUtils.GetActiveRolesOfType<SwapperRole>().FirstOrDefault(swapper => !swapper.Player.HasDied() && swapper.Swap1 && swapper.Swap2);
-        if (swapper == null)
-        {
-            return;
-        }
+        var swaps = ActiveSwaps().Reverse().ToList();
+        if (swaps.Count == 0) return;
 
         var prosecutor = CustomRoleUtils.GetActiveRolesOfType<ProsecutorRole>()
             .FirstOrDefault(x => !x.Player.HasDied() && x.HasProsecuted && x.ProsecuteVictim != byte.MaxValue);
@@ -105,48 +107,55 @@ public static class SwapperEvents
         {
             return;
         }
-        var swap1 = swapper.Swap1.PlayerId;
-        var swap2 = swapper.Swap2.PlayerId;
-
         var originalVoteList = @event.Votes.ToList();
         @event.Votes.Clear();
 
         foreach (var vote in originalVoteList)
         {
-            if (vote.Suspect == swap1)
-            {
-                @event.Votes.Add(new CustomVote(vote.Voter, swap2));
-            }
-            else if (vote.Suspect == swap2)
-            {
-                @event.Votes.Add(new CustomVote(vote.Voter, swap1));
-            }
-            else
-            {
-                @event.Votes.Add(vote);
-            }
+            var suspect = vote.Suspect;
+            foreach (var (first, second) in swaps)
+                suspect = suspect == first.PlayerId ? second.PlayerId : suspect == second.PlayerId ? first.PlayerId : suspect;
+            @event.Votes.Add(new CustomVote(vote.Voter, suspect));
+        }
+    }
+
+    private static IEnumerable<(PlayerVoteArea Swap1, PlayerVoteArea Swap2)> ActiveSwaps()
+    {
+        if (!MeetingHud.Instance) yield break;
+        foreach (var role in CustomRoleUtils.GetActiveRolesOfType<SwapperRole>().OrderBy(x => x.Player.PlayerId))
+            if (!role.Player.HasDied() && role.Swap1 && role.Swap2)
+                yield return (role.Swap1, role.Swap2);
+        foreach (var player in PlayerControl.AllPlayerControls.ToArray().Where(x => x).OrderBy(x => x.PlayerId))
+        {
+            if (!player.Data || player.Data.Disconnected || player.HasDied() || player.GetModifier<SwapModifier>() is not { } swap || !swap.State.Committed) continue;
+            var first = MeetingHud.Instance.playerStates.FirstOrDefault(x => x.PlayerId == swap.State.First);
+            var second = MeetingHud.Instance.playerStates.FirstOrDefault(x => x.PlayerId == swap.State.Second);
+            if (first && second && first!.GetPlayer() is { } a && second!.GetPlayer() is { } b &&
+                !a.HasDied() && !b.HasDied() && !a.Data.Disconnected && !b.Data.Disconnected)
+                yield return (first!, second!);
         }
     }
 
     private static IEnumerator PerformSwaps()
     {
-        var swapperRoles = CustomRoleUtils.GetActiveRolesOfType<SwapperRole>().ToList();
+        var swapperRoles = ActiveSwaps().ToList();
 
         var duration = 4f / (swapperRoles.Count + 1);
 
         foreach (var role in swapperRoles)
         {
-            if (role == null || role.Player.HasDied() || !role.Swap1 || !role.Swap2)
+            if (!role.Swap1 || !role.Swap2)
             {
-                yield break;
+                continue;
             }
 
             var swapPlayer1 = role.Swap1.GetPlayer();
             var swapPlayer2 = role.Swap2.GetPlayer();
 
-            if (swapPlayer1!.HasDied() || swapPlayer2!.HasDied())
+            if (!swapPlayer1 || !swapPlayer2 || !swapPlayer1!.Data || !swapPlayer2!.Data ||
+                swapPlayer1.HasDied() || swapPlayer2.HasDied() || swapPlayer1.Data.Disconnected || swapPlayer2.Data.Disconnected)
             {
-                yield break;
+                continue;
             }
 
             var elements1 = GetUIElements(role.Swap1);
@@ -203,6 +212,9 @@ public static class SwapperEvents
 
     private static IEnumerator Slide2D(Transform target, Vector3 source, Vector3 dest, float duration)
     {
-        yield return MiscUtils.PerformTimedAction(duration, p => target.position = Vector3.Lerp(source, dest, p));
+        yield return MiscUtils.PerformTimedAction(duration, p =>
+        {
+            if (target) target.position = Vector3.Lerp(source, dest, p);
+        });
     }
 }

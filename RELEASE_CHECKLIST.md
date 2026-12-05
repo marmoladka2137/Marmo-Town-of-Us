@@ -8,6 +8,5 @@
 - [x] Preserve pinned mod/dependency payload while updating the launcher.
 - [ ] Fully verify upstream animation/audio permissions and exact dependency-source obligations.
 - [ ] Complete every-role gameplay and real host/client regression.
-- [ ] Verify Epic authentication/gameplay and SUS Modder integration/acceptance.
 
 See LAUNCHER_RELEASE_TESTS.md for the precise executed scope. These open items are not represented as passed.

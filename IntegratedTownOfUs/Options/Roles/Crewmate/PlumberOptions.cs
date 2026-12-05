@@ -14,7 +14,7 @@ public sealed class PlumberOptions : AbstractRoleOptionGroup<PlumberRole>
     [ModdedNumberOption("TouOptionPlumberFlushCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds, "0.0")]
     public float FlushCooldown { get; set; } = 25f;
 
-    [ModdedNumberOption("Plumber Hits Required to Kill", 1f, 10f, 1f, MiraNumberSuffixes.None, "0")]
+    [ModdedNumberOption("Plumber Hits Required to Kill", 1f, 30f, 1f, MiraNumberSuffixes.None, "0")]
     public float HitsRequiredToKill { get; set; } = 3f;
 
     [ModdedNumberOption("Plumber Maximum Nails", 0f, 50f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
@@ -28,4 +28,10 @@ public sealed class PlumberOptions : AbstractRoleOptionGroup<PlumberRole>
 
     [ModdedToggleOption("TouOptionPlumberGetMoreFromTasks")]
     public bool TaskUses { get; set; } = true;
+
+    [ModdedNumberOption("Vent Sense Delay", 0f, 15f, 0.5f, MiraNumberSuffixes.Seconds, "0.0")]
+    public float VentSenseDelay { get; set; } = 1f;
+
+    [ModdedToggleOption("Vent Sense Arrows")]
+    public bool VentSenseArrows { get; set; } = true;
 }

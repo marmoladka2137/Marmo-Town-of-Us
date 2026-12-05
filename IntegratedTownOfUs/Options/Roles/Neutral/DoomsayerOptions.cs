@@ -13,7 +13,7 @@ public sealed class DoomsayerOptions : AbstractRoleOptionGroup<DoomsayerRole>
     [ModdedNumberOption("TouOptionDoomsayerCooldown", 1f, 30f, 1f, MiraNumberSuffixes.Seconds)]
     public float ObserveCooldown { get; set; } = 20f;
 
-    [ModdedNumberOption("TouOptionDoomsayerNecessaryGuessed", 2f, 5f, 1f, MiraNumberSuffixes.None, "0")]
+    [ModdedNumberOption("TouOptionDoomsayerNecessaryGuessed", 1f, 30f, 1f, MiraNumberSuffixes.None, "0")]
     public float DoomsayerGuessesToWin { get; set; } = 3f;
 
     [ModdedToggleOption("TouOptionDoomsayerGuessCrewInvestigative")]

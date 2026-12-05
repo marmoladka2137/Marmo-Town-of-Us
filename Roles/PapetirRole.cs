@@ -24,7 +24,7 @@ public sealed class PapetirRole(IntPtr ptr) : NeutralRole(ptr), ITownOfUsRole
         GhostRole=(RoleTypes)RoleId.Get<NeutralGhostRole>(),UseVanillaKillButton=false,CanUseVent=false,MaxRoleCount=1};
     public override void Initialize(PlayerControl p)=>RoleBehaviourStubs.Initialize(this,p);
     public bool WinConditionMet()=>Player && Player.Data && !Player.Data.Disconnected &&
-        PapetirRuntime.Ledger.Victims(Player.PlayerId)>=(int)PapetirRuntime.Options.VictimsRequired.Value;
+        PapetirRuntime.Ledger.Victims(Player.PlayerId)>=TouMarmo.Modules.DynamicRequirements.Effective(PapetirRuntime.Options.VictimsRequired.Value);
     public bool MetWinCon=>WinConditionMet();
     public override bool DidWin(GameOverReason reason)=>WinConditionMet();
 }

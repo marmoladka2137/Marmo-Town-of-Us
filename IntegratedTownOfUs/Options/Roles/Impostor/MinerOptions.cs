@@ -10,7 +10,7 @@ public sealed class MinerOptions : AbstractRoleOptionGroup<MinerRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Miner", "Miner");
 
-    [ModdedNumberOption("TouOptionMinerNumberOfVentsPerGame", 0f, 30f, 5f, MiraNumberSuffixes.None, "0", true)]
+    [ModdedNumberOption("TouOptionMinerNumberOfVentsPerGame", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxMines { get; set; } = 0f;
 
     [ModdedNumberOption("TouOptionMinerMineCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]

@@ -9,7 +9,7 @@ public sealed class GrenadierOptions : AbstractRoleOptionGroup<GrenadierRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Grenadier", "Grenadier");
 
-    [ModdedNumberOption("TouOptionGrenadierFlashUsesPerGame", 0f, 15f, 1f, MiraNumberSuffixes.None, "0", true)]
+    [ModdedNumberOption("TouOptionGrenadierFlashUsesPerGame", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxFlashes { get; set; } = 0f;
 
     [ModdedNumberOption("TouOptionGrenadierFlashGrenadeCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]

@@ -119,16 +119,6 @@ public sealed class SentryRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
         var deployedVis = OptionGroupSingleton<SentryOptions>.Instance.DeployedCamerasVisibility;
         if (deployedVis is SentryDeployedCamerasVisibility.AfterMeeting)
         {
-            var canMove = OptionGroupSingleton<SentryOptions>.Instance.CanMoveWhilePlacingCameras.Value;
-            if (!canMove)
-            {
-                var standStillText = MiraLocaleManager.Get(
-                    "TownOfUsMira.Role.SentryStandStillToDeploy",
-                    "Stand still to deploy sentry-only cameras");
-
-                stringB.AppendLine(TownOfUsPlugin.Culture,
-                    $"<b><color=#FFAA00>{standStillText}</color></b>");
-            }
             var publicCamerasText = MiraLocaleManager.Get(
                 "TownOfUsMira.Role.SentryCamerasPublicAfterMeeting",
                 "Cameras become public after the next meeting.");

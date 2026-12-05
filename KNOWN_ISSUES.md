@@ -1,10 +1,7 @@
-# Known issues and unverified cases — 1.1.0 Beta
+# Known issues and verification limits — 1.1.2
 
-- Actual Epic game authentication/gameplay, full role regression and host/client multiplayer have not been verified.
-- Practice Plumber gameplay tests timed out; native vent switching and synchronization are unverified.
-- Unsigned Windows launcher may show SmartScreen's unknown-publisher warning. No security protections are disabled.
-- Mod updates are checked automatically; replacing the launcher itself requires downloading the current launcher ZIP.
-- Double Shot/Triple Shot remain registered; their requested retirement is unresolved. Hugger's current interaction is preserved.
-- Native Mira asset-specific permissions and some exact binary/source matches remain unverified; see LICENSE_AUDIT.md.
+- Full role regression, real host/client synchronization, repeated online games, expanded lobbies and Epic end-to-end gameplay were not rerun for this release. Automated API-double tests cannot prove these cases.
+- The exact Among Us target remains 2026.9.29 (19.0.0). Other game versions and mixed MTOU builds are not supported by this compatibility record.
+- Upstream native presentation asset permissions and some dependency source-to-binary matches remain unverified; see LICENSE_AUDIT.md and BUILDING.md.
 
-Report exact settings, reproduction steps and logs without credentials. Compilation and fixture passes are not a guarantee that every role works.
+Report versions, settings and reproduction steps. Remove private information from logs.

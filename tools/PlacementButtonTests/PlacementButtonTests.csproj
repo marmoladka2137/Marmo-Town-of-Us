@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup>
+<Compile Include="../../Modules/DelayedPlacement.cs" Link="DelayedPlacement.cs"/>
+<Compile Include="../../IntegratedTownOfUs/Buttons/Classic/Crewmate/CrewmateSupport/SentryPlaceCameraButton.cs" Link="SentryPlaceCameraButton.cs"/>
+<Compile Include="../../IntegratedTownOfUs/Buttons/Classic/Impostor/ImpostorSupport/MinerPlaceVentButton.cs" Link="MinerPlaceVentButton.cs"/>
+</ItemGroup></Project>

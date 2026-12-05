@@ -71,7 +71,8 @@ public static class NecromancerRuntime
     [MethodRpc(1081,LocalHandling=RpcLocalHandling.Before)]
     public static void RpcBegin(PlayerControl p,byte bodyId,bool automatic,byte killerId,Vector2 position)
     {
-        if (automatic) return;
+        if (automatic || !MarmoSession.InRound || !MarmoSession.Alive(p) || p.Data.Role is not NecromancerRole ||
+            !float.IsFinite(position.x) || !float.IsFinite(position.y)) return;
         if (!BodyReady(bodyId))
         {
             if (pendingBodies.Add(p.PlayerId)) Coroutines.Start(WaitForBody(p,bodyId,automatic,killerId,position));
@@ -135,7 +136,7 @@ public static class NecromancerRuntime
             Error($"Necromancer puppet creation failed: {error}");
             return;
         }
-        s.Motion = new FurasMotion(Constants.ShipAndObjectsMask);
+        s.Motion = new FurasMotion(FurasRuntime.MovementCollisionMask);
         if (p.AmOwner && !automatic)
         {
             try { Attach(p,s); }
@@ -146,9 +147,9 @@ public static class NecromancerRuntime
             }
         }
     }
-    private static void Attach(PlayerControl p,NecroState s)
+    private static void Attach(PlayerControl p,NecroState s,bool resume=false)
     {
-        s.PreviousMoveable=p.moveable;
+        if(!resume) s.PreviousMoveable=p.moveable;
         s.Attached=true;
         p.moveable=false; p.MyPhysics.body.velocity=Vector2.zero; p.NetTransform.Halt(); p.NetTransform.SetPaused(true);
         if (s.Body && HudManager.Instance)
@@ -169,16 +170,18 @@ public static class NecromancerRuntime
         p.NetTransform.SetPaused(false);
         p.moveable=s.PreviousMoveable;
         if(HudManager.Instance) HudManager.Instance.PlayerCam.SetTarget(p);
-        if(p.lightSource){p.lightSource.transform.SetParent(p.transform,false); p.lightSource.Initialize(p.Collider.offset/2f);}
+        if(p.lightSource){p.lightSource.transform.SetParent(p.transform,false); p.lightSource.transform.localPosition=Vector3.zero; p.lightSource.Initialize(p.Collider.offset/2f);}
     }
     public static void Stop(byte owner)
     {
-        if(!States.TryGetValue(owner,out var s) || !s.Active) return;
+        pendingBodies.Remove(owner);
+        if(!States.TryGetValue(owner,out var s) || (!s.Active && !s.Attached)) return;
         var p=MarmoSession.Player(owner); if(p) Detach(p!,s);
         if(s.Body) s.Body!.transform.position=new Vector3(s.Position.x-s.BodyOffset.x,s.Position.y-s.BodyOffset.y,s.Position.y/1000f);
         s.Puppet?.Dispose(); s.Puppet=null;
         foreach(var saved in s.BodyRenderers) if(saved.Renderer) saved.Renderer.enabled=saved.Enabled;
         s.BodyRenderers.Clear();
+        s.ControlSerial++; s.AttackPending=false; s.PendingVictim=byte.MaxValue; s.Motion=null;
         s.BodyId=byte.MaxValue; s.Body=null; s.Path.Clear(); s.ReadyAt=Time.time+Options.Cooldown.Value; s.Paused=false;
     }
     [MethodRpc(1083,LocalHandling=RpcLocalHandling.Before)] public static void RpcStop(PlayerControl p) { pendingBodies.Remove(p.PlayerId); Stop(p.PlayerId); }
@@ -249,24 +252,46 @@ public static class NecromancerRuntime
     {
         if(e.Target!=null && Occupied(e.Target.PlayerId) && !Options.CanReport.Value) e.Cancel();
     }
-    [RegisterEvent(-500)] public static void Meeting(StartMeetingEvent e)
+    // Runs before vanilla meeting setup can destroy a controlled corpse and its children.
+    public static void EndForMeeting()
     {
-        foreach(var entry in States.Where(x=>x.Value.Active).ToArray())
+        pendingBodies.Clear();
+        foreach(var id in States.Keys.ToArray())
         {
-            if(Options.InterruptOnMeeting.Value){Stop(entry.Key);continue;}
-            var p=MarmoSession.Player(entry.Key); if(p) Detach(p!,entry.Value);
-            entry.Value.Remaining=Math.Max(0,entry.Value.EndsAt-Time.time); entry.Value.Paused=true;
+            var state=States[id];
+            if(!state.Active || state.Paused) continue;
+            var owner=MarmoSession.Player(id);
+            if(Options.InterruptOnMeeting.Value || !MarmoSession.Alive(owner))
+            {
+                if(MarmoSession.IsHost && owner) RpcStop(owner!); else Stop(id);
+                continue;
+            }
+            if(owner) Detach(owner!,state);
+            state.Remaining=Math.Max(0,state.EndsAt-Time.time);
+            state.Paused=true; state.AttackPending=false; state.PendingVictim=byte.MaxValue; state.ControlSerial++;
         }
+        bodies=Array.Empty<DeadBody>(); refreshAt=0;
     }
+    [RegisterEvent(100000)] public static void Meeting(StartMeetingEvent e) => EndForMeeting();
     [RegisterEvent] public static void Round(RoundStartEvent e)
     {
+        if(e.TriggeredByIntro) { Clear(); return; }
+        Coroutines.Start(ResumeAfterMeeting());
+    }
+    private static IEnumerator ResumeAfterMeeting()
+    {
+        var ship=ShipStatus.Instance;
+        yield return null;
+        var deadline=Time.unscaledTime+3f;
+        while(ship && ship==ShipStatus.Instance && !MarmoSession.InRound && Time.unscaledTime<deadline) yield return null;
+        if(!ship || ship!=ShipStatus.Instance) yield break;
         foreach(var entry in States.Where(x=>x.Value.Active && x.Value.Paused).ToArray())
         {
-            var s=entry.Value; var p=MarmoSession.Player(entry.Key);
-            // Meetings normally remove corpses; never recreate or revive a removed body.
-            if(!s.Body || !MarmoSession.Alive(p)){Stop(entry.Key); continue;}
-            s.Paused=false; s.EndsAt=Time.time+s.Remaining;
-            if(p!.AmOwner && !s.Automatic) Attach(p,s);
+            var state=entry.Value; var owner=MarmoSession.Player(entry.Key);
+            if(!MarmoSession.InRound || !state.Body || !MarmoSession.Alive(owner) || state.Remaining<=0)
+            { Stop(entry.Key); continue; }
+            state.Paused=false; state.EndsAt=Time.time+state.Remaining;
+            if(owner!.AmOwner) Attach(owner,state,true);
         }
     }
     public static void Clear(){foreach(var id in States.Keys.ToArray()) Stop(id); States.Clear(); pendingBodies.Clear(); bodies=Array.Empty<DeadBody>(); refreshAt=0;}
@@ -328,3 +353,17 @@ public static class NecromancerRuntime
     }
 }
 
+
+[HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+public static class NecromancerMeetingCleanup
+{
+    [HarmonyPrefix, HarmonyPriority(Priority.First)]
+    public static void Prefix() => NecromancerRuntime.EndForMeeting();
+}
+
+[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.StartMeeting))]
+public static class NecromancerPreMeetingCleanup
+{
+    [HarmonyPrefix, HarmonyPriority(Priority.First)]
+    public static void Prefix() => NecromancerRuntime.EndForMeeting();
+}

@@ -10,7 +10,7 @@ public sealed class AmbusherOptions : AbstractRoleOptionGroup<AmbusherRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Ambusher", "Ambusher");
 
-    [ModdedNumberOption("TouOptionAmbusherAmbushUsesPerGame", 0f, 15f, 1f, MiraNumberSuffixes.None, "0", true)]
+    [ModdedNumberOption("TouOptionAmbusherAmbushUsesPerGame", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxAmbushes { get; set; } = 0f;
 
     [ModdedNumberOption("TouOptionAmbusherAmbushCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]

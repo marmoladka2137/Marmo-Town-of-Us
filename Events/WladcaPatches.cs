@@ -33,8 +33,7 @@ public static class WladcaCommsPatch
     [HarmonyPostfix]
     public static void Postfix(PlayerControl __instance, ref bool __result)
     {
-        if (__instance.Data?.Role is WladcaRole { Empowered: true } &&
-            OptionGroupSingleton<WladcaOptions>.Instance.IgnoreComms.Value)
+        if (__instance.Data?.Role is WladcaRole { HasCommsImmunity: true })
         {
             __result = false;
         }

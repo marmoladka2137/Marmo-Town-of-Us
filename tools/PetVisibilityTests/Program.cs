@@ -1,0 +1,135 @@
+using System.Reflection;
+using TouMarmo.Modules.Cosmetics;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.ResourceLocations;
+using UnityEngine.ResourceManagement.ResourceProviders;
+using Il2CppInterop.Runtime;
+class Program {
+ static int n;static void Check(bool b,string name){n++;if(!b)throw new Exception(name);}
+ static PetBehaviour Template(){
+  var go=new GameObject("native pet");go.transform.localScale=new(.35f,.35f,.35f);var pet=go.AddComponent<PetBehaviour>();pet.data=new(){ProductId="native.crewmate"};
+  pet.animator=go.AddComponent<SpriteAnim>();var body=new GameObject("NativeBody");body.transform.SetParent(go.transform,false);body.transform.localPosition=new(0,0,-.37f);
+  var renderer=body.AddComponent<SpriteRenderer>();renderer.sharedMaterial=new(Shader.Find("NativePet"));renderer.sortingLayerID=9;renderer.sortingOrder=17;renderer.maskInteraction=2;
+  pet.renderers=new[]{renderer};return pet;
+ }
+ static (PetBehaviour pet,Completion complete,UnityEngine.ResourceManagement.AsyncOperations.LoadState<GameObject> load) Load(MiniMarmoladaProvider provider,IResourceLocation loc){
+  var complete=new Completion();provider.Provide(new(loc,null,complete));
+  Check(complete.Calls==1&&complete.Success&&complete.Asset is GameObject,"Untyped provide uses location's PetBehaviour type");
+  return(((GameObject)complete.Asset!).GetComponent<PetBehaviour>()!,complete,Addressables.LastLoad!);
+ }
+ static void Main(){
+  MiniMarmoladaPet.Register();MiniMarmoladaPet.Register();Check(Addressables.Locators.Count==1&&Addressables.ResourceManager.ResourceProviders.Count==1,"Registration idempotent; retained native map/provider");
+  Check(Il2CppInterop.Runtime.Injection.ClassInjector.Registered.All(t=>t.Name!="MiniMarmoladaLocator"),"Failing managed locator trampoline is no longer registered");
+  var map=MiniMarmoladaResourceMap.Create();
+  Check(!map.Locate(null,null,out _),"Null key ignored by native-map API double");
+  Check(!map.Locate("different.asset",null,out _),"Unrelated keys do not enter MTOU provider");
+  for(int i=0;i<100;i++){
+   Check(map.Locate(MiniMarmoladaPet.AssetId,null,out var all)&&all!.Count==1&&all[0].ResourceType.FullName==Il2CppType.Of<GameObject>().FullName,"Untyped prefab probe is unambiguous");
+   Check(map.Locate(MiniMarmoladaPet.AssetId,Il2CppType.Of<GameObject>(),out var pets)&&pets!.Count==1,"Pet typed lookup separate from preview");
+   Check(map.Locate(MiniMarmoladaPet.PreviewAssetId,Il2CppType.Of<PreviewViewData>(),out var previews)&&previews!.Count==1,"Preview typed lookup separate from prefab");
+  }
+  Check(!map.Locate(MiniMarmoladaPet.AssetId,Il2CppType.Of<Material>(),out _),"Unsupported type not resolved");
+  map.Locate(MiniMarmoladaPet.AssetId,Il2CppType.Of<GameObject>(),out var locations);var loc=locations!.Single();
+  Check(loc.ProviderId==typeof(MiniMarmoladaProvider).FullName&&loc.PrimaryKey==MiniMarmoladaPet.AssetId,"Native map points at existing provider/stable asset ID");
+  Check(map.Locate(MiniMarmoladaPet.PreviewAssetId,null,out var untypedPreview)&&untypedPreview!.Count==1&&untypedPreview[0].PrimaryKey!=loc.PrimaryKey,"Preview and prefab use different native cache identities");
+  Check(!map.Locate(MiniMarmoladaPet.AssetId,Il2CppType.Of<PreviewViewData>(),out _),"Prefab key can never resolve to a preview even after preview loads");
+  try{Addressables.LoadAssetAsync<PetBehaviour>("native.prefab");throw new Exception("Wrong-type regression not detected");}catch(InvalidOperationException){Check(true,"Regression fixture rejects component requests against a GameObject catalog entry");}
+  var native=Template();Addressables.NextTemplate=native;MiniMarmoladaPet.Template=native.data!;native.data!.PetPrefabRef=new("native.prefab",Il2CppType.Of<GameObject>());MiniMarmoladaPet.Data=new(){ProductId=MiniMarmoladaPet.ProductId};
+  var manager=new ReferenceDataManager();manager.Refdata.pets.Add(native.data!);MiniMarmoladaPet.Install(manager);
+  Check(!Equals(MiniMarmoladaPet.Data!.PetPrefabRef.RuntimeKey,MiniMarmoladaPet.Data.PreviewData.RuntimeKey),"Installed PetData cannot share prefab and preview runtime keys");
+  var provider=new MiniMarmoladaProvider();var (prefab,completed,lease)=Load(provider,loc);
+  Check(prefab.gameObject.activeSelf&&!prefab.gameObject.activeInHierarchy,"Prefab is active-self and parked under inactive storage");
+  Check(prefab.transform.parent!=null&&!prefab.transform.parent.gameObject.activeSelf,"Asset cannot run gameplay while stored");
+  Check(lease.Valid&&lease.Releases==0,"Native template dependencies retained after load completion");
+  Check(native.gameObject.activeSelf&&native.renderers[0].enabled&&native.animator!.enabled,"Original native pet was not disabled or modified");
+  Check(Math.Abs(prefab.renderers[0].transform.localScale.x*prefab.transform.localScale.x-1)<.001f,"Native 0.35 prefab scale cannot shrink custom world art a second time");
+  Check(prefab.renderers.Length==1&&prefab.renderers[0].sprite!=null&&prefab.renderers[0].enabled,"Exactly one visible MTOU renderer");
+  Check(prefab.renderers[0].sortingLayerID==9&&prefab.renderers[0].sortingOrder==17&&prefab.renderers[0].maskInteraction==2,"World sorting/mask copied from native renderer");
+  Check(prefab.animator!=null&&!prefab.animator.enabled,"Native animation cannot overwrite custom frames");
+  var scene=new GameObject("world or UI parent");var clone=UnityEngine.Object.Instantiate(prefab,scene.transform,false);
+  Check(clone.gameObject.activeSelf&&clone.gameObject.activeInHierarchy,"Game clone is immediately active WITHOUT SetTargetPlayer or activation patches");
+  var view=clone.GetComponent<MiniMarmoladaView>()!;Check(view.Pet==null&&view.Art==null,"Managed fields are absent after native clone (IL2CPP lifecycle double)");
+  var art=clone.renderers[0];art.transform.localPosition=new(0,-.6f,-.75f);
+  void Frame()=>typeof(MiniMarmoladaView).GetMethod("LateUpdate",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(view,null);
+  view.Pet=prefab;view.Art=prefab.renderers[0];
+  typeof(MiniMarmoladaView).GetMethod("OnEnable",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(view,null);
+  Check(view.Pet==clone&&view.Art==art,"OnEnable discards managed references inherited from a prefab or pooled instance");
+  Frame();Check(view.Pet==clone&&view.Art==art,"View rebinds cloned components without serialized managed references");
+  Check(art.sprite!=null&&art.transform.localPosition.z==-.75f,"Animation preserves native cosmetic depth");
+  Check(Math.Abs(art.transform.localPosition.y+.6f)<.03f,"Animation retains the native ground offset instead of floating above its shadow");
+  art.enabled=false;Frame();Check(!art.enabled,"Frame update respects native hide/death/vent visibility");
+  art.enabled=true;clone.flipX=true;Time.time=.5f;Frame();Check(art.flipX&&art.transform.localPosition.x>0,"Native flip drives custom art");
+  var second=Load(provider,loc);provider.Release(loc,prefab.gameObject);
+  Check(!lease.Valid&&lease.Releases==1,"First asset releases native dependency exactly once");
+  Check(second.load.Valid&&second.load.Releases==0,"Releasing one asset leaves another asset's dependency alive");
+  Check(prefab.gameObject.Destroyed&&prefab.renderers[0].sharedMaterial!.Destroyed,"Released prefab and owned material destroyed");
+  Check(!native.renderers[0].sharedMaterial!.Destroyed,"Native pet material not destroyed");
+  provider.Release(loc,second.pet.gameObject);Check(second.load.Releases==1,"Second asset release isolated");
+  var partial=MiniMarmoladaPrefab.Create(native);provider.Release(loc,partial.gameObject);
+  Check(!native.renderers[0].sharedMaterial!.Destroyed,"Cleanup of a partially customized prefab never destroys native shared materials");
+  // Reproduce the previous state that made native InstantiatePetCopy invisible.
+  var old=Template();old.gameObject.SetActive(false);var oldClone=UnityEngine.Object.Instantiate(old,scene.transform,false);
+  Check(!oldClone.gameObject.activeSelf&&!oldClone.gameObject.activeInHierarchy,"Old inactive-self prefab reproduces invisible native clone");
+  map.Locate(MiniMarmoladaPet.PreviewAssetId,Il2CppType.Of<PreviewViewData>(),out var previewLocs);var previewResult=new Completion();provider.Provide(new(previewLocs!.Single(),null,previewResult));
+  Check(previewResult.Success&&previewResult.Asset is PreviewViewData {PreviewSprite:not null},"Inventory preview still loads independently");
+  var cached=MiniMarmoladaPet.Frame(0);var oldPreview=MiniMarmoladaPet.Preview();
+  Check(cached.hideFlags.HasFlag(HideFlags.DontUnloadUnusedAsset)&&cached.texture.hideFlags.HasFlag(HideFlags.DontUnloadUnusedAsset),"Native frame AND sheet pinned against IL2CPP unused asset collection");
+  Check(oldPreview.hideFlags.HasFlag(HideFlags.DontUnloadUnusedAsset),"Inventory sprite pinned between scene transitions");
+  UnityEngine.Object.Destroy(cached);
+  var rebuilt=MiniMarmoladaPet.Frame(0);
+  Check(rebuilt&&!ReferenceEquals(cached,rebuilt),"Destroyed cached native Sprite rebuilt before texture dereference");
+  Check(!oldPreview&&MiniMarmoladaPet.Preview(),"Rebuild invalidates preview with old texture");
+  var oldSheet=rebuilt.texture;UnityEngine.Object.Destroy(oldSheet);
+  Check(MiniMarmoladaPet.Frame(0).texture&&!ReferenceEquals(oldSheet,MiniMarmoladaPet.Frame(0).texture),"Destroyed texture recovered even when managed Sprite array remains");
+  Check(MiniMarmoladaPet.Preview().texture,"Preview recovers after texture loss");
+  var walking=Enumerable.Range(0,MiniMarmoladaWalk.FrameCount).Select(MiniMarmoladaPet.WalkFrame).ToArray();
+  Check(walking.Distinct().Count()==8,"Eight independently addressable walking sprites");
+  Check(walking[0].texture.width%4!=0&&walking[0].texture.height%2!=0,"Production walk loader accepts real odd-sized atlas dimensions read from PNG header");
+  Check(walking.All(s=>s.rect.width==walking[0].rect.width&&s.rect.height==walking[0].rect.height&&s.pixelsPerUnit==walking[0].pixelsPerUnit&&s.pivot.y==0),"Walk frames share size, ground baseline and scale");
+  Check(walking.All(s=>s.hideFlags.HasFlag(HideFlags.DontUnloadUnusedAsset))&&walking[0].texture.hideFlags.HasFlag(HideFlags.DontUnloadUnusedAsset),"Walk sprites and texture survive native unused asset collection");
+  UnityEngine.Object.Destroy(walking[3]);Check(MiniMarmoladaPet.WalkFrame(3)&&!ReferenceEquals(walking[3],MiniMarmoladaPet.WalkFrame(3)),"Destroyed walk sprite rebuilt");
+  var walkTexture=MiniMarmoladaPet.WalkFrame(0).texture;UnityEngine.Object.Destroy(walkTexture);
+  Check(MiniMarmoladaPet.WalkFrame(0).texture&&!ReferenceEquals(walkTexture,MiniMarmoladaPet.WalkFrame(0).texture),"Destroyed walk texture rebuilt");
+  Check(Math.Abs(MiniMarmoladaLayout.WorldHeight/.6f-.9f)<.001,"World pet reduced by ten percent; preview unchanged");
+  var gait=new MiniMarmoladaWalk();gait.Sample(0,0,0,true,0,0);
+  gait.Sample(.02f,0,0,true,.15f,0);Check(gait.Moving&&gait.Frame==1,"Owner movement animates pet before native follower catches up");
+  gait.Sample(.04f,.01f,0,true,.15f,0);Check(gait.Moving,"Native follower keeps walking while catching up");
+  gait.Sample(.3f,.01f,0,true,.15f,0);Check(!gait.Moving&&gait.Frame==0,"Idle resumes shortly after motion stops");
+  gait.Sample(.32f,8,0,true,8,0);Check(!gait.Moving,"Teleport cannot generate running animation");
+  gait.Reset();gait.Sample(0,0,0,true,0,0);var slowFrames=new HashSet<int>();
+  for(int i=1;i<=80;i++){gait.Sample(i*.02f,i*.02f,0,true,i*.02f,0);slowFrames.Add(gait.Frame);}
+  Check(slowFrames.Count==8,"Walking traverses entire cycle");
+  var fast=new MiniMarmoladaWalk();fast.Sample(0,0,0,true,0,0);fast.Sample(.02f,.3f,0,true,.3f,0);
+  var slow=new MiniMarmoladaWalk();slow.Sample(0,0,0,true,0,0);slow.Sample(.02f,.15f,0,true,.15f,0);
+  Check(fast.Frame>slow.Frame,"Faster motion advances gait further in same time");
+  gait.Reset();gait.Sample(0,0,0,false,0,0);gait.Sample(.02f,.1f,0,false,0,0);Check(gait.Moving,"Unbound native follower still animates actual movement");
+  gait.Sample(.04f,.1f,0,true,50,50);Check(!gait.Moving,"New owner initializes without old positional delta");
+  Addressables.NextTemplate=null;var failed=new Completion();provider.Provide(new(loc,null,failed));
+  Check(failed.Calls==1&&!failed.Success&&Addressables.LastLoad!.Releases==1,"Failed load completes once and releases acquired dependency");
+  Check(TestLog.Warnings.Count==1,"A failed load logs one useful warning");
+  var playerRoot=new GameObject("player");var owner=playerRoot.AddComponent<PlayerControl>();
+  var cosmeticObject=new GameObject("cosmetics");cosmeticObject.transform.SetParent(playerRoot.transform,false);var layer=cosmeticObject.AddComponent<CosmeticsLayer>();
+  MiniMarmoladaBinding.Postfix(layer);Check(layer.Bindings==0,"Missing pet during asynchronous load does not bind or throw");
+  layer.currentPet=clone;MiniMarmoladaBinding.Postfix(layer);Check(layer.Bindings==1&&clone.targetPlayer==owner,"Finished asynchronous world pet binds its owner through native SetPetSource");
+  clone.viewOnly=true;MiniMarmoladaBinding.Postfix(layer);Check(layer.Bindings==1&&!clone.viewOnly,"Already-bound world pet leaves static preview mode without resetting follow state");
+  owner.cosmetics=layer;var body=playerRoot.AddComponent<SpriteRenderer>();layer.currentBodySprite=new(){BodySprite=body};
+  body.flipX=true;clone.flipX=false;owner.transform.position=new(.2f,0,0);Time.time=1;Frame();
+  owner.transform.position=new(.4f,0,0);Time.time=1.02f;Frame();
+  Check(art.flipX&&art.sprite!.name=="MiniMarmolada_0","World pet mirrors owner facing and keeps fallback visible while native player assets are unavailable");
+  Time.time=1.3f;Frame();Check(art.sprite!.name=="MiniMarmolada_0","Stopping owner restores idle");
+  clone.viewOnly=true;clone.transform.position=new(1,0,0);Time.time=1.32f;Frame();
+  Check(art.sprite!.name=="MiniMarmolada_0"&&art.transform.localPosition.x==0,"Inventory preview never walks due to UI repositioning");clone.viewOnly=false;
+  clone.targetPlayer=null;layer.uiPet=true;MiniMarmoladaBinding.Postfix(layer);Check(layer.Bindings==1&&clone.targetPlayer==null,"UI pet never follows a gameplay player");
+  layer.uiPet=false;clone.data=new(){ProductId="vanilla.pet"};MiniMarmoladaBinding.Postfix(layer);Check(layer.Bindings==1,"Other pets unchanged");
+  AmongUsClient.Instance=new(){PlayerPrefab=NativeFixture.Player()};AmongUsClient.Instance.PlayerPrefab.MyPhysics=null!;var nativeOwner=NativeFixture.Player();clone.targetPlayer=nativeOwner;clone.data=MiniMarmoladaPet.Data;clone.viewOnly=false;art.enabled=true;
+  Time.time=2;Frame();var nativeRoot=clone.transform.Find("Mini Marmolada native player model")!.gameObject;
+  Check(art.sprite==null&&art.enabled,"World model replaces flat art even when PlayerPrefab.MyPhysics was never initialized");
+  Time.time=2.02f;Frame();Check(nativeRoot.GetComponentsInChildren<SpriteRenderer>(true).Any(r=>r.enabled),"Native model stays visible on subsequent frames");
+  art.enabled=false;Time.time=2.04f;Frame();Check(nativeRoot.GetComponentsInChildren<SpriteRenderer>(true).All(r=>!r.enabled),"Native hide propagates to whole player model");
+  art.enabled=true;Time.time=2.06f;Frame();Check(nativeRoot.GetComponentsInChildren<SpriteRenderer>(true).Any(r=>r.enabled),"Native model reappears when pet is shown again");
+  typeof(MiniMarmoladaView).GetMethod("OnDisable",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(view,null);
+  Check(nativeRoot.Destroyed,"Disabling pet disposes render-only player clone");
+  Console.WriteLine($"PASS {n} checks against production pet registration, prefab creation, provider lifecycle and renderer rebinding with Unity/IL2CPP/Addressables API doubles. No Among Us or live multiplayer launched.");
+ }
+}

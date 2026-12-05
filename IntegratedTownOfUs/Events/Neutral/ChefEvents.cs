@@ -37,9 +37,16 @@ public static class ChefEvents
 
     public static IEnumerator CoCreateChefArrow(PlayerControl target)
     {
+        if (!target || !target.Data) yield break;
+        var ship = ShipStatus.Instance;
+        var generation = BodyArrowLifecycle.Generation;
+        var targetId = target.PlayerId;
         yield return new WaitForSeconds(OptionGroupSingleton<ChefOptions>.Instance.ChefArrowDelay.Value);
 
-        var deadBody = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == target.PlayerId);
+        if (!BodyArrowLifecycle.CanCreate(ship, generation) || !target || !target.Data ||
+            target.Data.Disconnected || !target.HasDied() || !OptionGroupSingleton<ChefOptions>.Instance.ChefArrows) yield break;
+        var deadBody = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x =>
+            x && x.gameObject.activeInHierarchy && !x.Reported && x.ParentId == targetId);
 
         if (deadBody == null)
         {
@@ -48,7 +55,7 @@ public static class ChefEvents
 
         foreach (var chef in CustomRoleUtils.GetActiveRolesOfType<ChefRole>().Select(x => x.Player))
         {
-            if (chef.AmOwner)
+            if (chef && chef.Data && !chef.Data.Disconnected && !chef.HasDied() && chef.AmOwner)
             {
                 chef.AddModifier<ChefArrowModifier>(deadBody, TownOfUsColors.Chef);
             }

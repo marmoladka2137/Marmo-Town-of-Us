@@ -1,6 +1,6 @@
 # Modifiers
 
-All 51 assignable variants are listed below. Some are limited to specific roles or host settings. Double Shot and Triple Shot remain enabled in this beta; see [known issues](KNOWN_ISSUES.md).
+Assignable modifier variants are listed below. Some are limited to specific roles or host settings.
 
 ## Alliance
 
@@ -145,3 +145,9 @@ Chance, count and role-specific limits are configured in the lobby.
 
 ## Hunger (MTOU)
 Each body you report adds a stacking speed bonus for the rest of the match. The host sets the bonus.
+
+## Universal
+
+| Modifier | Effect | Origin |
+|---|---|---|
+| [Swap](Modifiers/SwapModifier.cs) | Swap the votes received by two living players. Edit or deselect the pair during voting; one game use is spent only when the swap is applied. Can be guessed. | MTOU |

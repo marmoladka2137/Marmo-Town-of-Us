@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><NoWarn>CS9113</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Modifiers/SwapModifier.cs" Link="SwapModifier.cs"/>
+    <Compile Include="../../Modules/Swap/SwapState.cs" Link="SwapState.cs"/>
+    <Compile Include="../../IntegratedTownOfUs/Events/Crewmate/SwapperEvents.cs" Link="SwapperEvents.cs"/>
+  </ItemGroup>
+</Project>

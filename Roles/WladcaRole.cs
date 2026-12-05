@@ -26,7 +26,9 @@ public sealed class WladcaRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
     public float EmpoweredUntil { get; private set; }
     public bool Empowered => Time.time < EmpoweredUntil && !Player.HasDied();
     public bool HasImpostorVision => Empowered && OptionGroupSingleton<WladcaOptions>.Instance.ImpostorVision.Value;
-    public override bool IsAffectedByComms => false;
+    public bool HasCommsImmunity => Empowered && OptionGroupSingleton<WladcaOptions>.Instance.IgnoreComms.Value;
+    public static bool IgnoreCamouflageComms => PlayerControl.LocalPlayer?.Data?.Role is WladcaRole { HasCommsImmunity: true };
+    public override bool IsAffectedByComms => !HasCommsImmunity;
 
     public CustomRoleConfiguration Configuration => new(this)
     {

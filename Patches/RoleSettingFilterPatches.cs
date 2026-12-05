@@ -70,9 +70,53 @@ public static class RoleSettingFilterPatches
 
     // Each tab keeps its own query and origin choice on the shared toolbar.
     private static bool _modifierMode;
+    private static bool _settingsMode;
+    private static string _settingsSearch = string.Empty;
+    private static string _settingsKey = string.Empty;
+    private static float nextNativeScan;
+    private static string nativeQuery = "\0";
+    private static readonly Dictionary<OptionBehaviour,(Vector3 Position,bool Active,string Title)> NativeRows = new();
+    private static void RestoreNativeRows()
+    {
+        foreach(var row in NativeRows)
+            if(row.Key) { row.Key.transform.localPosition=row.Value.Position; row.Key.gameObject.SetActive(row.Value.Active); }
+        NativeRows.Clear(); nextNativeScan=0; nativeQuery="\0";
+    }
+    private static void FilterNativeSettings(GameOptionsMenu menu)
+    {
+        if(Time.unscaledTime<nextNativeScan && nativeQuery==_settingsSearch) return;
+        nextNativeScan=Time.unscaledTime+.25f; nativeQuery=_settingsSearch;
+        foreach(var row in menu.GetComponentsInChildren<OptionBehaviour>(true))
+            if(row && !NativeRows.ContainsKey(row))
+                NativeRows[row]=(row.transform.localPosition,row.gameObject.activeSelf,
+                    (row.GetComponentsInChildren<TextMeshPro>(true).FirstOrDefault(t=>t.name.IndexOf("Title",StringComparison.OrdinalIgnoreCase)>=0) ?? row.GetComponentInChildren<TextMeshPro>())?.text ?? string.Empty);
+        foreach(var row in NativeRows)
+        {
+            if(!row.Key) continue;
+            bool match=_settingsSearch.Trim().Length==0 || row.Value.Title.IndexOf(_settingsSearch.Trim(),StringComparison.OrdinalIgnoreCase)>=0;
+            row.Key.gameObject.SetActive(row.Value.Active && match);
+        }
+    }
+    private static readonly HashSet<IModdedOption> SettingsWrapped = new();
+    private static void UpdateSettingsFilter(MenuState state)
+    {
+        if(state.CurrentMod == null) return;
+        foreach(var group in state.CurrentMod.OptionGroups)
+            foreach(var option in group.Children)
+                if(SettingsWrapped.Add(option))
+                {
+                    var original=option.Visible;
+                    option.Visible=()=> (original == null || original()) && (!_settingsMode ||
+                        (option.Title ?? string.Empty).IndexOf(_settingsSearch.Trim(),StringComparison.OrdinalIgnoreCase)>=0 ||
+                        (option.ParentGroup?.GroupName ?? string.Empty).IndexOf(_settingsSearch.Trim(),StringComparison.OrdinalIgnoreCase)>=0);
+                }
+    }
     private static bool _needsRoleFilterApply;
     private static bool _applyingRoleFilter;
     private static bool _modifierSearchActive;
+    private static bool _searchPending;
+    private static float _searchApplyAt;
+    private static float _nextModifierRefresh;
 
     private static RolesSettingsMenu? _menu;
     private static GameOptionsMenu? _optionsMenu;
@@ -167,12 +211,15 @@ public static class RoleSettingFilterPatches
                 {
                     LeaveModifierMode();
                 }
-                if (MenuState.Instance?.CurrentMenu != MenuCategory.Modifiers) HideBar();
+                if (MenuState.Instance?.CurrentMenu == MenuCategory.Roles) HideBar();
                 return;
             }
 
             _menu = __instance;
             // Leaving the modifiers tab: restore the role pills and swap the query back.
+            if (_settingsMode) RestoreNativeRows();
+            _settingsMode = false;
+            FlushPendingSearch();
             if (_modifierMode)
             {
                 LeaveModifierMode();
@@ -223,19 +270,40 @@ public static class RoleSettingFilterPatches
                 return;
             }
 
-            if (state.CurrentMenu != MenuCategory.Modifiers || state.CurrentModIdx == 0)
+            if (state.CurrentMenu != MenuCategory.Roles && state.CurrentMenu != MenuCategory.Modifiers)
             {
-                if (_modifierMode) LeaveModifierMode();
-                if (state.CurrentMenu != MenuCategory.Roles) HideBar();
+                if (state.CurrentMenu == MenuCategory.Preset) { HideBar(); return; }
+                FlushPendingSearch();
+                _optionsMenu=__instance;
+                if(_modifierMode) LeaveModifierMode();
+                bool entering=!_settingsMode || _settingsKey != $"{state.CurrentModIdx}:{state.CurrentMenu}";
+                _settingsKey=$"{state.CurrentModIdx}:{state.CurrentMenu}"; _settingsMode=true;
+                EnsureBar(StableParent() ?? __instance.transform);
+                if(_bar) _bar!.SetActive(true);
+                SetPillsVisible(false);
+                if(entering) { RestoreNativeRows(); SyncInputText(); }
+                if(entering) UpdateSettingsFilter(state);
+                if(state.CurrentModIdx==0) FilterNativeSettings(__instance);
                 return;
             }
-
+            if(_settingsMode) RestoreNativeRows();
+            _settingsMode=false;
+            if (state.CurrentMenu != MenuCategory.Modifiers || state.CurrentModIdx == 0)
+            {
+                if(_modifierMode) LeaveModifierMode();
+                return;
+            }
             _optionsMenu = __instance;
             EnterModifierMode();
             EnsureBar(StableParent() ?? __instance.transform);
             if (_bar != null && _bar && !_bar.activeSelf) _bar.SetActive(true);
 
-            UpdateModifierFilter();
+            FlushPendingSearch();
+            if (Time.unscaledTime >= _nextModifierRefresh)
+            {
+                _nextModifierRefresh = Time.unscaledTime + 0.25f;
+                UpdateModifierFilter();
+            }
         }
         catch (Exception e)
         {
@@ -247,9 +315,12 @@ public static class RoleSettingFilterPatches
 
     private static void EnterModifierMode()
     {
+        if (_settingsMode) RestoreNativeRows();
+        _settingsMode = false;
         if (!_modifierMode)
         {
             _modifierMode = true;
+            _nextModifierRefresh = 0;
             SetPillsVisible(true);
             UpdatePillVisuals();
             SyncInputText();
@@ -293,19 +364,19 @@ public static class RoleSettingFilterPatches
         {
             if (_searchInput == null || !_searchInput) return;
 
-            var value = _modifierMode ? _modifierSearch : _roleSearch;
+            var value = _settingsMode ? _settingsSearch : _modifierMode ? _modifierSearch : _roleSearch;
             SetInputTextSilently(value);
 
             if (_searchPlaceholder != null && _searchPlaceholder)
             {
-                _searchPlaceholder.text = _modifierMode
+                _searchPlaceholder.text = _settingsMode ? "Search settings..." : _modifierMode
                     ? "Search modifiers..."
                     : "Search roles...";
             }
 
             if (_searchLabel != null && _searchLabel)
             {
-                _searchLabel.text = _modifierMode ? "MODIFIERS:" : "ROLES:";
+                _searchLabel.text = _settingsMode ? "SETTINGS:" : _modifierMode ? "MODIFIERS:" : "ROLES:";
             }
         }
         catch
@@ -436,11 +507,11 @@ public static class RoleSettingFilterPatches
     /// </summary>
     public static bool ModifierGroupPrefix(AbstractOptionGroup? group, ref float num)
     {
-        if (!_modifierSearchActive || group == null) return true;
+        if ((!_modifierSearchActive && !_settingsMode) || group == null) return true;
 
         try
         {
-            if (MenuState.Instance?.CurrentMenu != MenuCategory.Modifiers) return true;
+            if (!_settingsMode && MenuState.Instance?.CurrentMenu != MenuCategory.Modifiers) return true;
 
             var anyVisible = false;
             foreach (var option in group.Children)
@@ -500,13 +571,14 @@ public static class RoleSettingFilterPatches
     {
         // Hover previews must not change the toolbar; only a real tab switch does.
         if (previewOnly) return;
+        _searchPending = false;
+        ReleaseSearchFocus();
 
         try
         {
             var state = MenuState.Instance;
             var wantsBar = state != null &&
-                           (state.CurrentMenu == MenuCategory.Roles ||
-                            (state.CurrentMenu == MenuCategory.Modifiers && state.CurrentModIdx != 0));
+                           (state.CurrentMenu != MenuCategory.Modifiers || state.CurrentModIdx != 0);
             // The active tab's own Update re-shows and re-modes the toolbar next frame.
             if (wantsBar) return;
         }
@@ -524,6 +596,7 @@ public static class RoleSettingFilterPatches
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(GameSettingMenu), nameof(GameSettingMenu.Close))]
+    [HarmonyPatch(typeof(GameSettingMenu), nameof(GameSettingMenu.OnDisable))]
     public static void GameSettingMenuClosePostfix()
     {
         try
@@ -538,8 +611,30 @@ public static class RoleSettingFilterPatches
         _needsRoleFilterApply = false;
     }
 
+    // Native chat/code/name fields must not compete with the TMP toolbar
+    // for the selected object and keyboard event queue.
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(TextBoxTMP), nameof(TextBoxTMP.GiveFocus))]
+    public static void ReleaseSearchFocus()
+    {
+        if (_searchInput && _searchInput!.isFocused) _searchInput.DeactivateInputField();
+        var current = EventSystem.current;
+        if (current && _searchInput && current!.currentSelectedGameObject == _searchInput!.gameObject)
+            current.SetSelectedGameObject(null);
+    }
+
+    private static void FlushPendingSearch()
+    {
+        if (_searchPending && Time.unscaledTime >= _searchApplyAt) ApplySearchChange();
+    }
+
     private static void HideBar()
     {
+        _searchPending = false;
+        RestoreNativeRows();
+        _settingsMode=false;
+        _modifierSearchActive=false;
+        ReleaseSearchFocus();
         try
         {
             if (_searchInput != null && _searchInput && _searchInput.isFocused) _searchInput.DeactivateInputField();
@@ -549,12 +644,14 @@ public static class RoleSettingFilterPatches
         try
         {
             if (_bar != null && _bar && _bar.activeSelf) _bar.SetActive(false);
+            if (_eventSystemGo && _eventSystemGo!.activeSelf) _eventSystemGo.SetActive(false);
         }
         catch { /* bar already destroyed */ }
     }
 
     private static void DestroyBar()
     {
+        HideBar();
         try
         {
             if (_canvasGo != null && _canvasGo) Object.Destroy(_canvasGo);
@@ -566,6 +663,8 @@ public static class RoleSettingFilterPatches
         _modifierMode = false;
         _modifierSearchActive = false;
         _optionsMenu = null;
+        _settingsKey = string.Empty;
+        _nextModifierRefresh = 0;
 
         ResetBarState();
         OriginalTitleColors.Clear();
@@ -672,7 +771,7 @@ public static class RoleSettingFilterPatches
             }
         }
 
-        if (BarAlive()) return;
+        if (BarAlive()) { EnsureEventSystem(); return; }
 
         // A stale reference (for example a canvas destroyed during a scene change) must not
         // block rebuilding the toolbar.
@@ -705,6 +804,7 @@ public static class RoleSettingFilterPatches
     {
         try
         {
+            if (_eventSystemGo && !_eventSystemGo!.activeSelf) _eventSystemGo.SetActive(true);
             if (EventSystem.current != null) return;
             if (_eventSystemGo != null && _eventSystemGo) return;
 
@@ -786,7 +886,7 @@ public static class RoleSettingFilterPatches
         SetRect(rect, new Vector2(x, 0f), new Vector2(width, 44f));
 
         var button = image.gameObject.AddComponent<Button>();
-        button.transition = Selectable.Transition.None;
+        ConfigureHover(button, image);
         button.onClick.AddListener((UnityAction)(() =>
         {
             if (_modifierMode) _modifierFilter = value;
@@ -852,7 +952,7 @@ public static class RoleSettingFilterPatches
         input.selectionColor = new Color(0.35f, 0.75f, 0.68f, 0.5f);
         input.caretWidth = 2;
         input.restoreOriginalTextOnEscape = false;
-        input.transition = Selectable.Transition.None;
+        ConfigureHover(input, fieldImage);
         input.interactable = true;
         input.readOnly = false;
         input.shouldHideMobileInput = false;
@@ -862,10 +962,13 @@ public static class RoleSettingFilterPatches
         _searchChanged = new TMP_InputField.OnChangeEvent();
         _searchChanged.AddListener((UnityAction<string>)(value =>
         {
-            if (_modifierMode) _modifierSearch = value ?? string.Empty;
+            if (_settingsMode) _settingsSearch = value ?? string.Empty;
+            else if (_modifierMode) _modifierSearch = value ?? string.Empty;
             else _roleSearch = value ?? string.Empty;
 
-            ApplySearchChange();
+            // Avoid rebuilding a large role list inside every keypress callback.
+            _searchPending = true;
+            _searchApplyAt = Time.unscaledTime + 0.1f;
         }));
 
         input.onValueChanged = _searchChanged;
@@ -881,10 +984,11 @@ public static class RoleSettingFilterPatches
         SetRect(rect, position, new Vector2(110f, 44f));
 
         var button = image.gameObject.AddComponent<Button>();
-        button.transition = Selectable.Transition.None;
+        ConfigureHover(button, image);
         button.onClick.AddListener((UnityAction)(() =>
         {
-            if (_modifierMode) { _modifierFilter = RoleOriginFilter.All; _modifierSearch = string.Empty; }
+            if (_settingsMode) { _settingsSearch = string.Empty; }
+            else if (_modifierMode) { _modifierFilter = RoleOriginFilter.All; _modifierSearch = string.Empty; }
             else { _filter = RoleOriginFilter.All; _roleSearch = string.Empty; }
 
             SetInputTextSilently(string.Empty);
@@ -895,6 +999,19 @@ public static class RoleSettingFilterPatches
 
         var text = CreateLabel(rect, "Label", "Clear", 19f, TextColor, FontStyles.Bold, TextAlignmentOptions.Center);
         Stretch(text.rectTransform);
+    }
+
+    private static void ConfigureHover(Selectable control, Image graphic)
+    {
+        control.targetGraphic = graphic;
+        control.transition = Selectable.Transition.ColorTint;
+        var colors = control.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(0.65f, 1f, 0.85f, 1f);
+        colors.pressedColor = new Color(0.45f, 0.8f, 0.65f, 1f);
+        colors.selectedColor = Color.white;
+        colors.fadeDuration = 0.08f;
+        control.colors = colors;
     }
 
     private static void UpdatePillVisuals()
@@ -913,6 +1030,13 @@ public static class RoleSettingFilterPatches
     /// </summary>
     private static void ApplySearchChange()
     {
+        _searchPending = false;
+        if(_settingsMode)
+        {
+            if(MenuState.Instance is { } state) UpdateSettingsFilter(state);
+            if(_optionsMenu && _optionsMenu!.scrollBar) _optionsMenu.scrollBar.ScrollToTop();
+            return;
+        }
         if (_modifierMode)
         {
             UpdateModifierFilter();

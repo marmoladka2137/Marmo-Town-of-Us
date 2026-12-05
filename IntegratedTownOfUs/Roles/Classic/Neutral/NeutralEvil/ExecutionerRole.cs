@@ -128,14 +128,10 @@ public sealed class ExecutionerRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownO
 
     private string TargetString(bool capitalize = false)
     {
-        var desc = capitalize ? _missingTargetDesc.ToTitleCase() : _missingTargetDesc;
-        if (Target && Target != null)
-        {
-            desc = capitalize ? _targetDesc.ToTitleCase().Replace("<Target>", "<target>") : _targetDesc;
-            desc = desc.Replace("<target>", $"{Target.Data.PlayerName}");
-        }
-
-        return desc;
+        var target=Target;
+        return target && target!.Data
+            ? $"Get {target.Data.PlayerName} voted out!"
+            : "Get your target voted out!";
     }
 
     public Color RoleColor => TownOfUsColors.Executioner;

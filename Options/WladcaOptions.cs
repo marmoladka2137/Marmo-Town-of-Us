@@ -16,7 +16,7 @@ public sealed class WladcaOptions : AbstractRoleOptionGroup<WladcaRole>
     public ModdedNumberOption Duration { get; } = new("TouMarmo.Option.WladcaDuration", 30f, 5f, 120f, 5f, "#", "#", MiraNumberSuffixes.Seconds, null, halfIncrements: false);
 
 
-    public ModdedNumberOption Uses { get; } = new("TouMarmo.Option.WladcaUses", 0f, 0f, 10f, 1f, "#", "#", MiraNumberSuffixes.None, "0", halfIncrements: true);
+    public ModdedNumberOption Uses { get; } = new("TouMarmo.Option.WladcaUses", 0f, 0f, 30f, 1f, "#", "#", MiraNumberSuffixes.None, "0", halfIncrements: true);
 public ModdedToggleOption ImpostorVision { get; } = new("TouMarmo.Option.WladcaImpostorVision", true);
 
 

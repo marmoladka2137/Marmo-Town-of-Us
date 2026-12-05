@@ -3,8 +3,8 @@
   <string name="TouMarmo.Role.Papetir">Papetir</string>
   <string name="TouMarmo.Role.Papetir.IntroBlurb">Trick players with paper bodies</string>
   <string name="TouMarmo.Role.Papetir.MedDescription">Create paper bodies. Repeated reporters become cursed.</string>
-  <string name="TouMarmo.Role.Papetir.TabDescription">Create paper bodies. Players who report enough are cursed to die at the next meeting. Killing you lifts their curse.</string>
-  <string name="TouMarmo.Role.Papetir.WikiDescription">Create normal-looking corpses with tiny unpainted edges. Each reporter accumulates reports separately for each Papetir. Reaching the configured threshold warns that player; the curse kills them at the following meeting, unless Papetir dies first. Win by claiming the required number of distinct victims. Unreported paper bodies disappear when a meeting starts. Zero body limit means unlimited.</string>
+  <string name="TouMarmo.Role.Papetir.TabDescription">Create paper bodies after a short activation. Players who report enough are cursed to die at the next meeting. Killing you lifts their curse.</string>
+  <string name="TouMarmo.Role.Papetir.WikiDescription">Create normal-looking corpses with tiny unpainted edges after a configurable placement delay. You can move away; the body appears where you activated the ability. Death or a meeting cancels placement. Each reporter accumulates reports separately for each Papetir. Reaching the configured threshold warns that player; the curse kills them at the following meeting, unless Papetir dies first. Win by claiming the required number of distinct victims. Unreported paper bodies disappear when a meeting starts. Zero body limit means unlimited.</string>
   <string name="TouMarmo.Modifier.Hunger">Hunger</string>
   <string name="TouMarmo.Modifier.Hunger.MedDescription">Report bodies to move faster.</string>
   <string name="TouMarmo.Modifier.Hunger.TabDescription">Report bodies to move faster.</string>
@@ -118,7 +118,7 @@
   <string name="TouMarmo.Role.Necromancer.IntroBlurb">Use the dead to fight for the Crew</string>
   <string name="TouMarmo.Role.Necromancer.MedDescription">Control a walking corpse and attack nearby. Your own body stays still; the dead player remains dead.</string>
   <string name="TouMarmo.Role.Necromancer.TabDescription">Control a walking corpse and attack nearby. Your own body stays still; the dead player remains dead.</string>
-  <string name="TouMarmo.Role.Necromancer.WikiDescription">Control a walking corpse for one attack while your body stays still. Other players see it moving. The dead player stays dead. Meetings end control.</string>
+  <string name="TouMarmo.Role.Necromancer.WikiDescription">Control a walking corpse for one attack while your body stays still. Other players see it moving. The Control Corpse button becomes Release Corpse while controlling a body; use the same key to leave it. The dead player stays dead. Meetings end control.</string>
   <string name="TouMarmo.Modifier.TripleShot">Triple Shot</string>
   <string name="TouMarmo.Modifier.TripleShot.IntroBlurb">Survive two wrong guesses; the third kills you</string>
   <string name="TouMarmo.Modifier.TripleShot.MedDescription">Survive two wrong meeting guesses; the third kills you. Requires guessing and cannot combine with Double Shot.</string>
@@ -192,7 +192,23 @@
   <string name="DiedToManipulator">Manipulated</string>
   <string name="TouMarmo.Role.Gravedigger">Gravedigger</string>
   <string name="TouMarmo.Role.Gravedigger.IntroBlurb">Bury bodies to win, or inherit a buried role at a meeting.</string>
-  <string name="TouMarmo.Role.Gravedigger.MedDescription">Follow body arrows. Bury bodies to win alone, or permanently inherit a buried role during a meeting.</string>
+  <string name="TouMarmo.Role.Gravedigger.MedDescription">Bury bodies to win alone, or permanently inherit a buried role during a meeting.</string>
   <string name="TouMarmo.Role.Gravedigger.TabDescription">Bury bodies to win alone. At a meeting, you may instead take one buried role and its victory condition. You can inherit only once.</string>
-  <string name="TouMarmo.Role.Gravedigger.WikiDescription">Follow arrows to corpses and use Bury nearby. Each victim counts once. Reach Bodies Required to Win to end the game with your own victory. Before that, use Inherit Role during a meeting to choose a buried role. The change is permanent: you lose Bury and body arrows, gain the new role and its victory condition, and cannot inherit again or return to Gravedigger. The new role's normal transformations still work.</string>
+  <string name="TouMarmo.Role.Gravedigger.WikiDescription">Use Bury on nearby corpses. Each victim counts once. Reach Bodies Required to Win to end the game with your own victory. Before that, use Inherit Role during a meeting to choose a buried role. The change is permanent: you lose your Gravedigger abilities, gain the new role and its victory condition, and cannot inherit again or return to Gravedigger. The new role's normal transformations still work.</string>
+  <string name="TouMarmo.Role.Pelican">Pelican</string>
+  <string name="TouMarmo.Role.Pelican.IntroBlurb">Reach your swallow target before the next meeting.</string>
+  <string name="TouMarmo.Role.Pelican.MedDescription">Swallow enough players in one round to eliminate them when a meeting starts.</string>
+  <string name="TouMarmo.Role.Pelican.TabDescription">Swallow players after a short activation. They keep playing at reduced speed. Reach the required count in one round to kill all swallowed players at the next meeting. Dying first frees them.</string>
+  <string name="TouMarmo.Role.Pelican.WikiDescription">Neutral Killing. Select a nearby target, then move freely while Swallow activates after a delay. The selected player stays marked even if either of you moves away. Swallowed players can still move, complete tasks and use abilities, with a configurable speed multiplier. Only reaching the configured count within one round causes swallowed players to die at the start of a meeting. Each player counts once. Death or disconnect of Pelican frees them. Every meeting clears the swallowed list and speed effect. Win by eliminating the other factions under the standard Neutral Killing rules.</string>
+  <string name="TouMarmo.Ability.Swallow">Swallow</string>
+  <string name="TouMarmo.Option.SwallowCooldown">Swallow Cooldown</string>
+  <string name="TouMarmo.Option.SwallowDelay">Swallow Delay</string>
+  <string name="TouMarmo.Option.RequiredSwallows">Required Swallows</string>
+  <string name="TouMarmo.Option.SwallowedSpeed">Swallowed Player Speed</string>
+  <string name="TouMarmo.Option.PelicanCanVent">Can Vent</string>
+  <string name="TouMarmo.Option.CreateBodyDelay">Create Body Delay</string>
+  <string name="TouMarmo.Modifier.Swap">Swap</string>
+  <string name="TouMarmo.Modifier.Swap.MedDescription">Swap two players' votes once per game.</string>
+  <string name="TouMarmo.Modifier.Swap.WikiDescription">Universal modifier. During voting, select two living players using the Swapper buttons to exchange the votes they receive. You can change or deselect either player throughout voting. Your single game use is consumed only when the host applies a valid pair to the result. A cancelled or invalid pair does not spend the use. Jailed players cannot use or be selected for a swap. Prosecutor takes priority. Swap can be guessed under the normal modifier guessing rules.</string>
+  <string name="TouMarmo.Option.GravediggerShowBodyArrows">Show Body Arrows</string>
 </resources>

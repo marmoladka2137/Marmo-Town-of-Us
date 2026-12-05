@@ -13,7 +13,7 @@ public sealed class MonarchOptions : AbstractRoleOptionGroup<MonarchRole>
     [ModdedNumberOption("TouOptionMonarchKnightCooldown", 5f, 30f, 2.5f, MiraNumberSuffixes.Seconds)]
     public float KnightCooldown { get; set; } = 20f;
 
-    [ModdedNumberOption("TouOptionMonarchMaximumKnights", 0f, 15f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
+    [ModdedNumberOption("TouOptionMonarchMaximumKnights", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
     public float MaxKnights { get; set; } = 3f;
     [ModdedNumberOption("TouOptionMonarchVotesPerKnight", 1f, 5f, 1f, MiraNumberSuffixes.None, "0")]
     public float VotesPerKnight { get; set; } = 1f;

@@ -1,4 +1,4 @@
-﻿using MiraAPI.Events;
+using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.GameOptions;
 using MiraAPI.Roles;
@@ -29,8 +29,7 @@ public static class DoomsayerEvents
                 stats.CorrectAssassinKills++;
             }
 
-            if (source.AmOwner && (int)OptionGroupSingleton<DoomsayerOptions>.Instance.DoomsayerGuessesToWin ==
-                doom.NumberOfGuesses)
+            if (source.AmOwner && doom.NumberOfGuesses >= TouMarmo.Modules.DynamicRequirements.Effective(OptionGroupSingleton<DoomsayerOptions>.Instance.DoomsayerGuessesToWin))
             {
                 DoomsayerRole.RpcDoomsayerWin(source);
                 GameHistory.RpcUpdateLocalDeathHandler(PlayerControl.LocalPlayer, PlayerControl.LocalPlayer, "DiedToWinning",

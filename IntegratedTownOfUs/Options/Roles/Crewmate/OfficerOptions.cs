@@ -35,10 +35,10 @@ public sealed class OfficerOptions : AbstractRoleOptionGroup<OfficerRole>, IWiki
             Visible = () => !OptionGroupSingleton<OfficerOptions>.Instance.CanOnlyShootActiveKillers.Value
         };
 
-    public ModdedNumberOption MaxBulletsTotal { get; set; } = new("TouOptionOfficerMaxBulletsTotal", 9f, 0f, 15f, 1f,
+    public ModdedNumberOption MaxBulletsTotal { get; set; } = new("TouOptionOfficerMaxBulletsTotal", 9f, 0f, 30f, 1f,
         MiraNumberSuffixes.None, zeroInfinity: true);
 
-    public ModdedNumberOption MaxBulletsAtOnce { get; set; } = new("TouOptionOfficerMaxBulletsAtOnce", 3f, 2f, 9f, 1f,
+    public ModdedNumberOption MaxBulletsAtOnce { get; set; } = new("TouOptionOfficerMaxBulletsAtOnce", 3f, 1f, 30f, 1f,
         MiraNumberSuffixes.None);
 
     public ModdedNumberOption RoundsPunished { get; set; } = new("TouOptionOfficerRoundPunishment", 1f, 1f, 5f, 1f,

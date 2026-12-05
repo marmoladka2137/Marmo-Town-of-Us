@@ -35,7 +35,7 @@ public static class GravediggerRuntime
     private static readonly Dictionary<DeadBody, ArrowBehaviour> arrows = new();
     private static GravediggerRoleMenu? menu;
     public static GravediggerOptions Options => OptionGroupSingleton<GravediggerOptions>.Instance;
-    public static int Required => (int)Options.RequiredBodies.Value;
+    public static int Required => TouMarmo.Modules.DynamicRequirements.Effective(Options.RequiredBodies.Value);
     public static State For(PlayerControl p)
     {
         if (!states.TryGetValue(p.PlayerId, out var s)) states[p.PlayerId] = s = new();
@@ -93,6 +93,7 @@ public static class GravediggerRuntime
     }
     private static void RemoveBodies()
     {
+        if(removed.Count==0) return;
         foreach (var body in Object.FindObjectsOfType<DeadBody>(true))
             if (body && removed.Contains(body.ParentId))
             {
@@ -168,13 +169,23 @@ public static class GravediggerRuntime
         foreach (var arrow in arrows.Values) if (arrow) Object.Destroy(arrow.gameObject);
         arrows.Clear();
     }
+    private static float nextBodyRefresh;
     public static void Tick()
     {
         var local = PlayerControl.LocalPlayer;
-        if (!local || !ShipStatus.Instance || LobbyBehaviour.Instance) return;
+        if (!local || !ShipStatus.Instance || LobbyBehaviour.Instance) { ClearArrows(); return; }
+        // A disabled option must remove existing arrows even before the next
+        // throttled corpse scan. Burial cleanup and role menus still run below.
+        if (!Options.ShowBodyArrows.Value) ClearArrows();
+        if(Time.unscaledTime<nextBodyRefresh) return;
+        nextBodyRefresh=Time.unscaledTime+.15f;
         RemoveBodies(); // Also handles corpses that arrived after the burial RPC.
         if (menu != null && !Choosing(local)) CloseMenu();
-        if (!MarmoSession.InRound || !MarmoSession.Alive(local) || local.Data.Role is not GravediggerRole)
+        UpdateArrows(local);
+    }
+    private static void UpdateArrows(PlayerControl local)
+    {
+        if (!Options.ShowBodyArrows.Value || !MarmoSession.InRound || !MarmoSession.Alive(local) || local.Data.Role is not GravediggerRole)
         { ClearArrows(); return; }
         var bodies = Object.FindObjectsOfType<DeadBody>().Where(b => b && b.gameObject.activeInHierarchy && !b.Reported && !removed.Contains(b.ParentId)).ToArray();
         foreach (var body in arrows.Keys.Where(b => !b || !bodies.Contains(b)).ToArray())
