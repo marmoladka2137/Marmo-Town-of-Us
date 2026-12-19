@@ -15,7 +15,9 @@ Marmo Town of Us is a community mod based on Town of Us: Mira, with additional r
 - Added Troll Lobby, Sentry player cameras and Survivor team selection.
 - Fixed Draft picks, meeting vote handling and Papetir curse tracking.
 
-See the [changelog](CHANGELOG.md), [roles](ROLES.md) and [modifiers](MODIFIERS.md).
+See the [changelog](CHANGELOG.md).
+
+**Role & modifier catalog:** [Roles (EN)](ROLES.md) · [Modifiers (EN)](MODIFIERS.md) · [Role (PL)](ROLES.pl.md) · [Modyfikatory (PL)](MODIFIERS.pl.md).
 
 ## Installation
 

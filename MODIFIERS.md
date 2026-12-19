@@ -1,5 +1,7 @@
 # Modifiers
 
+[Polski](MODIFIERS.pl.md) · [Roles](ROLES.md)
+
 Assignable modifier variants are listed below. Some are limited to specific roles or host settings.
 
 ## Alliance
@@ -16,6 +18,7 @@ Assignable modifier variants are listed below. Some are limited to specific role
 | [Double Shot](IntegratedTownOfUs/Modifiers/Game/Assailant/DoubleShotModifier.cs) | Survive your first wrong meeting guess; the next kills you. | ToU |
 | [Overclocker](IntegratedTownOfUs/Modifiers/Game/Assailant/OverclockerModifier.cs) | Temporarily shorten cooldowns, then suffer longer ones before they return to normal. | ToU |
 | [Triple Shot](Modifiers/TripleShotModifier.cs) | Survive two wrong meeting guesses; the third kills you. Requires guessing and cannot combine with Double Shot. | MTOU |
+| [Silence](Modifiers/SilenceModifier.cs) | Kill without lunging toward the victim. Available to killing roles. | MTOU |
 
 ## Crewmate Alliance
 
@@ -23,6 +26,12 @@ Assignable modifier variants are listed below. Some are limited to specific role
 |---|---|---|
 | [Crewpostor](IntegratedTownOfUs/Modifiers/Game/Alliance/CrewpostorModifier.cs) | Work for the Impostors. Become Traitor if all Impostors die. | ToU |
 | [Egotist](IntegratedTownOfUs/Modifiers/Game/Alliance/EgotistModifier.cs) | Win only when Crewmates lose, even if you are dead. | ToU |
+
+## Crewmate
+
+| Modifier | Effect | Origin |
+|---|---|---|
+| [Ballistic Shield](Modifiers/BallisticShieldModifier.cs) | Activate once during a meeting to block all guesses against you until it ends. | MTOU |
 
 ## Crewmate Passive
 
@@ -42,6 +51,7 @@ Assignable modifier variants are listed below. Some are limited to specific role
 | [Frosty](IntegratedTownOfUs/Modifiers/Game/Crewmate/FrostyModifier.cs) | Your killer is slowed after killing you. | ToU |
 | [Noisemaker](IntegratedTownOfUs/Modifiers/Game/Crewmate/NoisemakerModifier.cs) | Your death creates a body-location alert for everyone. | ToU |
 | [Rotting](IntegratedTownOfUs/Modifiers/Game/Crewmate/RottingModifier.cs) | Your body disappears after a delay and can no longer be reported. | ToU |
+| [Echo](Modifiers/EchoModifier.cs) | On death, announce the distinct roles that successfully interacted with you before the next meeting. | MTOU |
 
 ## Crewmate Utility
 
@@ -80,6 +90,12 @@ Assignable modifier variants are listed below. Some are limited to specific role
 | [Giant](IntegratedTownOfUs/Modifiers/HnsGame/Crewmate/HnsGiantModifier.cs) | Become larger and easier for the seeker to spot. | ToU |
 | [Mini](IntegratedTownOfUs/Modifiers/HnsGame/Crewmate/HnsMiniModifier.cs) | Become smaller and easier to hide. | ToU |
 
+## Impostor
+
+| Modifier | Effect | Origin |
+|---|---|---|
+| [Self-Destruct](Modifiers/SelfDestructModifier.cs) | Start a seven-second countdown, then eliminate yourself and everyone within the explosion radius. | MTOU |
+
 ## Impostor Passive
 
 | Modifier | Effect | Origin |
@@ -94,7 +110,7 @@ Assignable modifier variants are listed below. Some are limited to specific role
 
 | Modifier | Effect | Origin |
 |---|---|---|
-| [Telepath](IntegratedTownOfUs/Modifiers/Game/Impostor/TelepathModifier.cs) | Learn when teammates kill; settings can also reveal kill locations and teammate deaths. | ToU |
+| [Telepath](IntegratedTownOfUs/Modifiers/Game/Impostor/TelepathModifier.cs) | Learn when teammates kill and optionally reduce their kill cooldown. Settings can reveal kill locations and teammate deaths. | ToU |
 
 ## Impostor Utility
 
@@ -110,11 +126,12 @@ Assignable modifier variants are listed below. Some are limited to specific role
 | [Big Brain](Modifiers/BigBrainModifier.cs) | If you survive, learn which roles targeted you at the next meeting. No names or protection. | MTOU |
 | [Drunk](IntegratedTownOfUs/Modifiers/Game/Universal/DrunkModifier.cs) | Your movement controls are reversed, but normal roleblocks do not affect you. | ToU |
 | [Immovable](IntegratedTownOfUs/Modifiers/Game/Universal/ImmovableModifier.cs) | Abilities and meetings cannot relocate you. | ToU |
-| [Kemada](Modifiers/KemadaModifier.cs) | Your vote goes to a random other living player. | MTOU |
+| [Kemada](Modifiers/KemadaModifier.cs) | Your votes are randomized among eligible living players. | MTOU |
 | [One More Chance](Modifiers/OneMoreChanceModifier.cs) | Ignore one wrong-kill penalty as Sheriff, Officer, Jailor or Furas. The victim still dies. | MTOU |
 | [Sixth Sense](IntegratedTownOfUs/Modifiers/Game/Universal/SixthSenseModifier.cs) | Know when someone uses an ability on you. | ToU |
 | [Sleuth](IntegratedTownOfUs/Modifiers/Game/Universal/SleuthModifier.cs) | Learn the roles of bodies you report. | ToU |
 | [Tiebreaker](IntegratedTownOfUs/Modifiers/Game/Universal/TiebreakerModifier.cs) | Your vote breaks a tied result. | ToU |
+| [Hunger](Modifiers/HungerModifier.cs) | Each body you report adds a stacking speed bonus for the rest of the match. | MTOU |
 
 ## Universal Utility
 
@@ -131,7 +148,7 @@ Assignable modifier variants are listed below. Some are limited to specific role
 | [Flash](IntegratedTownOfUs/Modifiers/Game/Universal/FlashModifier.cs) | Move faster. | ToU |
 | [Giant](IntegratedTownOfUs/Modifiers/Game/Universal/GiantModifier.cs) | Become larger and slower. | ToU |
 | [Mini](IntegratedTownOfUs/Modifiers/Game/Universal/MiniModifier.cs) | Become smaller and faster. | ToU |
-| [Shy](IntegratedTownOfUs/Modifiers/Game/Universal/ShyModifier.cs) | Become transparent while standing still. | ToU |
+| [Shy](IntegratedTownOfUs/Modifiers/Game/Universal/ShyModifier.cs) | Become transparent while standing still. Visibility during Communications depends on settings. | ToU |
 
 ## Availability
 
@@ -142,9 +159,6 @@ Assignable modifier variants are listed below. Some are limited to specific role
 - Shields, role marks and temporary status effects are assigned by abilities; they are not random lobby modifiers.
 
 Chance, count and role-specific limits are configured in the lobby.
-
-## Hunger (MTOU)
-Each body you report adds a stacking speed bonus for the rest of the match. The host sets the bonus.
 
 ## Universal
 

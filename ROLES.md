@@ -1,12 +1,14 @@
 # Roles
 
+[Polski](ROLES.pl.md) · [Modifiers](MODIFIERS.md)
+
 Short descriptions for the normal role set. Categories follow RoleAlignment in the source. Other game modes may use separate role variants. Host settings can change limits and behavior.
 
 ## Crewmate Afterlife
 
 | Role | Ability | Goal | Origin |
 |---|---|---|---|
-| [Haunter](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateAfterlife/HaunterRole.cs) | Finish your ghost tasks to reveal Impostors to everyone. An Impostor can stop you by catching you first. | Crew victory. | TOU Mira |
+| [Haunter](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateAfterlife/HaunterRole.cs) | Finish ghost tasks to reveal Impostors. Configurable arrows can show you and Impostors to each other. Impostors can catch you first. | Crew victory. | TOU Mira |
 
 ## Crewmate Hider
 
@@ -26,10 +28,11 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 | [Medium](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/MediumRole.cs) | Leave your body to move through walls and see ghosts. Your unattended body can be killed. | Crew victory. | TOU Mira |
 | [Mystic](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/MysticRole.cs) | Receive death alerts and arrows toward bodies. | Crew victory. | TOU Mira |
 | [Seer](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/SeerRole.cs) | Check a player to reveal their alliance. | Crew victory. | TOU Mira |
-| [Snitch](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/SnitchRole.cs) | Finish your tasks to reveal Impostors; approaching completion also exposes you to them. | Crew victory. | TOU Mira |
+| [Snitch](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/SnitchRole.cs) | Finish tasks to reveal Impostors; approaching completion exposes you to them. Optional protection until revealed. | Crew victory. | TOU Mira |
 | [Sonar](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/SonarRole.cs) | Track players with directional arrows. | Crew victory. | TOU Mira |
 | [Spy](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/SpyRole.cs) | See player colors on Admin instead of only room counts. | Crew victory. | TOU Mira |
 | [Trapper](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/TrapperRole.cs) | Place traps to learn the roles of players who passed through at the next meeting. | Crew victory. | TOU Mira |
+| [Enigma](Roles/EnigmaRole.cs) | Complete investigation missions, inspect suspects and gather clues to reveal a hidden killer. | Crew victory. | MTOU |
 
 ## Crewmate Killing
 
@@ -42,7 +45,7 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 | [Officer](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateKilling/OfficerRole.cs) | Load limited ammunition and shoot suspects. Misfires carry a penalty. | Crew victory. | ToU, reworked |
 | [Sheriff](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateKilling/SheriffRole.cs) | Shoot suspected evils. Shooting a Crewmate can kill you or cost your gun, depending on settings. | Crew victory. | ToU, reworked |
 | [Veteran](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateKilling/VeteranRole.cs) | Go on alert to kill anyone who interacts with you. | Crew victory. | TOU Mira |
-| [Vigilante](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateKilling/VigilanteRole.cs) | Guess roles at meetings. A correct guess kills the target; a wrong guess kills you. | Crew victory. | TOU Mira |
+| [Vigilante](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateKilling/VigilanteRole.cs) | Guess roles during meetings. Correct guesses kill targets; wrong guesses may cost your life unless protected by Safe Shots. | Crew victory. | TOU Mira |
 
 ## Crewmate Power
 
@@ -51,8 +54,8 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 | [Bandit](Roles/BanditRole.cs) | Choose a target. Borrow their role after the next meeting, then return it after the following meeting. You stay Crew. | Crew victory. | MTOU |
 | [Jailor](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmatePower/JailorRole.cs) | Jail a player, question them privately and choose whether to execute them at the meeting. | Crew victory. | ToU, reworked |
 | [Mayor](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmatePower/MayorRole.cs) | Reveal yourself to gain extra votes and show your role to everyone. | Crew victory. | TOU Mira |
-| [Monarch](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmatePower/MonarchRole.cs) | Knight players to give them extra meeting votes. | Crew victory. | TOU Mira |
-| [Necromancer](Roles/NecromancerRole.cs) | Control a corpse for one attack, or send it toward its killer. Your body stays still; the dead player remains dead. | Crew victory. | MTOU |
+| [Monarch](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmatePower/MonarchRole.cs) | Knight players to give them extra meeting votes. Gain an extra vote after using all Knights if at least one recipient is Crew. | Crew victory. | TOU Mira |
+| [Necromancer](Roles/NecromancerRole.cs) | Control a corpse for an attack or send it toward its killer. Killing Crew can permanently disable your Kill ability. | Crew victory. | MTOU |
 | [Politician](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmatePower/PoliticianRole.cs) | Campaign to half the Crewmates, then reveal as Mayor. | Crew victory. | TOU Mira |
 | [Prosecutor](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmatePower/ProsecutorRole.cs) | Force an ejection with extra votes and see who voted for whom. | Crew victory. | TOU Mira |
 | [Swapper](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmatePower/SwapperRole.cs) | Swap the votes received by two players at a meeting. | Crew victory. | TOU Mira |
@@ -78,7 +81,7 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 | [Engineer](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/EngineerTouRole.cs) | Fix sabotages remotely and use vents. | Crew victory. | TOU Mira |
 | [Imitator](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/ImitatorRole.cs) | Copy a dead Crewmate role. Some roles are restricted when several Imitators are alive. | Crew victory. | TOU Mira |
 | [Plumber](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/PlumberRole.cs) | Trap nearby vents with nails and flush players out of vents. | Crew victory. | ToU, reworked |
-| [Sentry](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/SentryRole.cs) | Place cameras and watch them like Security. | Crew victory. | TOU Mira |
+| [Sentry](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/SentryRole.cs) | Place stationary cameras or attach cameras to players. Watch both from the portable monitor; attached cameras periodically lose signal. | Crew victory. | TOU Mira |
 | [Transporter](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/TransporterRole.cs) | Swap the positions of two players, alive or dead. | Crew victory. | TOU Mira |
 | [Wladca](Roles/WladcaRole.cs) | Empower temporarily improves vision and resistance to Lights and Comms, as enabled in lobby settings. | Crew victory. | MTOU |
 
@@ -103,11 +106,12 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 
 | Role | Ability | Goal | Origin |
 |---|---|---|---|
-| [Ambusher](IntegratedTownOfUs/Roles/Classic/Impostor/ImpostorKilling/AmbusherRole.cs) | Track a player, then ambush someone near them. A successful kill returns you with the body. | Impostor victory. | TOU Mira |
+| [Ambusher](IntegratedTownOfUs/Roles/Classic/Impostor/ImpostorKilling/AmbusherRole.cs) | Track a player and ambush someone near them. Successful Ambush kills have a separate configurable cooldown. | Impostor victory. | TOU Mira |
 | [Bomber](IntegratedTownOfUs/Roles/Classic/Impostor/ImpostorKilling/BomberRole.cs) | Place bombs that kill players in range after a delay. | Impostor victory. | TOU Mira |
 | [Parasite](IntegratedTownOfUs/Roles/Classic/Impostor/ImpostorKilling/ParasiteRole.cs) | Control an infected player, then leave them to die away from you. | Impostor victory. | TOU Mira |
 | [Scavenger](IntegratedTownOfUs/Roles/Classic/Impostor/ImpostorKilling/ScavengerRole.cs) | Kill assigned targets for a shorter cooldown. Killing others increases it. | Impostor victory. | TOU Mira |
 | [Warlock](IntegratedTownOfUs/Roles/Classic/Impostor/ImpostorKilling/WarlockRole.cs) | Curse a player, then use them to kill someone nearby. | Impostor victory. | TOU Mira |
+| [Cowboy](Roles/CowboyRole.cs) | Aim and shoot a visible player before the timer expires. Walls and shields block shots. | Impostor victory. | MTOU |
 
 ## Impostor Power
 
@@ -149,12 +153,13 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 
 | Role | Ability | Goal | Origin |
 |---|---|---|---|
-| [Amnesiac](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/AmnesiacRole.cs) | Remember a dead player to take their role and win condition. | Follow your new role. | TOU Mira |
-| [Dirtek](Roles/SoulguardRole.cs) | An assigned player cannot be killed while you live. Your death kills them; you cannot be protected. | You and your target survive. | MTOU |
+| [Amnesiac](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/AmnesiacRole.cs) | Remember a dead player to take their role. Optionally win with Crew if you never remember. | Follow your new role, or the configured Crew victory. | TOU Mira |
+| [Dirtek](Roles/SoulguardRole.cs) | Protect an assigned player while alive. Your death kills them. See your target's marker and send private messages to them. | You and your target survive. | MTOU |
 | [Fairy](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/FairyRole.cs) | Protect your assigned target and share their victory. | Your target wins. | ToU, reworked |
 | [Gravedigger](Roles/GravediggerRole.cs) | Bury nearby bodies. At a meeting, permanently inherit one buried role instead. | Bury the required bodies to win alone, or adopt the inherited role's victory condition. | MTOU |
 | [Mercenary](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/MercenaryRole.cs) | Bribe players to gain access to their win conditions. | Win through a bribed player. | TOU Mira |
-| [Survivor](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/SurvivorRole.cs) | Stay alive; use vests to survive attacks. | Survive. | TOU Mira |
+| [Survivor](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/SurvivorRole.cs) | Inspect players to learn their role category at meetings. Join an eligible Impostor or independent Neutral team. | Survive, or follow your joined team's win condition. | TOU Mira |
+| [Dictator](Roles/DictatorRole.cs) | Steal votes and redirect them to your own meeting choice until you die. | A player whose vote you stole wins. | MTOU |
 
 ## Neutral Evil
 
@@ -187,4 +192,3 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 |---|---|---|---|
 | [Chef](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralOutlier/ChefRole.cs) | Cook bodies and serve enough portions to meet your quota. | Meet the serving quota. | TOU Mira |
 | [Inquisitor](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralOutlier/InquisitorRole.cs) | Find the players holding your target roles and kill them. Killing a non-target removes Vanquish. | All Heretics die. | ToU, reworked |
-
