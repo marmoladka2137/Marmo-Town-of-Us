@@ -10,7 +10,7 @@ public static class AbilityVisualSizes
     private static ActionButton? typographyReference;
     private static float cooldownFontSize, labelFontSize;
     private static Vector3 cooldownLocalScale, labelLocalScale;
-    public const float CooldownTextScale = 1.30f * .92f;
+    public const float CooldownTextScale = 1.30f * .92f * 1.10f;
     // MiraAPI clones HudManager.AbilityButton without changing its typography.
     // Capture before TMP can shrink the inactive custom Fix button's digits.
     public static void CaptureNative(HudManager hud)
@@ -23,6 +23,7 @@ public static class AbilityVisualSizes
         labelFontSize=reference.buttonLabelText.fontSize;
         labelLocalScale=reference.buttonLabelText.transform.localScale;
         typographyReference=reference;
+        CooldownTextBounds.Clear();
     }
     // Fallback only; live HUD fitting uses the unmodified native Report graphic.
     public const float MiraAbilityDiameter = 1.10f;
@@ -55,8 +56,9 @@ public static class AbilityVisualSizes
             // the sprite's extent. Read only MTOU's standalone resource textures.
             if (sprite.texture.isReadable && sprite.texture.name.StartsWith("TouMarmo.Resources.", StringComparison.Ordinal))
             {
-                var pixels = sprite.texture.GetPixels32().ToArray();
-                var visible = VisiblePixelExtent(pixels, sprite.texture.width, sprite.texture.height);
+                var rect=sprite.rect;
+                var pixels = sprite.texture.GetPixels((int)rect.x,(int)rect.y,(int)rect.width,(int)rect.height).ToArray().Select(c=>(Color32)c).ToArray();
+                var visible = VisiblePixelExtent(pixels, (int)rect.width, (int)rect.height);
                 if (visible > 0 && sprite.pixelsPerUnit > 0) extent = visible / sprite.pixelsPerUnit;
             }
             VisibleExtents[id] = extent;
@@ -95,6 +97,28 @@ public static class AbilityVisualSizes
         var diameter=report && report!.sprite ? Mathf.Max(
             report.sprite.bounds.size.x*Mathf.Abs(report.transform.lossyScale.x),
             report.sprite.bounds.size.y*Mathf.Abs(report.transform.lossyScale.y)) : MiraAbilityDiameter;
+        if(!MeetingHud.Instance&&report&&hud.ReportButton.buttonLabelText)
+        {
+            var graphicOffset=report.transform.position-hud.ReportButton.transform.position;
+            var labelOffset=hud.ReportButton.buttonLabelText.transform.position-hud.ReportButton.transform.position;
+            foreach(var custom in CustomButtonManager.Buttons)
+            {
+                var button=custom.Button;
+                if(!button||!button!.graphic||!button.buttonLabelText)continue;
+                var center=button.transform.position;
+                var graphicPosition=center+graphicOffset;
+                graphicPosition.z=button.graphic.transform.position.z;
+                if(button.graphic.transform!=button.transform)button.graphic.transform.position=graphicPosition;
+                var labelPosition=center+labelOffset;
+                labelPosition.z=button.buttonLabelText.transform.position.z;
+                button.buttonLabelText.transform.position=labelPosition;
+                if(button.cooldownTimerText)
+                {
+                    var number=graphicPosition;number.z=button.cooldownTimerText.transform.position.z;
+                    button.cooldownTimerText.transform.position=number;
+                }
+            }
+        }
         if (MeetingHud.Instance)
             native = native.Concat(MeetingHud.Instance.GetComponentsInChildren<ActionButton>(true)).ToArray();
         var buttons=SelectButtons(CustomButtonManager.Buttons,native).ToArray();
@@ -104,6 +128,7 @@ public static class AbilityVisualSizes
             if(b==null || !b) continue;
             if (b.graphic && b.graphic!=report && b.graphic.transform != b.transform) FitGraphic(b.graphic,diameter);
             CooldownVisualStyle.Apply(b.cooldownTimerText, sample, cooldownFontSize * CooldownTextScale, worldScale);
+            CooldownTextBounds.Fit(b.cooldownTimerText,b.graphic,hud.UICamera,diameter);
             if (b.buttonLabelText && b.gameObject.activeInHierarchy)
             {
                 var space=new Vector2(diameter*.92f,diameter*.48f);

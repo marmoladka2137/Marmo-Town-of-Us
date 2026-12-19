@@ -1718,9 +1718,9 @@
   <string name="TouOptionPlaguebearerPestilenceCanVent">萬疫之神可使用通風口</string>
   <string name="TownOfUsMira.Role.SoulCollector">噬魂獸</string>
   <string name="TownOfUsMira.Role.Survivor">倖存者</string>
-  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">不擇手段活下去。</string>
-  <string name="TownOfUsMira.Role.Survivor.TabDescription">活到最後即可與任意陣營一同獲勝。</string>
-  <string name="TownOfUsMira.Role.Survivor.WikiDescription">倖存者是一名中立友善型職業,只需要活到遊戲結束即可獲勝。</string>
+  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Find a team and survive.</string>
+  <string name="TownOfUsMira.Role.Survivor.TabDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
+  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard">防彈衣</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard.WikiDescription">穿上防彈衣保護自己免受攻擊。</string>
   <string name="TouOptionSurvivorVestCooldown">防彈衣冷卻</string>
@@ -3004,4 +3004,9 @@
   <string name="TouOptionGhostwalkerVentSpawnEnumCrewmates">船員</string>
   <string name="TouOptionGhostwalkerVentSpawnEnumEvils">邪惡</string>
   <string name="TouOptionGhostwalkerVentSpawnEnumAll">全部</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

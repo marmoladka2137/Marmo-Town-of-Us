@@ -174,7 +174,7 @@ public sealed class SeerRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsRol
             var friendlyNe = OptionGroupSingleton<SeerOptions>.Instance.EvilShowFriendlyToAll;
             var friendlyNo = OptionGroupSingleton<SeerOptions>.Instance.OutlierShowFriendlyToAll;
 
-            if (p1.IsCrewmate() && p2.IsCrewmate()) return false;
+            if (p1.IsCrewmate() && p2.IsCrewmate()) return p1.HasEvilCrewAlliance() != p2.HasEvilCrewAlliance();
             if (p1.IsImpostor() && p2.IsImpostor()) return false;
             if (p1.Data.Role.Role == p2.Data.Role.Role) return false; // Two werewolves are friendly to one another
             if (p1.Is(RoleAlignment.NeutralBenign) && p2.Is(RoleAlignment.NeutralBenign)) return false;

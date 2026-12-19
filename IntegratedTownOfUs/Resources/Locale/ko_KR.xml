@@ -147,4 +147,9 @@
   <string name="ImpostorKilling">살인자 (임포스터)</string>
   <string name="ImpostorPower">힘 (임포스터)</string>
   <string name="ImpostorSupport">서포터 (임포스터)</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

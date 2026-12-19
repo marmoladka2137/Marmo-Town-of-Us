@@ -35,7 +35,9 @@ public static class GravediggerRuntime
     private static readonly Dictionary<DeadBody, ArrowBehaviour> arrows = new();
     private static GravediggerRoleMenu? menu;
     public static GravediggerOptions Options => OptionGroupSingleton<GravediggerOptions>.Instance;
-    public static int Required => TouMarmo.Modules.DynamicRequirements.Effective(Options.RequiredBodies.Value);
+    public static int Required => Options.ScaleRequiredBodies.Value
+        ? TouMarmo.Modules.DynamicRequirements.Effective(Options.RequiredBodies.Value)
+        : Math.Max(1,(int)Options.RequiredBodies.Value);
     public static State For(PlayerControl p)
     {
         if (!states.TryGetValue(p.PlayerId, out var s)) states[p.PlayerId] = s = new();

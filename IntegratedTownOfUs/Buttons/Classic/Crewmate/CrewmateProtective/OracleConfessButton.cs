@@ -49,11 +49,11 @@ public sealed class OracleConfessButton : TownOfUsRoleButton<OracleRole, PlayerC
 
         if (num <= options.RevealAccuracyPercentage)
         {
-            if (target.IsCrewmate())
+            if (target.IsInnocentCrewmate())
             {
                 faction = 0;
             }
-            else if (target.IsImpostor())
+            else if ((target.IsImpostor() || target.HasEvilCrewAlliance()))
             {
                 faction = 2;
             }
@@ -62,11 +62,11 @@ public sealed class OracleConfessButton : TownOfUsRoleButton<OracleRole, PlayerC
         {
             var num2 = Random.RandomRangeInt(0, 2);
 
-            if (target.IsImpostor())
+            if ((target.IsImpostor() || target.HasEvilCrewAlliance()))
             {
                 faction = num2;
             }
-            else if (target.IsCrewmate())
+            else if (target.IsInnocentCrewmate())
             {
                 faction = num2 + 1;
             }

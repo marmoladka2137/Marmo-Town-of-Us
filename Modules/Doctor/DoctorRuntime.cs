@@ -75,13 +75,6 @@ public static class DoctorRuntime
         if (For(p).Locked) return false;
         return CanRevealConditions(p);
     }
-    public static bool Immortal(PlayerControl p)
-    {
-        if (p == null || p.Data?.Role is not DoctorRole || !For(p).Revealed || !Options.Immortal.Value) return false;
-        // Doctor loses immortality when fewer than 3 players are alive
-        var alive = PlayerControl.AllPlayerControls.ToArray().Where(x => MarmoSession.Alive(x)).ToArray();
-        return AuditRules.DoctorImmortal(For(p).Revealed, Options.Immortal.Value, alive.Length);
-    }
     public static bool ExileProtected(PlayerControl p) => p && p.Data?.Role is DoctorRole && For(p).Revealed && !Options.CanBeExiled.Value;
     [MethodRpc(1060, LocalHandling = RpcLocalHandling.Before)]
     public static void RpcMarkRequest(PlayerControl p, PlayerControl target)
@@ -98,6 +91,7 @@ public static class DoctorRuntime
     {
         var s = For(p);
         if (s.Revealed || !s.Marks.Add(target.PlayerId)) return;
+        EchoRuntime.Record(p,target);
         s.MarksThisRound++; s.ReadyAt = Time.time + Options.Cooldown.Value;
         BigBrainRuntime.Record(p, target, false);
         if (shield)
@@ -152,6 +146,8 @@ public static class DoctorRuntime
         if (area)
         {
             s.RevealArea = area;
+            foreach(var menu in TownOfUs.Modules.MeetingMenu.Instances.ToArray())
+                if(menu.IsExempt?.Invoke(area!)==true)menu.HideSingle(p.PlayerId);
             var icon = area!.PlayerIcon;
             if (icon) icon!.UpdateFromPlayerOutfit(p.Data.DefaultOutfit, PlayerMaterial.MaskType.ComplexUI, false, false, null, false);
             DoctorRevealPresentation.Play(area!, true);
@@ -195,11 +191,37 @@ public static class DoctorRuntime
     }
     [RegisterEvent(2000)] public static void Shield(BeforeMurderEvent e)
     {
-        if (!ProtectionRuntime.MayDefend(e, e.Target)) return;
-        if (Immortal(e.Target)) { ProtectionRuntime.Block(e, e.Source, e.Target, ProtectionKind.Doctor, e.Target); return; }
-        if (e.IgnoreDefense || e.Source == e.Target || !e.Target.HasModifier<DoctorShieldModifier>()) return;
-        if (!ProtectionRuntime.Block(e, e.Source, e.Target, ProtectionKind.Doctor, States.Where(pair => pair.Value.Shields.Contains(e.Target.PlayerId)).Select(pair => MarmoSession.Player(pair.Key)).FirstOrDefault(p => MarmoSession.Alive(p)))) return;
+        if (!e.IgnoreDefense) TryBlockShield(e);
+    }
+
+    // Meeting murder normally ignores defenses. Only these attacks opt into Doctor's shield;
+    // votes, self-misguesses, executions and delayed role deaths keep their existing rules.
+    public static bool BlockMeetingAttack(BeforeMurderEvent e, string causeOfDeath)
+    {
+        if (!MeetingHud.Instance || causeOfDeath is not ("Guess" or "Doomsayer" or "Deputy" or "Hugger")) return false;
+        return TryBlockShield(e);
+    }
+
+    private static bool TryBlockShield(BeforeMurderEvent e)
+    {
+        if (!ProtectionRuntime.MayDefend(e, e.Target) || e.Source == e.Target ||
+            !e.Target.HasModifier<DoctorShieldModifier>()) return false;
+        var provider = States.Where(pair => pair.Value.Shields.Contains(e.Target.PlayerId))
+            .Select(pair => MarmoSession.Player(pair.Key)).FirstOrDefault(p => MarmoSession.Alive(p));
+        if (!ProtectionRuntime.Block(e, e.Source, e.Target, ProtectionKind.Doctor, provider)) return false;
         if (MarmoSession.IsHost) RpcBreakShield(e.Target);
+        return true;
+    }
+
+    public static void ConsumeBlockedMeetingShot(PlayerControl source, MurderResultFlags result, string causeOfDeath)
+    {
+        // Assassin and Hugger spend attempts in their click/RPC paths. Vigilante normally
+        // spends one in AfterMurder, which intentionally does not run for a blocked death.
+        // The existing host confirmation carries this decision to all peers, without a new RPC.
+        if (!result.HasFlag(MurderResultFlags.DecisionByHost) || !result.HasFlag(MurderResultFlags.FailedProtected) ||
+            causeOfDeath != "Guess" || source.Data.Role is not TownOfUs.Roles.Crewmate.VigilanteRole vigilante) return;
+        vigilante.MaxKills = Math.Max(0, vigilante.MaxKills - 1);
+        if (source.AmOwner) vigilante.OnBallisticShieldBlock();
     }
     [RegisterEvent(2000)] public static void Vote(ProcessVotesEvent e) { if (e.ExiledPlayer?.Object is { } p && ExileProtected(p)) e.ExiledPlayer = null; }
     [RegisterEvent] public static void Round(RoundStartEvent e) { foreach(var s in States.Values) s.MarksThisRound = 0; }
@@ -234,17 +256,6 @@ public static class DoctorRuntime
             else if (area.PlayerIcon && area.transform.Find("MarmoDoctorReveal") is { } model && model.gameObject.activeSelf)
                 area.PlayerIcon.gameObject.SetActive(false);
         }
-    }
-}
-[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.MurderPlayer))]
-public static class DoctorDirectMurderPatch
-{
-    [HarmonyPrefix] public static bool Prefix(PlayerControl __instance, PlayerControl target, MurderResultFlags resultFlags)
-    {
-        if (ProtectionRuntime.Bypass(target) || !DoctorRuntime.Immortal(target)) return true;
-        if (resultFlags.HasFlag(MurderResultFlags.Succeeded))
-            ProtectionRuntime.ShowLocal(__instance, target, ProtectionKind.Doctor, target);
-        return false;
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Exiled))]

@@ -108,6 +108,14 @@ public static class Extensions
         return player.Data && player.Data.Role && player.Data.Role.IsCrewmate();
     }
 
+    // Detection/punishment classification only. Never change Team, alignment,
+    // role assignment or victory conditions for these alliance modifiers.
+    public static bool HasEvilCrewAlliance(this PlayerControl player) => player && player.Data &&
+        (player.HasModifier<CrewpostorModifier>() || player.HasModifier<EgotistModifier>());
+
+    public static bool IsInnocentCrewmate(this PlayerControl player) =>
+        player && player.IsCrewmate() && !player.HasEvilCrewAlliance();
+
     public static bool IsCrewmate(this RoleBehaviour role)
     {
         return role is ICustomRole customRole

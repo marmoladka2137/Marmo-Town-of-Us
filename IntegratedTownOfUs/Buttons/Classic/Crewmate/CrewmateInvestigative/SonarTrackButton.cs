@@ -50,6 +50,7 @@ public sealed class SonarTrackButton : TownOfUsRoleButton<SonarRole, PlayerContr
             Target.AddModifier<SonarHeartbeatTargetModifier>(PlayerControl.LocalPlayer, color, update);
         }
 
+        EchoRuntime.LocalAction(Target);
         TouAudio.PlaySound(TouAudio.TrackerActivateSound);
     }
 }

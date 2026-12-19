@@ -1,4 +1,4 @@
-﻿using MiraAPI.Events;
+using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Meeting.Voting;
 using MiraAPI.Modifiers;
 using MiraAPI.Voting;
@@ -23,7 +23,8 @@ public static class TiebreakerEvents
             return;
         }
 
-        VotingUtils.GetExiled(@event.Votes, out var isTie);
+        var tally = @event.Votes.Concat(TownOfUs.Events.Misc.KnightedEvents.ExtraKnightVotes).ToList();
+        VotingUtils.GetExiled(tally, out var isTie);
         if (!isTie)
         {
             return;
@@ -35,16 +36,16 @@ public static class TiebreakerEvents
             return; // Skip everything if not a single person is tiebreaker
         }
 
-        var votes = @event.Votes.ToList();
+        var votes = tally;
         var player = tieBreakers.Random();
-        var vote = votes.FirstOrDefault(x => x.Voter == player!.PlayerId);
+        int index = votes.FindIndex(x => x.Voter == player!.PlayerId);
 
-        if (vote == default)
+        if (index < 0)
         {
             return;
         }
 
-        var extraVote = new CustomVote(vote.Voter, vote.Suspect);
+        var extraVote = votes[index];
 
         votes.Add(extraVote);
 
@@ -54,3 +55,4 @@ public static class TiebreakerEvents
         TiebreakingVote = extraVote;
     }
 }
+

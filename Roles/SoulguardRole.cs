@@ -16,9 +16,6 @@ namespace TouMarmo.Roles;
 
 public sealed class SoulguardRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
 {
-    // A target discovers the private channel only if the guard deliberately starts a chat.
-    private static readonly HashSet<byte> OpenedChats = new();
-    public static void ClearChatKnowledge() => OpenedChats.Clear();
     public string IdPart => "Soulguard";
     public string RoleNameLocale => "TouMarmo.Role.Soulguard";
     public string RoleDescriptionLocale => "TouMarmo.Role.Soulguard.IntroBlurb";
@@ -72,6 +69,7 @@ public sealed class SoulguardRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfU
 
         role.ProtectedPlayerId = target.PlayerId;
         DirtekBondRuntime.Bind(guard, target);
+        EchoRuntime.Record(guard,target);
         if (guard.AmOwner)
         {
             Helpers.CreateAndShowNotification(
@@ -103,46 +101,4 @@ public sealed class SoulguardRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfU
         }
     }
 
-    public static bool LocalCanChat()
-    {
-        if (!MeetingHud.Instance || !PlayerControl.LocalPlayer || PlayerControl.LocalPlayer.HasDied() ||
-            !OptionGroupSingleton<SoulguardOptions>.Instance.PrivateChat.Value)
-        {
-            return false;
-        }
-
-        var local = PlayerControl.LocalPlayer;
-        return local.Data.Role is SoulguardRole { ProtectedPlayerId: not byte.MaxValue } guard &&
-                   !guard.Player.HasDied() && guard.ProtectedPlayer is { } protectedPlayer && !protectedPlayer.HasDied();
-    }
-
-    [MethodRpc((uint)MarmoRpc.BondChat)]
-    public static void RpcBondChat(PlayerControl sender, string text)
-    {
-        if (!MeetingHud.Instance || string.IsNullOrWhiteSpace(text) || text.Length > 300 ||
-            !OptionGroupSingleton<SoulguardOptions>.Instance.PrivateChat.Value)
-        {
-            return;
-        }
-
-        var guard = sender.Data.Role as SoulguardRole;
-        if (guard == null || guard.ProtectedPlayer is not { } protectedPlayer ||
-            sender != guard.Player || guard.Player.HasDied() || protectedPlayer.HasDied())
-        {
-            return;
-        }
-
-
-        var local = PlayerControl.LocalPlayer;
-        if (local == guard.Player)
-        {
-            MiscUtils.AddTeamChat(sender.Data, "<color=#65E6B3>Dirtek</color>", text,
-                !sender.AmOwner, blackoutText: false, bubbleType: BubbleType.Jailor,
-                onLeft: !sender.AmOwner);
-            if (!sender.AmOwner)
-            {
-                TeamChatPatches.TeamChatManager.MarkChatAsUnread(60);
-            }
-        }
-    }
 }

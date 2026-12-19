@@ -18,6 +18,9 @@ public sealed class DoctorRevealView(IntPtr ptr) : MonoBehaviour(ptr)
     private readonly List<Material> materials = new();
     private bool animate, maskReady;
     private float started;
+    private bool fitted;
+    private float outfitScale;
+    private Vector2 outfitOffset, initialVisor;
     private Rect maskBounds;
     private Color32[]? bodyPixels;
     private int bodyTexture, bodyTextureWidth;
@@ -73,34 +76,35 @@ public sealed class DoctorRevealView(IntPtr ptr) : MonoBehaviour(ptr)
             maskReady = true;
         }
         var visor = VisorBounds(body.sprite);
+        var nativeReference=loader.cosmetics.currentBodySprite?.BodySprite;
+        if(!fitted && nativeReference && nativeReference!.sprite)
+        {
+            var bounds=AlphaBounds(body.sprite);
+            var nativeBounds=AlphaBounds(nativeReference.sprite);
+            outfitScale=bounds.height/Mathf.Max(.01f,nativeBounds.height);
+            outfitOffset=new Vector2(bounds.center.x-nativeBounds.center.x*outfitScale,
+                bounds.yMin-nativeBounds.yMin*outfitScale);
+            initialVisor=visor.center;
+            fitted=true;
+        }
+        if(!fitted)return;
+        // Follow the face translation without resizing clothing as the arms move.
+        var faceOffset=visor.center-initialVisor;
         var elapsed = animate ? Time.time - started : 10f;
         var skin = loader.cosmetics.skin;
         if (skin && skin.data && skin.data.ProdId != "skin_None" && skin.layer && skin.layer.sprite)
         {
             if (coatImage.sprite != skin.layer.sprite) CopyImage(skin.layer, coatImage);
-            var bodyBounds = AlphaBounds(body.sprite);
-            var referenceBody = loader.cosmetics.currentBodySprite?.BodySprite;
-            var nativeBounds = referenceBody && referenceBody!.sprite ? AlphaBounds(referenceBody.sprite) : bodyBounds;
-            // Skin sprites use the player's pivot/coordinates, not their own opaque bounds.
-            // Preserve that relationship instead of stretching the coat to a cropped rectangle.
-            var scale = bodyBounds.height / Mathf.Max(.01f, nativeBounds.height);
-            var offset = new Vector2(bodyBounds.center.x - nativeBounds.center.x * scale,
-                bodyBounds.yMin - nativeBounds.yMin * scale);
-            coatImage.transform.localScale = Vector3.one * scale;
-            coatImage.transform.localPosition = (Vector3)offset + skin.layer.transform.localPosition * scale;
+            coatImage.transform.localScale=Vector3.one*outfitScale;
+            coatImage.transform.localPosition=(Vector3)(outfitOffset+faceOffset)+skin.layer.transform.localPosition*outfitScale;
             SetAlpha(coatImage, 1f);
         }
         var maskProgress = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.9f, 1.6f, elapsed));
         var nativeBody = loader.cosmetics.currentBodySprite?.BodySprite;
         if (loader.cosmetics.hat && nativeBody && nativeBody!.sprite)
         {
-            var bodyBounds = AlphaBounds(body.sprite);
-            var nativeBounds = AlphaBounds(nativeBody.sprite);
-            var scale = bodyBounds.height / Mathf.Max(.01f, nativeBounds.height);
-            var offset = new Vector2(bodyBounds.center.x - nativeBounds.center.x * scale,
-                bodyBounds.yMin - nativeBounds.yMin * scale);
-            hat.localPosition = offset;
-            hat.localScale = Vector3.one * scale;
+            hat.localPosition=outfitOffset+faceOffset;
+            hat.localScale=Vector3.one*outfitScale;
             CopyHatLayer(loader.cosmetics.hat.FrontLayer, front);
             CopyHatLayer(loader.cosmetics.hat.BackLayer, back);
         }
@@ -119,8 +123,12 @@ public sealed class DoctorRevealView(IntPtr ptr) : MonoBehaviour(ptr)
     private void CopyImage(SpriteRenderer source, SpriteRenderer destination)
     {
         destination.sprite = source.sprite;
-        var material = new Material(source.material);
-        materials.Add(material); destination.material = material;
+        if(!destination.sharedMaterial || !materials.Contains(destination.sharedMaterial))
+        {
+            var material=new Material(source.sharedMaterial);
+            materials.Add(material);
+            destination.sharedMaterial=material;
+        }
         destination.maskInteraction = source.maskInteraction;
     }
 

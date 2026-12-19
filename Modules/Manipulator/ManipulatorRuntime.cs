@@ -79,6 +79,7 @@ public static class ManipulatorRuntime
             sessions.Count != 0 || !float.IsFinite(duration) || duration <= 0) return;
         var s = new Session(owner,target,id,duration);
         sessions.Add(owner.PlayerId,s);
+        EchoRuntime.Record(owner,target);
         owner.AddModifier<ManipulatorObserverModifier>();
         if (owner.AmOwner)
         {
@@ -113,7 +114,8 @@ public static class ManipulatorRuntime
         !TimeLordRewindSystem.IsRewinding && Time.unscaledTime >= s.RetryAt &&
         !p.GetModifiers<DisabledModifier>().Any(m => !m.CanUseAbilities);
     public static PlayerControl? Target(PlayerControl p) => p.GetClosestLivingPlayer(true,Range,
-        predicate: t => t != p && MarmoSession.Alive(t) && !t.inVent && !t.IsInTargetingAnimState());
+        predicate: t => t != p && MarmoSession.Alive(t) && !t.inVent && !t.IsInTargetingAnimState() &&
+            !AllianceCombatRuntime.Blocked(p,t) && !(VictimSession(p) is{} session && AllianceCombatRuntime.Blocked(session.Owner,t)));
 
     [MethodRpc(4002, LocalHandling = RpcLocalHandling.Before)]
     public static void RpcAttack(PlayerControl actor, PlayerControl victim, int id)
@@ -121,6 +123,7 @@ public static class ManipulatorRuntime
         var s=VictimSession(actor);
         if (!MarmoSession.IsHost || s == null || s.Id != id || !CanAttack(actor) || !MarmoSession.Alive(victim) ||
             actor == victim || victim.inVent || victim.IsInTargetingAnimState() ||
+            AllianceCombatRuntime.Blocked(actor,victim)||AllianceCombatRuntime.Blocked(s.Owner,victim)||
             Vector2.Distance(actor.GetTruePosition(),victim.GetTruePosition()) > Range ||
             !Furas.FurasRuntime.ClearPath(actor.GetTruePosition(),victim.GetTruePosition())) return;
         s.Pending=true; s.Victim=victim.PlayerId;
@@ -225,7 +228,8 @@ public static class ManipulatorRuntime
             {
                 // The deadline punishment is a self-death, not a second voluntary attack.
                 RpcResolve(PlayerControl.LocalPlayer,s.Owner,s.Id);
-                s.Target.RpcSelfMurder(s.Target,s.Target,ignoreShield:true,resetKillTimer:false,causeOfDeath:"Manipulator");
+                if(!AllianceCombatRuntime.Blocked(s.Owner,s.Target))
+                    s.Target.RpcSelfMurder(s.Target,s.Target,ignoreShield:true,resetKillTimer:false,causeOfDeath:"Manipulator");
             }
             if(MarmoSession.IsHost && s.Clock.Finished) RpcEnd(PlayerControl.LocalPlayer,s.Owner,s.Id);
         }

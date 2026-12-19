@@ -9,6 +9,7 @@ namespace TownOfUs.Buttons.Modifiers;
 
 public sealed class TestTimeLordRewindButton : TownOfUsButton, IAurialBypassButton
 {
+    public override MiraAPI.Hud.ButtonLocation Location=>MiraAPI.Hud.ButtonLocation.BottomLeft;
     public override string Name => MiraLocaleManager.Get("TownOfUsMira.Role.TimeLordRewind", "Rewind");
     public override BaseKeybind Keybind => Keybinds.ModifierAction;
     public override Color TextOutlineColor => TownOfUsColors.TimeLord;

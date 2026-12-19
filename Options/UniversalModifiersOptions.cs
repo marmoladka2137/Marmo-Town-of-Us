@@ -36,8 +36,6 @@ public ModdedToggleOption BigBrainCrew { get; } = new("Big Brain For Crewmates",
 
     public ModdedToggleOption BigBrainNeutral { get; } = new("Big Brain For Neutrals", true);
 
-    public ModdedNumberOption OneMoreChanceChance { get; } = new("One More Chance Chance", 0f, 0f, 100f, 5f, "#", "#", MiraNumberSuffixes.Percent, null, halfIncrements: false);
-public ModdedNumberOption OneMoreChanceCount { get; } = new("One More Chance Count", 1, 0f, 15f, 1f, "#", "#", MiraNumberSuffixes.None, "0", halfIncrements: true);
 
     public ModdedNumberOption HungerAmount { get; } = new("Hunger Maximum Players", 1f, 0f, 15f, 1f, "#", "#", MiraNumberSuffixes.None, null, halfIncrements: true);
     public ModdedNumberOption HungerChance { get; } = new("Hunger Chance", 0f, 0f, 100f, 5f, "#", "#", MiraNumberSuffixes.Percent, null, halfIncrements: false);

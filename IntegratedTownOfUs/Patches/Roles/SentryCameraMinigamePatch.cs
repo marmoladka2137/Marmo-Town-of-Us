@@ -30,6 +30,7 @@ public static class SentryCameraMinigamePatch
     [HarmonyPrefix]
     public static void PlanetSurveillanceMinigameBeginPrefix(PlanetSurveillanceMinigame __instance)
     {
+        if(TouMarmo.Modules.Sentry.PlayerCameraViewer.IsPlayerView(__instance))return;
         SentryCameraMinigameUtilities.SwapAllCamerasForNonSentry(__instance);
     }
 
@@ -37,6 +38,7 @@ public static class SentryCameraMinigamePatch
     [HarmonyPostfix]
     public static void PlanetSurveillanceMinigameBeginPostfix(PlanetSurveillanceMinigame __instance)
     {
+        if(TouMarmo.Modules.Sentry.PlayerCameraViewer.IsPlayerView(__instance))return;
         Logger.LogInfo("PlanetSurveillanceMinigameBeginPostfix CALLED!");
 
         if (__instance == null)

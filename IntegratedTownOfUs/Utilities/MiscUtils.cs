@@ -347,15 +347,17 @@ public static class MiscUtils
 
     public static string GetParsedModifierFaction(BaseModifier modifier)
     {
-        var localeName = $"{modifier.GetModifierFaction()}";
-        var localizedName = MiraLocaleManager.Get(localeName);
+        var localizedName = GetParsedModifierFaction(modifier.GetModifierFaction());
 
         return localizedName;
     }
 
     public static string GetParsedModifierFaction(ModifierFaction faction, bool coloredText = false)
     {
-        var localizedName = MiraLocaleManager.Get($"{faction}");
+        var family=faction.ToString();
+        foreach(var prefix in new[]{"Universal","Crewmate","Impostor","Neutral","Assailant"})
+            if(family.StartsWith(prefix,StringComparison.Ordinal)){family=prefix;break;}
+        var localizedName = MiraLocaleManager.Get(family);
 
         if (coloredText)
         {

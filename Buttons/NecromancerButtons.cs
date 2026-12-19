@@ -108,7 +108,7 @@ public sealed class NecromancerCorpseKillButton : TownOfUsRoleButton<Necromancer
     {
         var p=PlayerControl.LocalPlayer; if(!MarmoSession.Alive(p) || !MarmoSession.InRound || TimeLordRewindSystem.IsRewinding ||
             Minigame.Instance || HudManager.Instance && HudManager.Instance.Chat.IsOpenOrOpening) return false;
-        var s=NecromancerRuntime.For(p); return s.Active && !s.Paused && !s.Automatic && !s.Killed && !s.AttackPending && Time.time>=s.KillAt && NecromancerRuntime.Target(p)!=null;
+        var s=NecromancerRuntime.For(p); return s.Active && !s.Paused && !s.Automatic && !s.Killed && !s.KillPermanentlyDisabled && !s.AttackPending && Time.time>=s.KillAt && NecromancerRuntime.Target(p)!=null;
     }
     protected override void OnClick(){var p=PlayerControl.LocalPlayer;var target=NecromancerRuntime.Target(p);if(target) { NecromancerRuntime.RpcMove(p,NecromancerRuntime.For(p).Position); NecromancerRuntime.RpcAttack(p,target!); }}
 }

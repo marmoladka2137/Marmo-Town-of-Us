@@ -23,7 +23,7 @@ namespace TouMarmo.Modules;
 public enum ProtectionKind : byte
 {
     Medic, Warden, Cleric, Doctor, Dirtek, GuardianAngel, Survivor, FirstDead,
-    Herbalist, Mirrorcaster, Mercenary, Monarch, Invulnerable, Veteran, VanillaGuardian
+    Herbalist, Mirrorcaster, Mercenary, Monarch, Invulnerable, Veteran, VanillaGuardian, Snitch
 }
 
 /// <summary>Shared rejection and presentation policy; shield owners still control their own charges.</summary>
@@ -35,11 +35,11 @@ public static class ProtectionRuntime
     private static int flashGeneration;
 
     public static bool Bypass(PlayerControl target) => target &&
-        (target.Data?.Role is SoulguardRole || BondDeaths.Contains(target.PlayerId));
+        (TouMarmo.Modules.Western.WesternRuntime.BypassShield(target) || target.Data?.Role is SoulguardRole || BondDeaths.Contains(target.PlayerId));
 
     public static bool MayDefend(MiraCancelableEvent e, PlayerControl target)
     {
-        if (e.IsCancelled) return false;
+        if (e.IsCancelled || TouMarmo.Modules.Western.WesternRuntime.BypassShield(target)) return false;
         var kill = e is BeforeMurderEvent || e is MiraButtonClickEvent click && click.Button is IKillButton;
         return AuditRules.ProtectionCanBlock(e.IsCancelled, kill, target.Data?.Role is SoulguardRole, BondDeaths.Contains(target.PlayerId));
     }
@@ -97,16 +97,18 @@ public static class ProtectionRuntime
         bool knowsSource = provider && provider!.AmOwner;
         if (target.AmOwner && !source.AmOwner && !(provider && provider!.AmOwner)) return;
         if (!entitled) return;
+        if(kind==ProtectionKind.Snitch && (!source.AmOwner || !OptionGroupSingleton<SnitchOptions>.Instance.ShowProtectionFlash))return;
         var key = (source.PlayerId, target.PlayerId, kind);
         if (LastFlash.TryGetValue(key, out var last) && Time.unscaledTime - last < .2f) return;
         LastFlash[key] = Time.unscaledTime;
-        var color = OptionGroupSingleton<GameMechanicOptions>.Instance.AnonymousShields && !knowsSource
+        var color = kind!=ProtectionKind.Snitch && OptionGroupSingleton<GameMechanicOptions>.Instance.AnonymousShields && !knowsSource
             ? TownOfUsColors.NeutralWiki : ColorFor(kind, target, provider);
         Coroutines.Start(Flash(color, ++flashGeneration));
     }
 
     private static Color ColorFor(ProtectionKind kind, PlayerControl target, PlayerControl? provider) => kind switch
     {
+        ProtectionKind.Snitch => new Color32(255,215,0,255),
         ProtectionKind.Medic => new Color32(0, 102, 0, 255),
         ProtectionKind.Warden => new Color32(153, 0, 255, 255),
         ProtectionKind.Cleric => new Color32(0, 255, 179, 255),
@@ -138,10 +140,10 @@ public static class ProtectionRuntime
         }
         overlay!.gameObject.SetActive(true);
         overlay.enabled = true;
-        for (float elapsed = 0; elapsed < .45f; elapsed += Time.unscaledDeltaTime)
+        for (float elapsed = 0; elapsed < .95f; elapsed += Time.unscaledDeltaTime)
         {
             if (generation != flashGeneration || !overlay) yield break;
-            var t = elapsed / .45f;
+            var t = elapsed / .95f;
             color.a = .28f * Mathf.Sin(Mathf.PI * t);
             overlay.color = color;
             yield return null;

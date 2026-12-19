@@ -34,7 +34,7 @@ public static class ChanceMisfireRuntime
     public static void RpcRequest(PlayerControl source, PlayerControl target)
     {
         if (!MarmoSession.IsHost || !MarmoSession.InRound || !MarmoSession.Alive(source) || !MarmoSession.Alive(target) ||
-            source == target || source.Data.Role is not (SheriffRole or OfficerRole) ||
+            source == target || AllianceCombatRuntime.Blocked(source,target) || source.Data.Role is not (SheriffRole or OfficerRole) ||
             source.GetModifier<OneMoreChanceModifier>() is not { Used: false } || Pending.ContainsKey(source.PlayerId)) return;
         float distance = source.Data.Role.GetAbilityDistance();
         if (Vector2.Distance(source.GetTruePosition(), target.GetTruePosition()) > distance + .15f ||

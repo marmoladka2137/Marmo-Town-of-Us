@@ -118,7 +118,8 @@ public sealed class AmnesiacRole(IntPtr cppPtr)
 
     public override bool DidWin(GameOverReason gameOverReason)
     {
-        return false;
+        return OptionGroupSingleton<AmnesiacOptions>.Instance.WinsWithCrewmatesWithoutRemembering &&
+            gameOverReason is GameOverReason.CrewmatesByVote or GameOverReason.CrewmatesByTask;
     }
 
     [MethodRpc((uint)TownOfUsRpc.Remember)]
@@ -310,4 +311,7 @@ AchievementsAPIHelper.Unlock(TouAchievements.AmnesiaSquared);
         var touAbilityEvent2 = new TouAbilityEvent(AbilityType.AmnesiacPostRemember, player, target);
         MiraEventManager.InvokeEvent(touAbilityEvent2);
     }
+
+
+
 }

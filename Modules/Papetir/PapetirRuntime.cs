@@ -76,6 +76,9 @@ public static class PapetirRuntime
             Vector2.Distance(p.GetTruePosition(),b.TruePosition)<=p.MaxReportDistance &&
             FurasRuntime.ClearPath(p.GetTruePosition(),b.TruePosition))
         .OrderBy(b=>Vector2.Distance(p.GetTruePosition(),b.TruePosition)).FirstOrDefault();
+    private static bool CanReach(PlayerControl p,DeadBody body)=>body && body.gameObject.activeInHierarchy &&
+        Vector2.Distance(p.GetTruePosition(),body.TruePosition)<=p.MaxReportDistance &&
+        FurasRuntime.ClearPath(p.GetTruePosition(),body.TruePosition);
     public static bool InterceptReport(PlayerControl reporter,NetworkedPlayerInfo? target)
     {
         if(!reporter || !reporter.AmOwner || target==null) return true;
@@ -84,16 +87,33 @@ public static class PapetirRuntime
         if(paper==null) return true;
         RpcReport(reporter,paper.Id);return false;
     }
+    // DeadBody.OnClick sets Reported=true BEFORE CmdReportDeadBody. Intercept
+    // the actual clicked instance before that flag, not an already filtered
+    // nearest-body lookup. Different paper/real bodies can share ParentId.
+    public static bool InterceptBodyClick(DeadBody body)
+    {
+        var paper=papers.Values.FirstOrDefault(p=>p.Body==body);
+        if(paper==null) return true;
+        var reporter=PlayerControl.LocalPlayer;
+        if(MarmoSession.InRound && MarmoSession.Alive(reporter) && reporter.moveable && !reporter.inVent &&
+            !MeetingHud.Instance && !body.Reported && CanReach(reporter,body))
+            RpcReport(reporter,paper.Id);
+        return false;
+    }
     [MethodRpc(4502,LocalHandling=RpcLocalHandling.Before)]
     public static void RpcReport(PlayerControl reporter,int id)
     {
         if(!MarmoSession.IsHost || !MarmoSession.InRound || !MarmoSession.Alive(reporter) || !reporter.moveable || reporter.inVent ||
-            MeetingHud.Instance || (pendingReport!=null && Time.time-pendingAt<5f) || !papers.TryGetValue(id,out var paper) || !paper.Body || paper.Body.Reported || Closest(reporter)!=paper.Body) return;
+            MeetingHud.Instance || (pendingReport!=null && Time.time-pendingAt<5f) || !papers.TryGetValue(id,out var paper) || !paper.Body || paper.Body.Reported || !CanReach(reporter,paper.Body)) return;
         var owner=MarmoSession.Player(paper.Owner);var target=MarmoSession.Player(paper.Appearance);
         if(!MarmoSession.Alive(owner) || owner!.Data.Role is not PapetirRole || !target || !target!.Data) return;
         paper.Body.Reported=true;
         pendingReport=(id,paper.Owner,reporter.PlayerId);pendingAt=Time.time;
         // Native body-report meeting presentation, without killing the imitated player.
+        // RpcStartMeeting alone does not run ReportDeadBody's host-side room
+        // initialization. Preserve AssignSelf/OpenMeetingRoom and reporter ID.
+        MeetingRoomManager.Instance.AssignSelf(reporter,target.Data);
+        HudManager.Instance.OpenMeetingRoom(reporter);
         reporter.RpcStartMeeting(target.Data);
     }
     [MethodRpc(4503,LocalHandling=RpcLocalHandling.Before)]
@@ -125,12 +145,12 @@ public static class PapetirRuntime
         foreach(var (ownerId,victimId) in Ledger.Due(meeting))
         {
             var owner=MarmoSession.Player(ownerId);var victim=MarmoSession.Player(victimId);
-            Ledger.Resolve(ownerId,victimId);
-            if(!MarmoSession.Alive(owner) || owner!.Data.Role is not PapetirRole || !MarmoSession.Alive(victim)) continue;
+            if(!MarmoSession.Alive(owner) || owner!.Data.Role is not PapetirRole || !MarmoSession.Alive(victim))
+            { Ledger.Resolve(ownerId,victimId); continue; }
+            if(executing.ContainsKey(victimId)) continue;
             executing[victimId]=ownerId;
             Log.LogInfo($"Executing paper curse: owner={ownerId}, victim={victimId}, meeting={meeting}.");
-            owner.RpcSpecialMurder(victim!,MeetingCheck.Ignore,isIndirect:true,ignoreShield:true,resetKillTimer:false,
-                createDeadBody:false,teleportMurderer:false,showKillAnim:false,causeOfDeath:"PaperCurse");
+            owner.RpcMeetingMurder(victim!,MeetingAnimation.PlayerNameplateAnimation,causeOfDeath:"PaperCurse");
         }
     }
     [RegisterEvent] public static void Murder(AfterMurderEvent e)
@@ -140,7 +160,7 @@ public static class PapetirRuntime
     }
     [MethodRpc(4504,LocalHandling=RpcLocalHandling.Before)]
     public static void RpcVictim(PlayerControl host,byte owner,byte victim)
-    {if(host && host.IsHost()) Ledger.Credit(owner,victim);}
+    {if(host && host.IsHost()){Ledger.Resolve(owner,victim);Ledger.Credit(owner,victim);}}
     private static void CancelOwner(byte id)
     {
         var saved=Ledger.Due(int.MaxValue).Any(k=>k.owner==id && PlayerControl.LocalPlayer && k.victim==PlayerControl.LocalPlayer.PlayerId);
@@ -153,6 +173,13 @@ public static class PapetirRuntime
         foreach(var id in created.Keys.Where(id=>!MarmoSession.Alive(MarmoSession.Player(id))).ToArray()) CancelOwner(id);
     }
     [RegisterEvent] public static void End(GameEndEvent e)=>ClearBodies();
+}
+
+[HarmonyPatch(typeof(DeadBody),nameof(DeadBody.OnClick))]
+public static class PaperBodyClickPatch
+{
+    [HarmonyPrefix,HarmonyPriority(Priority.First)]
+    public static bool Prefix(DeadBody __instance)=>PapetirRuntime.InterceptBodyClick(__instance);
 }
 
 // CmdReportDeadBody runs on the reporting client. ReportDeadBody is the native

@@ -172,6 +172,22 @@ public sealed class SentryOptions : AbstractRoleOptionGroup<SentryRole>, IWikiOp
             { $"{title}: {count} ({string.Join(", ", names)})" };
         return newArray2;
     }
+    [ModdedNumberOption("Player Camera Cooldown",5f,60f,1f,MiraNumberSuffixes.Seconds)]
+    public float PlayerCameraCooldown {get;set;}=25f;
+    [ModdedNumberOption("Player Cameras Per Round",1f,15f,1f,MiraNumberSuffixes.None)]
+    public float PlayerCamerasPerRound {get;set;}=2f;
+    [ModdedNumberOption("Signal Duration",1f,20f,1f,MiraNumberSuffixes.Seconds)]
+    public float PlayerCameraSignalDuration {get;set;}=5f;
+    [ModdedNumberOption("Signal Loss Duration",1f,15f,1f,MiraNumberSuffixes.Seconds)]
+    public float PlayerCameraSignalLossDuration {get;set;}=3f;
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Infinite Battery")]
+    public bool InfiniteBattery {get;set;}=false;
+
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Can Move While Viewing Cameras")]
+    public bool CanMoveWhileViewingCameras {get;set;}=false;
+
 }
 
 public enum SentryDeployedCamerasVisibility

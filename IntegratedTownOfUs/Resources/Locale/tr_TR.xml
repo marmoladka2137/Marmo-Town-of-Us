@@ -2192,9 +2192,9 @@ Bir toplantı sona erdiğinde hepsi ölmüşse,
   <string name="TouOptionMedusaPetrifyFirstRound">İlk Turda Taşa Çevirmeye İzin Ver</string>
   <string name="TouOptionMedusaCanVent">Medusa Havalandırmaya Girebilir</string>
   <string name="TownOfUsMira.Role.Survivor">Hayatta Kalan</string>
-  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Hayatta kalmak için ne gerekiyorsa yap.</string>
-  <string name="TownOfUsMira.Role.Survivor.TabDescription">Kazanmak için kalan herhangi bir tarafla birlikte hayatta kal.</string>
-  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Hayatta Kalan, oyunun sonuna kadar hayatta kalması gereken bir Tarafsız İyi Huylu roldür.</string>
+  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Find a team and survive.</string>
+  <string name="TownOfUsMira.Role.Survivor.TabDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
+  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard">Koruyucu Yelek</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard.WikiDescription">Saldırılardan korunmak için yeleğini giy.</string>
   <string name="TouOptionSurvivorVestCooldown">Yelek Bekleme Süresi</string>
@@ -2958,4 +2958,9 @@ Bu değişiklik kalıcıdır.</string>
   <string name="ChatRoleVisualIcon">Simge</string>
   <string name="ChatRoleVisualColor">Renk</string>
   <string name="ChatRoleVisualIconAndColor">Simge [and] Renk</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

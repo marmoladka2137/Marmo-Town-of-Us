@@ -2501,9 +2501,9 @@ You will slow down players around you in a radius, as well as being fast and hid
   <!-- Survivor -->
     <!-- Survivor Wiki / Abilities -->
     <string name="TownOfUsMira.Role.Survivor">Survivor</string>
-  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Do whatever it takes to live.</string>
-  <string name="TownOfUsMira.Role.Survivor.TabDescription">Stay alive; use vests to survive attacks.</string>
-  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Stay alive; use vests to survive attacks.</string>
+  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Find a team and survive.</string>
+  <string name="TownOfUsMira.Role.Survivor.TabDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
+  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
   <!-- till to until for clarity -->
 
   <string name="TownOfUsMira.Role.SurvivorSafeguard">Safeguard</string>
@@ -4005,5 +4005,10 @@ No one can interact with you.</string>
   <string name="TouOptionComposterSeesTrapMarkers">Composter Sees Trap Markers</string>
   <string name="TouOptionComposterTrapsWorkAfterDeath">Traps Work After Composter Dies</string>
   <string name="DiedToComposterTrap">Composted</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>
 

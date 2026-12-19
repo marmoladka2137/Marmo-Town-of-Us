@@ -26,6 +26,6 @@ public sealed class LoversOptions : AbstractTouModifierOptionGroup<LoverModifier
     [ModdedToggleOption("TouOptionLoversKillFactionTeammates")]
     public bool LoverKillTeammates { get; set; } = false;
 
-    [ModdedToggleOption("TouOptionLoversKillEachOther")]
-    public bool LoversKillEachOther { get; set; } = true;
+    // Partner protection is mandatory; retain the getter for existing callers.
+    public bool LoversKillEachOther => false;
 }

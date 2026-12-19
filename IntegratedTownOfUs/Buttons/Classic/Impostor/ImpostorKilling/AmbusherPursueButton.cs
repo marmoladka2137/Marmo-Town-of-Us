@@ -1,4 +1,4 @@
-﻿using MiraAPI.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Modifiers;
 using MiraAPI.Utilities;
@@ -37,6 +37,7 @@ public sealed class AmbusherPursueButton : TownOfUsRoleButton<AmbusherRole, Play
         var update = OptionGroupSingleton<AmbusherOptions>.Instance.UpdateInterval;
 
         Target.AddModifier<AmbusherArrowTargetModifier>(PlayerControl.LocalPlayer, color, update);
+        EchoRuntime.LocalAction(Target);
 
         TouAudio.PlaySound(TouAudio.TrackerActivateSound);
 

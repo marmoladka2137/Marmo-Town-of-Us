@@ -93,7 +93,9 @@ public sealed class InquisitorRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOf
         orCreateTask.name = "NeutralRoleText";
     }
 
-    public bool IsUnlovable => true;
+    [HideFromIl2Cpp]
+    public bool IsModifierApplicable(BaseModifier modifier)=>true;
+    public bool IsUnlovable => false;
     public bool ContinuesGame => !Player.HasDied() && OptionGroupSingleton<InquisitorOptions>.Instance.StallGame && CanVanquish && !TargetsDead && Helpers.GetAlivePlayers().Count <= 3;
     public bool CanVanquish { get; set; } = true;
 
@@ -253,7 +255,7 @@ public sealed class InquisitorRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOf
 
     public bool WinConditionMet()
     {
-        if (Player.HasDied())
+        if (!Player || !Player.Data || Player.Data.Disconnected || Player.HasDied())
         {
             return false;
         }
@@ -447,12 +449,12 @@ public sealed class InquisitorRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOf
 
     public override bool DidWin(GameOverReason gameOverReason)
     {
-        return TargetsDead || WinConditionMet();
+        return Player && Player.Data && !Player.Data.Disconnected && (TargetsDead || WinConditionMet());
     }
 
     public void CheckTargetDeath(PlayerControl exiled)
     {
-        if (Player.HasDied())
+        if (!Player || !Player.Data || Player.Data.Disconnected || Player.HasDied())
         {
             return;
         }
@@ -477,7 +479,7 @@ public sealed class InquisitorRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOf
             MiscUtils.RunAnticheatWarning(player);
             return;
         }
-        if (player.Data.Role is not InquisitorRole)
+        if (!player || !player.Data || player.Data.Disconnected || player.Data.Role is not InquisitorRole)
         {
             Error("RpcAddInquisTarget - Invalid Inquisitor");
             return;
@@ -512,7 +514,7 @@ public sealed class InquisitorRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOf
 
     public static void InquisitorWin(PlayerControl player)
     {
-        if (player.Data.Role is not InquisitorRole)
+        if (!player || !player.Data || player.Data.Disconnected || player.Data.Role is not InquisitorRole)
         {
             Error("RpcInquisitorWin - Invalid Inquisitor");
             return;

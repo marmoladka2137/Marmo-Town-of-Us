@@ -405,4 +405,9 @@
   <string name="PlayerColorDarker">Scuro</string>
   <string name="PlayerColorLighter">Chiaro</string>
   <string name="GrenadierFlashColor">Colore Flash del Granatiere</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

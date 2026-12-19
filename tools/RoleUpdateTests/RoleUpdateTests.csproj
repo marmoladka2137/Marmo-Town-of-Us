@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><NoWarn>CS9113</NoWarn></PropertyGroup><ItemGroup>
+<Compile Include="../../Modules/RoleUpdateRules.cs" Link="RoleUpdateRules.cs"/>
+<Compile Include="../../Modules/SurvivorTeamRuntime.cs" Link="SurvivorTeamRuntime.cs"/>
+<Compile Include="../../Modules/SurvivorChatAccess.cs" Link="SurvivorChatAccess.cs"/>
+<Compile Include="../../Modules/SurvivorAssessmentRuntime.cs" Link="SurvivorAssessmentRuntime.cs"/>
+<Compile Include="../../Modules/HaunterArrows.cs" Link="HaunterArrows.cs"/>
+</ItemGroup></Project>

@@ -23,40 +23,40 @@ public static class SwapperEvents
         var swaps = ActiveSwaps().ToList();
         if (swaps.Count == 0) return;
 
-        var prosecutor = CustomRoleUtils.GetActiveRolesOfType<ProsecutorRole>()
-            .FirstOrDefault(x => !x.Player.HasDied() && x.HasProsecuted && x.ProsecuteVictim != byte.MaxValue);
-
-        if (prosecutor != null)
-        {
-            return;
-        }
-
         var originalVoteList = @event.Votes.ToList();
 
         if (TiebreakerEvents.TiebreakingVote.HasValue)
         {
             originalVoteList.Add(TiebreakerEvents.TiebreakingVote.Value);
+            // The transformed ballot list already includes this vote.
+            TiebreakerEvents.TiebreakingVote = null;
         }
 
         @event.Votes.Clear();
         var voteList = new List<CustomVote>();
 
-        foreach (var vote in originalVoteList)
+        CustomVote TransformVote(CustomVote vote)
         {
             var suspect = vote.Suspect;
             foreach (var (first, second) in swaps)
                 suspect = suspect == first.PlayerId ? second.PlayerId : suspect == second.PlayerId ? first.PlayerId : suspect;
-            var transformed = new CustomVote(vote.Voter, suspect);
+            return new CustomVote(vote.Voter, suspect);
+        }
+
+        foreach (var vote in originalVoteList)
+        {
+            var transformed = TransformVote(vote);
             voteList.Add(transformed);
             @event.Votes.Add(transformed);
         }
-
-        if (@event.ExiledPlayer != null)
+        // Hidden Knight votes affect the tally but must not create visible icons.
+        voteList.AddRange(TownOfUs.Events.Misc.KnightedEvents.ExtraKnightVotes.Select(TransformVote));
+        if (voteList.Count>0)
         {
             @event.ExiledPlayer = VotingUtils.GetExiled(voteList, out _);
         }
         // A selected pair is only a preview until it has actually participated
-        // in the accepted vote calculation. Prosecutor/invalid pairs return
+        // in the accepted vote calculation. Invalid pairs return
         // before this point and therefore never spend a modifier's use.
         var host = PlayerControl.LocalPlayer;
         if (host && host.IsHost())
@@ -83,14 +83,7 @@ public static class SwapperEvents
             return;
         }
 
-        var prosecutor = CustomRoleUtils.GetActiveRolesOfType<ProsecutorRole>()
-            .FirstOrDefault(x => !x.Player.HasDied() && x.HasProsecuted && x.ProsecuteVictim != byte.MaxValue);
-
-        if (prosecutor != null)
-        {
-            return;
-        }
-        Coroutines.Start(PerformSwaps());
+Coroutines.Start(PerformSwaps());
     }
 
     // This visually "undoes" the initial swap, otherwise Swapper looks funky as hell
@@ -100,13 +93,6 @@ public static class SwapperEvents
         var swaps = ActiveSwaps().Reverse().ToList();
         if (swaps.Count == 0) return;
 
-        var prosecutor = CustomRoleUtils.GetActiveRolesOfType<ProsecutorRole>()
-            .FirstOrDefault(x => !x.Player.HasDied() && x.HasProsecuted && x.ProsecuteVictim != byte.MaxValue);
-
-        if (prosecutor != null)
-        {
-            return;
-        }
         var originalVoteList = @event.Votes.ToList();
         @event.Votes.Clear();
 
@@ -218,3 +204,5 @@ public static class SwapperEvents
         });
     }
 }
+
+

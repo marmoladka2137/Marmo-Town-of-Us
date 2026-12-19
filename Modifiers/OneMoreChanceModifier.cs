@@ -41,7 +41,7 @@ public sealed class OneMoreChanceModifier : TouGameModifier
     public override ModifierUiConfiguration Configuration => new(
         new Color32(100, 200, 100, 255),
         TmpSpriteUtils.CreateSpriteAsset(TouMarmo.Assets.MarmoAssets.OneMoreChance.LoadAsset(), "TouMarmo.Modifier.OneMoreChance", 1.45f));
-    public override ModifierFaction FactionType => ModifierFaction.UniversalPassive;
+    public override ModifierFaction FactionType => ModifierFaction.CrewmatePassive;
     public override Color FreeplayFileColor => new Color32(100, 200, 100, 255);
     public override bool PreventsOtherModifiers => false;
     public override bool AppearsInSummary => true;
@@ -60,8 +60,8 @@ public sealed class OneMoreChanceModifier : TouGameModifier
 
     public override bool IsModifierValidOnPostCheck(RoleBehaviour role) => IsModifierValidOn(role);
 
-    public override int GetAssignmentChance() => (int)OptionGroupSingleton<UniversalModifiersOptions>.Instance.OneMoreChanceChance.Value;
-    public override int GetAmountPerGame() => (int)OptionGroupSingleton<UniversalModifiersOptions>.Instance.OneMoreChanceCount.Value;
+    public override int GetAssignmentChance() => (int)OptionGroupSingleton<TownOfUs.Options.Modifiers.CrewmateModifierOptions>.Instance.OneMoreChanceChance.Value;
+    public override int GetAmountPerGame() => (int)OptionGroupSingleton<TownOfUs.Options.Modifiers.CrewmateModifierOptions>.Instance.OneMoreChanceCount.Value;
 
     public override string GetDescription()
     {

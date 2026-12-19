@@ -10,8 +10,6 @@ public static class AuditRules
     public static bool ProtectionCanBlock(bool cancelled, bool kill, bool dirtek, bool bondDeath) =>
         !cancelled && (!kill || !dirtek && !bondDeath);
 
-    public static bool DoctorImmortal(bool revealed, bool enabled, int alive) => revealed && enabled && alive >= 3;
-
     public static bool OneMoreChanceRole(string role) =>
         role is "SheriffRole" or "OfficerRole" or "JailorRole" or "FurasRole";
 

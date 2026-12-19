@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using MiraAPI.Roles;
@@ -267,6 +267,12 @@ public class AssassinModifier : TouGameModifier, IWikiDiscoverable
 
         bool ClickHandler(PlayerControl victim)
         {
+            if (TouMarmo.Modules.BallisticShield.BallisticShieldRuntime.TryBlockGuess(Player, player,
+                TouMarmo.Modules.BallisticShield.GuessShotKind.Assassin))
+            {
+                shapeMenu.Close();
+                return false;
+            }
             if (victim.HasDied() || Player.HasDied())
             {
                 return false;
@@ -334,15 +340,26 @@ public class AssassinModifier : TouGameModifier, IWikiDiscoverable
     {
         var votePlayer = voteArea.GetPlayer();
         return voteArea?.PlayerId == Player.PlayerId ||
+               AllianceCombatRuntime.Blocked(Player,votePlayer) ||
                Player.Data.IsDead ||
                voteArea!.AmDead ||
                (Player.IsImpostorAligned() && votePlayer?.IsImpostorAligned() == true &&
                 !OptionGroupSingleton<GeneralOptions>.Instance.FFAImpostorMode) ||
                (Player.Data.Role is VampireRole && votePlayer?.Data.Role is VampireRole) ||
                (votePlayer?.Data.Role is MayorRole mayor && mayor.Revealed) ||
+               (votePlayer?.Data.Role is TouMarmo.Roles.DoctorRole && TouMarmo.Modules.Doctor.DoctorRuntime.For(votePlayer).Revealed) ||
                votePlayer.IsRevealed() ||
                (Player.IsLover() && votePlayer?.IsLover() == true) ||
                votePlayer?.HasModifier<JailedModifier>() == true;
+    }
+
+    public void OnBallisticShieldBlock()
+    {
+        LastGuessedItem = string.Empty;
+        LastAttemptedVictim = null;
+        var opts = OptionGroupSingleton<AssassinOptions>.Instance;
+        if (maxKills == 0 || (IsImpostorAssassin ? !opts.ImpAssassinMultiKill.Value : !opts.NeutAssassinMultiKill.Value))
+            meetingMenu?.HideButtons();
     }
 
     private bool IsRoleValid(RoleBehaviour role)
@@ -430,6 +447,7 @@ public class AssassinModifier : TouGameModifier, IWikiDiscoverable
 
     public static bool IsModifierGuessable(BaseModifier baseModifier)
     {
+        if (!TouMarmo.Modules.RoleUpdateRules.ModifierGuessable(baseModifier))return false;
         if (baseModifier is not TouBaseGameModifier modifier)
         {
             return false;
@@ -440,7 +458,7 @@ public class AssassinModifier : TouGameModifier, IWikiDiscoverable
             return false;
         }
 
-        if (modifier is TouGameModifier touMod3 && touMod3.HideFromGuessing)
+        if (modifier is TownOfUs.Modifiers.TouBaseGameModifier touMod3 && touMod3.HideFromGuessing)
         {
             return false;
         }

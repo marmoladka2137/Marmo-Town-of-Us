@@ -57,11 +57,11 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
             stringB.AppendLine(TownOfUsPlugin.Culture, $"{MiraLocaleManager.Get("TownOfUsMira.Role.VigilanteEvilTabInfo")}");
         }
 
-        if ((int)OptionGroupSingleton<VigilanteOptions>.Instance.MultiShots > 0)
+        if (OptionGroupSingleton<VigilanteOptions>.Instance.InfiniteSafeShots || (int)OptionGroupSingleton<VigilanteOptions>.Instance.MultiShots > 0)
         {
-            var newText = SafeShotsLeft == 0
+            var newText = SafeShotsLeft == 0 && !OptionGroupSingleton<VigilanteOptions>.Instance.InfiniteSafeShots
                 ? MiraLocaleManager.Get("TownOfUsMira.Role.VigilanteNoSafeShots")
-                : MiraLocaleManager.Get("TownOfUsMira.Role.VigilanteSafeShotsLeft").Replace("<count>", SafeShotsLeft.ToString(TownOfUsPlugin.Culture));
+                : MiraLocaleManager.Get("TownOfUsMira.Role.VigilanteSafeShotsLeft").Replace("<count>", ((OptionGroupSingleton<VigilanteOptions>.Instance.InfiniteSafeShots && !Player.HasModifier<ImitatorCacheModifier>()) ? "∞" : SafeShotsLeft.ToString(TownOfUsPlugin.Culture)));
             stringB.AppendLine(TownOfUsPlugin.Culture, $"{newText}");
         }
 
@@ -180,6 +180,12 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
 
         bool ClickHandler(PlayerControl victim)
         {
+            if (TouMarmo.Modules.BallisticShield.BallisticShieldRuntime.TryBlockGuess(Player, player,
+                TouMarmo.Modules.BallisticShield.GuessShotKind.Vigilante))
+            {
+                shapeMenu.Close();
+                return false;
+            }
             if (!OptionGroupSingleton<VigilanteOptions>.Instance.VigilanteMultiKill || MaxKills == 0 ||
                 victim == Player)
             {
@@ -197,13 +203,13 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
                 return false;
             }
 
-            if (victim == Player && SafeShotsLeft != 0)
+            if (victim == Player && (SafeShotsLeft != 0 || (OptionGroupSingleton<VigilanteOptions>.Instance.InfiniteSafeShots && !Player.HasModifier<ImitatorCacheModifier>())))
             {
-                SafeShotsLeft--;
+                if(!OptionGroupSingleton<VigilanteOptions>.Instance.InfiniteSafeShots)SafeShotsLeft--;
                 Coroutines.Start(MiscUtils.CoFlash(TownOfUsColors.Impostor));
 
                 var notif1 = Helpers.CreateAndShowNotification(
-                    $"<b>{TownOfUsColors.Vigilante.ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.VigilanteMultiShotFeedback").Replace("<count>", SafeShotsLeft.ToString(TownOfUsPlugin.Culture))}</color></b>",
+                    $"<b>{TownOfUsColors.Vigilante.ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.VigilanteMultiShotFeedback").Replace("<count>", ((OptionGroupSingleton<VigilanteOptions>.Instance.InfiniteSafeShots && !Player.HasModifier<ImitatorCacheModifier>()) ? "∞" : SafeShotsLeft.ToString(TownOfUsPlugin.Culture)))}</color></b>",
                     Color.white, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Vigilante.LoadAsset());
 
                 notif1.AdjustNotification();
@@ -229,11 +235,19 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
     public bool IsExempt(PlayerVoteArea voteArea)
     {
         return voteArea?.PlayerId == Player.PlayerId || Player.Data.IsDead || voteArea!.AmDead ||
+               AllianceCombatRuntime.Blocked(Player,voteArea.GetPlayer()) ||
                voteArea.GetPlayer()?.HasModifier<JailedModifier>() == true ||
                (voteArea.GetPlayer()?.Data.Role is MayorRole mayor && mayor.Revealed) ||
+               (voteArea.GetPlayer()?.Data.Role is TouMarmo.Roles.DoctorRole && TouMarmo.Modules.Doctor.DoctorRuntime.For(voteArea.GetPlayer()).Revealed) ||
                voteArea.GetPlayer()?.IsRevealed() == true ||
                voteArea.GetPlayer()?.IsImpostorAligned() == true && Player.IsImpostorAligned() && !OptionGroupSingleton<GeneralOptions>.Instance.FFAImpostorMode ||
                (Player.IsLover() && voteArea.GetPlayer()?.IsLover() == true);
+    }
+
+    public void OnBallisticShieldBlock()
+    {
+        if (MaxKills == 0 || !OptionGroupSingleton<VigilanteOptions>.Instance.VigilanteMultiKill)
+            meetingMenu?.HideButtons();
     }
 
     private static bool IsRoleValid(RoleBehaviour role)
@@ -300,6 +314,7 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
 
     private static bool IsModifierValid(BaseModifier baseModifier)
     {
+        if (!TouMarmo.Modules.RoleUpdateRules.ModifierGuessable(baseModifier))return false;
         if (baseModifier is not TouBaseGameModifier modifier)
         {
             return false;
@@ -316,7 +331,7 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
             return false;
         }
 
-        if (modifier is TouGameModifier touMod3 && touMod3.HideFromGuessing)
+        if (modifier is TownOfUs.Modifiers.TouBaseGameModifier touMod3 && touMod3.HideFromGuessing)
         {
             return false;
         }
@@ -329,7 +344,8 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
 
         if (modifier is TouGameModifier impMod &&
             (impMod.FactionType.ToDisplayString().Contains("Imp") ||
-             impMod.FactionType.ToDisplayString().Contains("Killer")) &&
+             impMod.FactionType.ToDisplayString().Contains("Killer") ||
+             impMod.FactionType == ModifierFaction.AssailantUtility) &&
             !impMod.FactionType.ToDisplayString().Contains("Non"))
         {
             return OptionGroupSingleton<VigilanteOptions>.Instance.VigilanteGuessKillerMods;

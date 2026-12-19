@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using TownOfUs.Events;
 using TownOfUs.Modifiers.Game.Alliance;

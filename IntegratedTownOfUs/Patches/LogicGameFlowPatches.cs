@@ -284,6 +284,12 @@ public static class LogicGameFlowPatches
             return false;
         }
 
+        var terminalCounts=GetPlayerCounts();
+        var normalTeamCanEnd=MiscUtils.NKillersAliveCount==0 &&
+            !(MiscUtils.ImpAliveCount>0&&MiscUtils.CrewKillersAliveCount>0) &&
+            !(MiscUtils.GameHaltersAliveCount>0&&Helpers.GetAlivePlayers().Count>1) &&
+            (terminalCounts.Item2<=0 || terminalCounts.Item1<=terminalCounts.Item2);
+        if(!normalTeamCanEnd && WinConditions.NeutralRoleWinCondition.TryEndingSpectre())return false;
         // Prevents game end when all impostors are dead but there are neutral killers alive, or when roles like doom are present.
         if (MiscUtils.NKillersAliveCount > 0 ||
             (MiscUtils.ImpAliveCount > 0 && MiscUtils.CrewKillersAliveCount > 0) ||

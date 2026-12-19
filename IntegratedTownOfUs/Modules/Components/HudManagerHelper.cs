@@ -503,6 +503,7 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
         playerColor = playerColor.UpdateTargetColor(player);
         playerName = playerName.UpdateTargetSymbols(player, !isVisible);
         playerName = playerName.UpdateProtectionSymbols(player, !isVisible);
+        if (PlayerControl.LocalPlayer.Data.Role is EnigmaRole) playerName += EnigmaRuntime.Mark(player);
         playerName = playerName.UpdateAllianceSymbols(player, !isVisible);
         playerName = playerName.UpdateStatusSymbols(player, !isVisible);
 
@@ -748,6 +749,10 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
             playerName = $"{playerName}{bottomText}";
         }
 
+        if (inMeeting)
+            playerName += TouMarmo.Modules.SurvivorAssessmentRuntime.MeetingLabel(PlayerControl.LocalPlayer, player);
+
         return (playerColor, playerName);
     }
 }
+

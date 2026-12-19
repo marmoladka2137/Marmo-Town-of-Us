@@ -58,11 +58,6 @@ public static class MarmoRuleTests {
   }
   foreach(var role in new[]{"SheriffRole","OfficerRole","JailorRole","FurasRole"}) Check(TouMarmo.Modules.AuditRules.OneMoreChanceRole(role),"Supported OMC role");
   foreach(var role in new[]{"VigilanteRole","DoctorRole","ImpostorRole","CrewmateRole"}) Check(!TouMarmo.Modules.AuditRules.OneMoreChanceRole(role),"Unsupported OMC role");
-  for(int alive=0;alive<=15;alive++) {
-   Check(TouMarmo.Modules.AuditRules.DoctorImmortal(true,true,alive)==(alive>=3),"Doctor three-player cutoff");
-   Check(!TouMarmo.Modules.AuditRules.DoctorImmortal(false,true,alive),"Unrevealed Doctor mortal");
-   Check(!TouMarmo.Modules.AuditRules.DoctorImmortal(true,false,alive),"Host disables immortality");
-  }
   for(int roll=0;roll<100;roll++) {
    Check(!TouMarmo.Modules.AuditRules.RollSucceeds(roll,0),"0 percent never kills");
    Check(TouMarmo.Modules.AuditRules.RollSucceeds(roll,100),"100 percent always kills");

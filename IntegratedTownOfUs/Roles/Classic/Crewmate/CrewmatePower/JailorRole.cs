@@ -198,7 +198,7 @@ public sealed class JailorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
             return;
         }
 
-        if (Executes <= 0)
+        if (Executes <= 0 || AllianceCombatRuntime.Blocked(Player,Jailed))
         {
             return;
         }
@@ -266,7 +266,7 @@ public sealed class JailorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
     {
         void Listener()
         {
-            if (Player.HasDied())
+            if (Player.HasDied() || AllianceCombatRuntime.Blocked(Player,Jailed))
             {
                 return;
             }

@@ -1,4 +1,4 @@
-﻿using MiraAPI.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.Attributes;
 using MiraAPI.GameOptions.OptionTypes;
 using MiraAPI.Utilities;
@@ -28,6 +28,10 @@ public sealed class AmnesiacOptions : AbstractRoleOptionGroup<AmnesiacRole>
     public ModdedEnumOption AmneTurnNeutAssassin { get; } =
         new($"TouOptionAmnesiacAssassinNeutral", (int)AssassinRemember.Always, typeof(AssassinRemember),
             ["TouOptionAmnesiacAssassinEnumNever", "TouOptionAmnesiacAssassinEnumDependentNeut", "TouOptionAmnesiacAssassinEnumAlways"]);
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Wins With Crewmates Without Remembering")]
+    public bool WinsWithCrewmatesWithoutRemembering {get;set;}=false;
+
 }
 
 public enum AssassinRemember

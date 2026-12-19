@@ -26,8 +26,8 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
 {
     public const string PluginId = "pl.marmo.toumarmo";
     public const string PluginName = "Marmo Town of Us";
-    public const string PluginVersion = "1.1.2";
-    public const string DisplayVersion = "1.1.2";
+    public const string PluginVersion = "1.1.3";
+    public const string DisplayVersion = "1.1.3";
     // MTOU release preparation, 2026-11-17. Self-assigned all-client UUID;
     // distinct from the unchanged BepInEx plugin ID. Keep stable across releases.
     public const string LobbyRegistrationGuid = "f3dc9545-e8f3-4a99-a95d-17ae396dd698";
@@ -49,6 +49,9 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
     public override void Load()
     {
         var startupWatch=System.Diagnostics.Stopwatch.StartNew();
+        TouMarmo.Modules.Western.WesternRuntime.RadiusOverride = Config.Bind("Self-Destruct", "ExplosionRadius", 0f,
+            "Host only. Zero uses the lobby setting. Otherwise use 0.25 to 10 world units.").Value;
+        EnigmaRuntime.Polish = Config.Bind("Enigma", "PolishObjectives", false, "Display Enigma objective names and instructions in Polish.").Value;
         StartupLogging.Configure(Config.Bind("Performance","ReduceInformationalStackTraces",true,
             "Omit stack traces for ordinary Unity log messages. Warning, error and exception diagnostics remain unchanged. Restart required.").Value);
         if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MTOU_STARTUP_METRICS")))
@@ -90,8 +93,8 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
             TeamChatPatches.ExtensionTeamChatRegistry.RegisterHandler(new TeamChatPatches.ExtensionTeamChatHandler
             {
                 Priority = 60,
-                IsChatAvailable = SoulguardRole.LocalCanChat,
-                SendMessage = SoulguardRole.RpcBondChat,
+                IsChatAvailable = DirtekChat.LocalCanChat,
+                SendMessage = DirtekChat.Send,
                 GetDisplayText = () => MiraLocaleManager.Get("TouMarmo.Chat.Bond", "Dirtek Chat"),
                 DisplayTextColor = new Color32(101, 230, 179, 255)
             });
@@ -182,6 +185,8 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
         }
     }
 }
+
+
 
 
 

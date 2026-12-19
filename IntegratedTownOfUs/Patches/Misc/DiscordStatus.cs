@@ -33,12 +33,9 @@ public static class DiscordStatus
         activity.Timestamps = new ActivityTimestamps { Start = ToUnixTime(LaunchTime) };
         
         // Set large image (custom MTOU logo - must be uploaded to Discord Developer Portal)
-        activity.Assets = new ActivityAssets
-        {
-            LargeImage = "mtou_logo",
-            LargeText = ModName,
-            SmallText = ModName
-        };
+        // Asset keys belong to a Discord application. Keep the native game's
+        // assets when using its SDK identity; mtou_logo exists only in the
+        // retired custom application. MTOU details/state remain customized.
     }
 
     private static string GetState()

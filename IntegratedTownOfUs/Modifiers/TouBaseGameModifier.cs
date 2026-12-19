@@ -11,6 +11,7 @@ namespace TownOfUs.Modifiers;
 [MiraIgnore]
 public abstract class TouBaseGameModifier : GameModifier
 {
+    public virtual bool HideFromGuessing => false;
     public override string IdPrefix => "TownOfUsMira.Modifier";
     public override string IdPart => "KEY_MISS";
     public virtual string IntroInfo => $"{MiraLocaleManager.Get("Modifier")}: {ModifierName}";

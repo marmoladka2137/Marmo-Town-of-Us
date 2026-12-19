@@ -1,6 +1,7 @@
 // MTOU publication snapshot prepared 2026-11-17.
 // Modified relative to TOU Mira b56f24a0; original credits retained. See SOURCE_PROVENANCE.md.
 using MiraAPI.GameOptions;
+using MiraAPI.GameOptions.OptionTypes;
 using MiraAPI.Utilities;
 using UnityEngine;
 
@@ -8,11 +9,24 @@ namespace TownOfUs.Options.Modifiers;
 
 public sealed class CrewmateModifierOptions : AbstractOptionGroup
 {
+    public ModdedNumberOption OneMoreChanceChance { get; } = new("One More Chance Chance", 0f, 0f, 100f, 5f, "#", "#", MiraNumberSuffixes.Percent, null, halfIncrements: false);
+public ModdedNumberOption OneMoreChanceCount { get; } = new("One More Chance Count", 1, 0f, 15f, 1f, "#", "#", MiraNumberSuffixes.None, "0", halfIncrements: true);
+
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Options.Groups.CrewmateModifiers");
     public override Func<bool> GroupVisible => () => RoleOptions.GetIsClassicRoleAssignment();
     public override Color GroupColor => Palette.CrewmateRoleHeaderBlue;
     public override MenuCategory ParentMenu => MenuCategory.Modifiers;
     public override uint GroupPriority => 2;
+
+    public AmountChanceOption BallisticShieldAmount { get; } = new("Ballistic Shield", 0, 0, 15, 1,
+        color: BallisticShieldModifier.ShieldColor, asset: MarmoAssets.BallisticShield,
+        assetName: "TouMarmo.Modifier.BallisticShield", assetScale: 1.45f);
+    public AmountChanceOption BallisticShieldChance { get; } = new("Ballistic Shield Chance", 50f, 0, 100f, 10f, "#", "#",
+        MiraNumberSuffixes.Percent, color: BallisticShieldModifier.ShieldColor, asset: MarmoAssets.BallisticShield,
+        assetName: "TouMarmo.Modifier.BallisticShield", assetScale: 1.45f)
+    {
+        Visible = () => OptionGroupSingleton<CrewmateModifierOptions>.Instance.BallisticShieldAmount > 0
+    };
 
     public AmountChanceOption BaitChance { get; } = new("TouOptionBaitChance", 0, 0, 100f, 10f, "#", "#",
         MiraNumberSuffixes.Percent, color: TownOfUsColors.Bait, asset: TouModifierIcons.Bait,
@@ -23,6 +37,14 @@ public sealed class CrewmateModifierOptions : AbstractOptionGroup
             var opt = OptionGroupSingleton<CrewmateModifierOptions>.Instance.BaitChance;
             RunNotif(opt, x > 0f ? "1" : "0", "TownOfUsMira.Modifier.Bait");
         }
+    };
+
+    public AmountChanceOption EchoChance { get; } = new("TouOptionEchoChance", 0, 0, 100f, 10f, "#", "#",
+        MiraNumberSuffixes.Percent, color: EchoModifier.Tint, asset: MarmoAssets.Echo,
+        assetName: "TouMarmo.Modifier.Echo", assetScale: 1.45f)
+    {
+        ChangedEvent = x => RunNotif(OptionGroupSingleton<CrewmateModifierOptions>.Instance.EchoChance,
+            x > 0f ? "1" : "0", "TouMarmo.Modifier.Echo")
     };
 
     public AmountChanceOption CelebrityChance { get; } = new("TouOptionCelebrityChance", 0, 0, 100f, 10f, "#", "#",

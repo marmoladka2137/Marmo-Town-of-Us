@@ -17,6 +17,7 @@ namespace TownOfUs.Buttons.Modifiers;
 
 public sealed class TestCleanButton : TownOfUsTargetButton<DeadBody>, IAurialBypassButton
 {
+    public override MiraAPI.Hud.ButtonLocation Location=>MiraAPI.Hud.ButtonLocation.BottomLeft;
     public override string Name => MiraLocaleManager.Get("TownOfUsMira.Role.JanitorClean", "Clean");
     public override BaseKeybind Keybind => Keybinds.ModifierAction;
     public override Color TextOutlineColor => TownOfUsColors.Impostor;

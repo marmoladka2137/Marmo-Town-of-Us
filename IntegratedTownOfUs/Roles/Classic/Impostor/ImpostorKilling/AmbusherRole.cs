@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using AmongUs.GameOptions;
 using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.Events;
@@ -182,6 +182,10 @@ public sealed class AmbusherRole(IntPtr cppPtr)
             true,
             true,
             false);
-        ambusher.AddModifier<AmbusherConcealedModifier>(target);
+        if(target.HasDied())
+        {
+            if(ambusher.AmOwner)ambusher.SetKillTimer(OptionGroupSingleton<AmbusherOptions>.Instance.AmbushKillCooldown);
+            ambusher.AddModifier<AmbusherConcealedModifier>(target);
+        }
     }
 }

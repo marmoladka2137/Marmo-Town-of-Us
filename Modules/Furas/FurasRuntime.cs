@@ -177,7 +177,7 @@ public static class FurasRuntime
     {
         var s = For(owner);
         if (!s.Active) return null;
-        return PlayerControl.AllPlayerControls.ToArray().Where(p => p != owner && p.Data != null && !p.HasDied() && !p.Data.Disconnected && !p.inVent &&
+        return PlayerControl.AllPlayerControls.ToArray().Where(p => p != owner && p.Data != null && !p.HasDied() && !p.Data.Disconnected && !p.inVent && !AllianceCombatRuntime.Blocked(owner,p) &&
             Vector2.Distance(s.Position, p.GetTruePosition()) <= Options.KillRange.Value && ClearPath(s.Position, p.GetTruePosition()))
             .OrderBy(p => Vector2.Distance(s.Position, p.GetTruePosition())).FirstOrDefault();
     }
@@ -294,11 +294,11 @@ public static class FurasRuntime
     {
         if (!MarmoSession.IsHost || !Available(owner) || CommsBlocked || TimeLordRewindSystem.IsRewinding || owner.GetModifiers<DisabledModifier>().Any(m => !m.CanUseAbilities)) return;
         var s = For(owner);
-        if (s.ControlId != controlId || attackId <= s.AttackId || s.AttackPending || !s.Active || Time.time < s.KillReadyAt || s.Kills >= TouMarmo.Modules.AbilityLimits.Count(Options.MaxKills.Value) || !MarmoSession.Alive(victim) || victim == owner || victim.inVent ||
+        if (s.ControlId != controlId || attackId <= s.AttackId || s.AttackPending || !s.Active || Time.time < s.KillReadyAt || s.Kills >= TouMarmo.Modules.AbilityLimits.Count(Options.MaxKills.Value) || !MarmoSession.Alive(victim) || victim == owner || victim.inVent || AllianceCombatRuntime.Blocked(owner,victim) ||
             Vector2.Distance(s.Position, victim.GetTruePosition()) > Options.KillRange.Value + 0.15f || !ClearPath(s.Position, victim.GetTruePosition())) return;
         s.KillReadyAt = Time.time + Options.KillCooldown.Value;
         s.PendingVictim = victim.PlayerId;
-        s.PendingCrew = victim.IsCrewmate();
+        s.PendingCrew = victim.IsInnocentCrewmate();
         s.AttackId = attackId;
         RpcAttackPending(PlayerControl.LocalPlayer, owner, controlId, attackId, Options.KillCooldown.Value);
         owner.RpcSpecialMurder(victim, MeetingCheck.OutsideMeeting, isIndirect: true, ignoreShield: false,

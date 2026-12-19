@@ -4,6 +4,8 @@ namespace TouMarmo.Assets;
 
 public static class MarmoAssets
 {
+    public static LoadableAsset<Sprite> BallisticShield { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.BallisticShield.png", 1000f);
+    public static LoadableAsset<Sprite> SurvivorAssess { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.SurvivorAssess.png", 1000f);
     public static LoadableAsset<Sprite> PlumberNail { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.PlumberNail.png", 1003.2f);
     public static LoadableAsset<Sprite> Bandit { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Bandit.png", 205f);
     public static LoadableAsset<Sprite> Doctor { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Doctor.png", 205f);
@@ -25,11 +27,16 @@ public static class MarmoAssets
     public static LoadableAsset<Sprite> Wladca { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Wladca.png", 1004f);
     public static LoadableAsset<Sprite> Empower { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Empower.png", 1004f);
     public static LoadableAsset<Sprite> Kemada { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Kemada.png", 1050f);
+    public static LoadableAsset<Sprite> Echo { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Echo.png", 512f);
+    public static LoadableAsset<Sprite> Enigma { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Enigma.png", 512f);
+    public static LoadableAsset<Sprite> Dictator { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Dictator.png", 512f);
     public static LoadableAsset<Sprite> Soulguard { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Soulguard.png", 1003.2f);
     public static LoadableAsset<Sprite> Gambler { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Gambler.png", 1003.2f);
     public static LoadableAsset<Sprite> Protect { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Protect.png", 1004f);
     public static LoadableAsset<Sprite> Mark { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.Mark.png", 1050f);
     public static LoadableAsset<Sprite> CashOut { get; } = new LoadableResourceAsset("TouMarmo.Resources.Icons.CashOut.png", 1229f);
 }
+
+
 
 

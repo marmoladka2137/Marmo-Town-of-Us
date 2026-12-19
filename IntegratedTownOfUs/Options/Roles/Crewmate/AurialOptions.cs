@@ -17,4 +17,8 @@ public sealed class AurialOptions : AbstractRoleOptionGroup<AurialRole>
 
     [ModdedNumberOption("TouOptionAurialSenseDuration", 1f, 15f, 1f, MiraNumberSuffixes.Seconds, "0")]
     public float SenseDuration { get; set; } = 10f;
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Color Arrows By Faction")]
+    public bool ColorByFaction {get;set;}=true;
+
 }

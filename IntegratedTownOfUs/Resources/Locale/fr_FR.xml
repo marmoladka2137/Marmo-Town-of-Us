@@ -124,9 +124,9 @@ vers le joueur le plus proche.</string>
   <string name="TouOptionShyDuration">Durée de la Transparence</string>
   <string name="TouOptionFinalOpacity">Opacité Finale</string>
   <string name="TownOfUsMira.Role.Survivor">Survivant</string>
-  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Faites le Nécessaire Pour Vivre</string>
-  <string name="TownOfUsMira.Role.Survivor.TabDescription">Restez en vie pour gagner avec la faction restante</string>
-  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Le Survivant est un rôle Neutre Bénin qui doit juste survivre jusqu'à la fin de la partie.</string>
+  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Find a team and survive.</string>
+  <string name="TownOfUsMira.Role.Survivor.TabDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
+  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard">Gilet</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard.WikiDescription">Portez un Gilet vous protégeant des attaques.</string>
   <string name="TouOptionSurvivorVestCooldown">Délai du Gilet</string>
@@ -802,4 +802,9 @@ temporairement dans les conduits</string>
   <string name="TownOfUsMira.TownOfPolus.Role.Engineer.MedDescription">Réparer un seul sabotage à distance.</string>
   <string name="TownOfUsMira.TownOfPolus.Role.Engineer.WikiDescription">L'Ingénieur est un rôle de Coéquipier qui peut réparer un sabotage par partie, depuis n'importe quel endroit de la carte.</string>
   <string name="TownOfUsMira.TownOfPolus.Role.Swooper">Fantômas</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

@@ -1,4 +1,4 @@
-﻿using AmongUs.Data;
+using AmongUs.Data;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using TownOfUs.Modifiers.Impostor;
@@ -143,7 +143,13 @@ public sealed class ShyModifier : UniversalGameModifier, IWikiDiscoverable
 
             SetVisibility(Player, opacity, true);
         }
-        else if (Player.GetAppearanceType() == TownOfUsAppearances.Camouflage)
+        else if (TownOfUs.Options.Maps.TownOfUsMapOptions.IsCamoCommsOn() &&
+                 TownOfUs.Patches.HudManagerPatches.CommsSaboActive() && OptionGroupSingleton<ShyOptions>.Instance.VisibleOnCommunications)
+        {
+            SetVisibility(Player, 1f, true);
+        }
+        else if (Player.GetAppearanceType() == TownOfUsAppearances.Camouflage &&
+                 !(TownOfUs.Patches.HudManagerPatches.CommsSaboActive() && !OptionGroupSingleton<ShyOptions>.Instance.VisibleOnCommunications))
         {
             SetVisibility(Player, 1f, true);
         }
@@ -193,7 +199,8 @@ public sealed class ShyModifier : UniversalGameModifier, IWikiDiscoverable
             transparency = 0f;
         }
 
-        cosmetics.nameText.color = cosmetics.nameText.color.SetAlpha(transparency);
+        if(player.GetAppearanceType()==TownOfUsAppearances.Camouflage)hideName=true;
+        cosmetics.nameText.color = cosmetics.nameText.color.SetAlpha(hideName?0f:transparency);
 
         if (DataManager.Settings.Accessibility.ColorBlindMode)
         {

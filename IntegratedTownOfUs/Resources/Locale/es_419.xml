@@ -2378,10 +2378,9 @@ estatuas permanentes.</string>
   <!-- Superviviente -->
     <!-- Superviviente - Wiki / Habilidades -->
       <string name="TownOfUsMira.Role.Survivor">Sobreviviente</string>
-  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Haz lo que sea necesario para sobrevivir.</string>
-  <string name="TownOfUsMira.Role.Survivor.TabDescription">Mantente con vida para ganar junto
-a cualquier bando que permanezca.</string>
-  <string name="TownOfUsMira.Role.Survivor.WikiDescription">El Sobreviviente es un Neutral Benigno que solo necesita sobrevivir hasta el final de la partida.</string>
+  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Find a team and survive.</string>
+  <string name="TownOfUsMira.Role.Survivor.TabDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
+  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard">Protegerse</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard.WikiDescription">Ponte un chaleco que te proteja de los ataques.</string>
   <!-- Opciones del Superviviente -->
@@ -3464,4 +3463,9 @@ No pueden matarte.</string>
   <string name="TouOptionGhostwalkerVentSpawnEnumCrewmates">Tripulantes</string>
   <string name="TouOptionGhostwalkerVentSpawnEnumEvils">Malvados</string>
   <string name="TouOptionGhostwalkerVentSpawnEnumAll">Todos</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

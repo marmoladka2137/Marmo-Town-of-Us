@@ -1,4 +1,4 @@
-﻿using MiraAPI.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Utilities;
 using Reactor.Utilities;
@@ -45,5 +45,6 @@ public sealed class JesterPokeButton : TownOfUsRoleButton<JesterRole, PlayerCont
             Color.white, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Jester.LoadAsset());
 
         notif1.AdjustNotification();
+        EchoRuntime.LocalAction(Target);
     }
 }

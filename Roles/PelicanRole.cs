@@ -28,6 +28,7 @@ public sealed class PelicanRole(IntPtr ptr) : NeutralRole(ptr), ITownOfUsRole, T
  public CustomRoleConfiguration Configuration=>new(this){Icon=PelicanAssets.Swallow,
   IconTmp=TmpSpriteUtils.CreateSpriteAsset(PelicanAssets.Swallow.LoadAsset(),"TouMarmo.Role.Pelican",1.45f),
   OptionsScreenshot=TouBanners.NeutralRoleBanner,GhostRole=(RoleTypes)RoleId.Get<NeutralGhostRole>(),
+  TasksCountForProgress=false,
   UseVanillaKillButton=false,CanUseVent=OptionGroupSingleton<PelicanOptions>.Instance.CanVent.Value,MaxRoleCount=1};
  public override void SpawnTaskHeader(PlayerControl p)
  {

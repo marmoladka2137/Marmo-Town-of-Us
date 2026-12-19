@@ -24,6 +24,17 @@ static class Program {
  static void Report(int id){PapetirRuntime.RpcReport(reporter,id);Check(reporter.LastReported==appearance.Data,"Host starts paper meeting with appearance, without killing model");Check(!appearance.HasDied(),"Paper appearance player stays alive");Meeting();LeaveMeeting();}
  static void Arm(int threshold=2){for(var i=1;i<=threshold;i++){Spawn();Report(i);}}
  public static void Main(){
+  Reset();Spawn();var clicked=Object.Bodies.Single();
+  clicked.Reported=true;
+  Check(PapetirRuntime.InterceptReport(reporter,appearance.Data),"Reproduce old bug: native OnClick flag makes CmdReport nearest-body filter miss paper");
+  clicked.Reported=false;PlayerControl.LocalPlayer=reporter;clicked.OnClick();
+  Check(reporter.MeetingsStarted==1,"Native body click now reaches host before Reported flag is set");PlayerControl.LocalPlayer=host;Meeting();
+  Check(PapetirRuntime.Ledger.Reports(1,2)==1,"Real OnClick entry path increments individual report count");
+  LeaveMeeting();Spawn();PlayerControl.LocalPlayer=reporter;Object.Bodies.Single(b=>!b.Reported&&b).OnClick();PlayerControl.LocalPlayer=host;Meeting();
+  Check(PapetirRuntime.Ledger.Due(int.MaxValue).Length==1,"Second native click arms curse from configured threshold");
+  LeaveMeeting();PlayerControl.LocalPlayer=host;Meeting(0);
+  Check(reporter.HasDied()&&Murder.Calls==1,"Native-click regression reaches actual meeting murder, not just counter");
+
   var hook=typeof(PaperReportPatch).GetCustomAttribute<HarmonyLib.HarmonyPatch>()!;
   Check(hook.Type==typeof(PlayerControl)&&hook.Name==nameof(PlayerControl.CmdReportDeadBody),"Paper intercept is installed on reporting client's command, not receive method");
   Reset();var body=Spawn();Check(!PaperReportPatch.Prefix(reporter,appearance.Data),"Client command intercepts paper body");Check(reporter.MeetingsStarted==1,"Paper command routes into host-validated report");Meeting();Check(PapetirRuntime.Ledger.Reports(1,2)==1,"Accepted paper report counted even after body cleanup");

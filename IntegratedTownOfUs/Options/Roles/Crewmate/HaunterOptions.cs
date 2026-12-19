@@ -20,6 +20,18 @@ public sealed class HaunterOptions : AbstractRoleOptionGroup<HaunterRole>
     [ModdedEnumOption("TouOptionHaunterCanBeClickedBy", typeof(HaunterRoleClickableType),
         ["TouOptionHaunterClickEnumEveryone", "TouOptionHaunterClickEnumNonCrew", "TouOptionHaunterClickEnumImpsOnly"])]
     public HaunterRoleClickableType HaunterCanBeClickedBy { get; set; } = HaunterRoleClickableType.NonCrew;
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Impostors See Arrow To Haunter")]
+    public bool ImpostorsSeeArrow {get;set;}=false;
+
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Haunter Sees Arrows To Impostors")]
+    public bool SeesImpostorArrows {get;set;}=true;
+
+
+    [ModdedNumberOption("Tasks Required For Arrows",1f,30f,1f)]
+    public float TasksRequiredForArrows {get;set;}=3f;
+
 }
 
 public enum HaunterRoleClickableType

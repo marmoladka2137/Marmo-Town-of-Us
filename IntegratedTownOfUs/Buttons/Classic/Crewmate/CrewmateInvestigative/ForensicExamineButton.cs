@@ -32,6 +32,7 @@ public sealed class ForensicExamineButton : TownOfUsRoleButton<ForensicRole, Pla
         }
 
         Role.ExaminePlayer(Target, IsFirstAttempt);
+        EchoRuntime.LocalAction(Target);
         IsFirstAttempt = false;
     }
 }

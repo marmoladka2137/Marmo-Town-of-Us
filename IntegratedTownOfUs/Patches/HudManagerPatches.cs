@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text;
 using AmongUs.GameOptions;
 using HarmonyLib;
@@ -198,6 +198,9 @@ public static class HudManagerPatches
 
         if (TeamChatPatches.TeamChatActive && !isValid && HudManager.Instance.Chat.IsOpenOrOpening)
         {
+            // Do not carry private text into public chat if the target disconnects.
+            if (PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.Data?.Role is SoulguardRole)
+                HudManager.Instance.Chat.freeChatField?.Clear();
             TeamChatPatches.TeamChatActive = false;
             TeamChatPatches.CurrentChatIndex = -1;
             TeamChatPatches.UpdateChat();

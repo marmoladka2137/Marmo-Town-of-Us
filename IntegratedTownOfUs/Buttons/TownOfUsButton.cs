@@ -269,6 +269,8 @@ public abstract class TownOfUsButton : CustomActionButton
 [MiraIgnore]
 public abstract class TownOfUsTargetButton<T> : CustomActionButton<T> where T : MonoBehaviour
 {
+    public override bool IsTargetValid(T? target)=>base.IsTargetValid(target)&&
+        (target is not PlayerControl player || AllianceCombatRuntime.CanTarget(this,PlayerControl.LocalPlayer,player));
     public override string Name => string.Empty;
 
     public static float MapCooldown =>
@@ -389,6 +391,7 @@ public abstract class TownOfUsTargetButton<T> : CustomActionButton<T> where T : 
 
     public override bool CanUse()
     {
+        if(this is CustomActionButton<PlayerControl> targeted && !AllianceCombatRuntime.CanTarget(this,PlayerControl.LocalPlayer,targeted.Target))return false;
         if (TimeLordRewindSystem.IsRewinding)
         {
             return false;

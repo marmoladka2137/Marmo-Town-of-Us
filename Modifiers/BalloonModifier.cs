@@ -9,6 +9,7 @@ namespace TouMarmo.Modifiers;
 
 public sealed class BalloonModifier : UniversalGameModifier
 {
+    public override bool HideFromGuessing => true;
     public override string IdPart => "Balloon";
     public override string ModifierNameLocale => "ComposterAddon.Modifier.Balloon";
     public override string ModifierMedDescriptionLocale => "ComposterAddon.Modifier.Balloon.MedDescription";

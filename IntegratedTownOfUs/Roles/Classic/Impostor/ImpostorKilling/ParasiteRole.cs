@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.Events;
 using MiraAPI.GameOptions;
@@ -700,6 +700,7 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
         _overtakeKillLockoutUntil = Time.time + OptionGroupSingleton<ParasiteOptions>.Instance.OvertakeKillCooldown;
 
         ParasiteControlState.SetControl(target.PlayerId, parasite.PlayerId);
+        EchoRuntime.Record(parasite,target);
         if (!target.HasModifier<ParasiteInfectedModifier>())
         {
             target.AddModifier<ParasiteInfectedModifier>(parasite);

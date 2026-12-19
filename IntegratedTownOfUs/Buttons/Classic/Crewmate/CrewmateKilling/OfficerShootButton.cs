@@ -109,6 +109,7 @@ public sealed class OfficerShootButton : TownOfUsKillRoleButton<OfficerRole, Pla
 
     protected override void OnClick()
     {
+        if(AllianceCombatRuntime.Blocked(PlayerControl.LocalPlayer,Target))return;
         if (Target == null)
         {
             Error("Sheriff Shoot: Target is null");
@@ -145,7 +146,7 @@ public sealed class OfficerShootButton : TownOfUsKillRoleButton<OfficerRole, Pla
 
         if (options.CanOnlyShootActiveKillers.Value)
         {
-            if (!evilOfficer && Target.IsCrewmate() && options.CrewKillingAreInnocent.Value || !hasKilled)
+            if (!evilOfficer && Target.IsInnocentCrewmate() && options.CrewKillingAreInnocent.Value || !hasKilled)
             {
                 Misfire();
             }
@@ -159,7 +160,7 @@ public sealed class OfficerShootButton : TownOfUsKillRoleButton<OfficerRole, Pla
             var safeNeutral = options.NonKillingNeutralsAreInnocent.Value &&
                               alignment is RoleAlignment.NeutralBenign
                                   or RoleAlignment.NeutralEvil or RoleAlignment.NeutralOutlier;
-            if (safeNeutral || !evilOfficer && Target.IsCrewmate())
+            if (safeNeutral || !evilOfficer && Target.IsInnocentCrewmate())
             {
                 Misfire();
             }

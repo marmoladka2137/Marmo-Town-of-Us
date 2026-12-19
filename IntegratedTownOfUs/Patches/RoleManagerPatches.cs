@@ -47,6 +47,7 @@ public static class TouRoleManagerPatches
 
         foreach (var role in ghostRoles)
         {
+            if(role is SpectreRole)continue; // Spectre is assigned only through the after-meeting ghostwalker selection.
             var ghostText = $"GhostRoleSetup - ghostRoles role NiceName: {role.GetRoleName()}";
 
             MiscUtils.LogInfo(TownOfUsEventHandlers.LogLevel.Warning, ghostText);
@@ -401,7 +402,7 @@ public static class TouRoleManagerPatches
     /// </summary>
     private static void AssignRoleToPlayer(PlayerControl player, ushort roleId, bool viaUpCommand)
     {
-        player.RpcSetRole((RoleTypes)roleId);
+        TouMarmo.Modules.TrollLobby.TrollRuntime.Assign(player, (RoleTypes)roleId);
         var roleName = RoleManager.Instance.GetRole((RoleTypes)roleId).GetRoleName();
         var source = viaUpCommand ? " (via /up)" : string.Empty;
         var roleText = $"SelectRoles - player: '{player.Data.PlayerName}', role: '{roleName}'{source}";
@@ -415,12 +416,12 @@ public static class TouRoleManagerPatches
     {
         foreach (var player in crewmates)
         {
-            player.RpcSetRole(RoleTypes.Crewmate);
+            TouMarmo.Modules.TrollLobby.TrollRuntime.Assign(player, RoleTypes.Crewmate);
         }
 
         foreach (var player in impostors)
         {
-            player.RpcSetRole(RoleTypes.Impostor);
+            TouMarmo.Modules.TrollLobby.TrollRuntime.Assign(player, RoleTypes.Impostor);
         }
     }
 
@@ -880,6 +881,7 @@ public static class TouRoleManagerPatches
     public static IEnumerator CoAssignTargets()
     {
         yield return null;
+        TouMarmo.Modules.TrollLobby.TrollRuntime.VerifyAssignments();
 
         foreach (var role in MiscUtils.SpawnableRoles.Where(x => x is IAssignableTargets)
                      .OrderBy(x => (x as IAssignableTargets)!.Priority))
@@ -910,6 +912,7 @@ public static class TouRoleManagerPatches
     [HarmonyPriority(Priority.First)]
     public static bool SelectRolesPatch(RoleManager __instance)
     {
+        TouMarmo.Modules.TrollLobby.TrollRuntime.BeginAssignments();
         var assignmentType = (RoleSelectionMode)OptionGroupSingleton<RoleOptions>.Instance.RoleAssignmentType.Value;
         Error($"RoleManager.SelectRoles - ReplaceRoleManager: {ReplaceRoleManager} | Assignment type is set to {assignmentType.ToDisplayString()}!");
         GameManager.Instance.LogicOptions.SyncOptions();
@@ -931,6 +934,7 @@ public static class TouRoleManagerPatches
 
             return true;
         }
+
 
         var random = new System.Random();
 
@@ -1069,6 +1073,7 @@ public static class TouRoleManagerPatches
     [HarmonyPriority(Priority.Low)]
     public static void SetSpectatorsAndModifiers(RoleManager __instance)
     {
+        TouMarmo.Modules.TrollLobby.TrollRuntime.Commit();
         var spectators = GameData.Instance.AllPlayers.ToArray()
             .Where(x => SpectatorRole.TrackedSpectators.Contains(x.PlayerName)).ToList();
         var specId = (RoleTypes)RoleId.Get<SpectatorRole>();
@@ -1284,3 +1289,4 @@ public static class TouRoleManagerPatches
         return false;
     }
 }
+

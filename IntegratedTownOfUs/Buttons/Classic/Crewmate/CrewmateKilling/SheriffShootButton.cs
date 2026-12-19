@@ -91,6 +91,7 @@ public sealed class SheriffShootButton : TownOfUsKillRoleButton<SheriffRole, Pla
 
     protected override void OnClick()
     {
+        if(AllianceCombatRuntime.Blocked(PlayerControl.LocalPlayer,Target))return;
         if (Target == null)
         {
             Error("Sheriff Shoot: Target is null");
@@ -197,11 +198,7 @@ public sealed class SheriffShootButton : TownOfUsKillRoleButton<SheriffRole, Pla
 
     public override PlayerControl? GetTarget()
     {
-        if (!OptionGroupSingleton<LoversOptions>.Instance.LoversKillEachOther && PlayerControl.LocalPlayer.IsLover())
-        {
-            return PlayerControl.LocalPlayer.GetClosestLivingPlayer(true, Distance, false, x => !x.IsLover());
-        }
-
-        return PlayerControl.LocalPlayer.GetClosestLivingPlayer(true, Distance);
+        return PlayerControl.LocalPlayer.GetClosestLivingPlayer(true, Distance, false,
+            x => !AllianceCombatRuntime.Blocked(PlayerControl.LocalPlayer,x));
     }
 }

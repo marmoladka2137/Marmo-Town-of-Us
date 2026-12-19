@@ -378,4 +378,9 @@ Una vez usen una habilidad, podrás matarlos.</string>
   <string name="SourceCode">Código Original</string>
   <string name="ShowPracticeButtons">Mostrar Botones de Práctica</string>
   <string name="ReverseSkeldMapName">dlekS</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

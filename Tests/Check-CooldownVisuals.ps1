@@ -57,6 +57,6 @@ if($reference -notmatch 'nameof\(HudManager.Start\)' -or $reference -notmatch 'H
 $declaration=[regex]::Match($reference,'public const float CooldownTextScale\s*=.*?;').Value
 if(!$declaration){throw 'Missing shared cooldown scale'}
 Add-Type -TypeDefinition "public static class RequestedCooldownScale { $declaration }"
-$ratio=[RequestedCooldownScale]::CooldownTextScale/1.30
+$ratio=[RequestedCooldownScale]::CooldownTextScale/(1.30*1.10)
 if($ratio -lt .90 -or $ratio -gt .95){throw 'Cooldown reduction must be 5-10 percent'}
-'PASS production cooldown scale reduced by 8 percent from the previous 1.30 multiplier.'
+'PASS production cooldown scale retains the 8 percent reduction and subsequent 10 percent increase.'

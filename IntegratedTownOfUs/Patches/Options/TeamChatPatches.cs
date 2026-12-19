@@ -197,7 +197,7 @@ public static class TeamChatPatches
                 {
                     var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
                     return MeetingHud.Instance &&
-                           PlayerControl.LocalPlayer.IsImpostorAligned() &&
+                           SurvivorChatAccess.IsMember(PlayerControl.LocalPlayer, SurvivorChatAccess.Impostors) &&
                            genOpt is { FFAImpostorMode: false, ImpostorChat.Value: true };
                 },
                 SendMessage = (sender, msg) => RpcSendImpTeamChat(sender, msg),
@@ -215,7 +215,7 @@ public static class TeamChatPatches
                 {
                     var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
                     return MeetingHud.Instance &&
-                           PlayerControl.LocalPlayer.Data.Role is VampireRole &&
+                           SurvivorChatAccess.IsMember(PlayerControl.LocalPlayer, SurvivorChatAccess.Vampires) &&
                            genOpt.VampireChat;
                 },
                 SendMessage = (sender, msg) => RpcSendVampTeamChat(sender, msg),
@@ -933,8 +933,9 @@ public static class TeamChatPatches
             MiscUtils.RunAnticheatWarning(player);
             return;
         }
+        if (!SurvivorChatAccess.MaySend(player, SurvivorChatAccess.Vampires)) return;
         var shouldMarkUnread = false;
-        if ((PlayerControl.LocalPlayer.Data.Role is VampireRole) ||
+        if (SurvivorChatAccess.IsMember(PlayerControl.LocalPlayer, SurvivorChatAccess.Vampires) ||
             (GameHistory.IsFullyDead(PlayerControl.LocalPlayer) && OptionGroupSingleton<GeneralOptions>.Instance.TheDeadKnow))
         {
             MiscUtils.AddTeamChat(player.Data,
@@ -965,8 +966,9 @@ public static class TeamChatPatches
             MiscUtils.RunAnticheatWarning(player);
             return;
         }
+        if (!SurvivorChatAccess.MaySend(player, SurvivorChatAccess.Impostors)) return;
         var shouldMarkUnread = false;
-        if ((PlayerControl.LocalPlayer.IsImpostorAligned()) ||
+        if (SurvivorChatAccess.IsMember(PlayerControl.LocalPlayer, SurvivorChatAccess.Impostors) ||
             (GameHistory.IsFullyDead(PlayerControl.LocalPlayer) && OptionGroupSingleton<GeneralOptions>.Instance.TheDeadKnow))
         {
             MiscUtils.AddTeamChat(player.Data,

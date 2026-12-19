@@ -214,6 +214,7 @@ public sealed class DeputyRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
     public void ClickGuess(PlayerVoteArea voteArea, MeetingHud __)
     {
         var target = GameData.Instance.GetPlayerById(voteArea.PlayerId).Object;
+        if(AllianceCombatRuntime.Blocked(Player,target))return;
         var role = Player.GetRole<DeputyRole>()!;
 
         if (role.Killer == target && (ProtectionRuntime.Bypass(target) || !target.HasModifier<InvulnerabilityModifier>()))
@@ -245,6 +246,7 @@ public sealed class DeputyRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
     public bool IsExempt(PlayerVoteArea voteArea)
     {
         return voteArea?.PlayerId == Player.PlayerId || Player.Data.IsDead || voteArea!.AmDead ||
+               AllianceCombatRuntime.Blocked(Player,voteArea.GetPlayer()) ||
                voteArea.GetPlayer()?.HasModifier<JailedModifier>() == true;
     }
 }

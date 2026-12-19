@@ -21,6 +21,7 @@ public sealed class NecroState
     public float ReadyAt,EndsAt,KillAt,NextSync,RepathAt,NextBeginSync;
     public byte BodyId=byte.MaxValue,KillerId=byte.MaxValue;
     public bool Automatic,Killed,Paused,PreviousMoveable,Attached,AttackPending;
+    public bool KillPermanentlyDisabled,PendingInnocentCrewmate;
     public byte PendingVictim=byte.MaxValue;
     public float Remaining;
     public DeadBody? Body;
@@ -195,17 +196,18 @@ public static class NecromancerRuntime
     public static PlayerControl? Target(PlayerControl p)
     {
         var s=For(p); if(!s.Active || s.Automatic) return null;
-        return PlayerControl.AllPlayerControls.ToArray().Where(t=>t!=p && MarmoSession.Alive(t) && !t.inVent &&
+        return PlayerControl.AllPlayerControls.ToArray().Where(t=>t!=p && MarmoSession.Alive(t) && !t.inVent && !AllianceCombatRuntime.Blocked(p,t) &&
             Vector2.Distance(s.Position,t.GetTruePosition())<=1.3f && FurasRuntime.ClearPath(s.Position,t.GetTruePosition()))
             .OrderBy(t=>Vector2.Distance(s.Position,t.GetTruePosition())).FirstOrDefault();
     }
     [MethodRpc(1084,LocalHandling=RpcLocalHandling.Before)] public static void RpcAttack(PlayerControl p,PlayerControl target)
     {
         if(!MarmoSession.IsHost || !MarmoSession.InRound || !MarmoSession.Alive(p) || p.Data.Role is not NecromancerRole) return;
-        var s=For(p); if(!s.Active || s.Automatic || s.Paused || s.Killed || s.AttackPending || Time.time<s.KillAt || !MarmoSession.Alive(target) || target==p ||
-            target.inVent || Vector2.Distance(s.Position,target.GetTruePosition())>1.45f || !FurasRuntime.ClearPath(s.Position,target.GetTruePosition())) return;
+        var s=For(p); if(!s.Active || s.Automatic || s.Paused || s.Killed || s.KillPermanentlyDisabled || s.AttackPending || Time.time<s.KillAt || !MarmoSession.Alive(target) || target==p ||
+            target.inVent || AllianceCombatRuntime.Blocked(p,target) || Vector2.Distance(s.Position,target.GetTruePosition())>1.45f || !FurasRuntime.ClearPath(s.Position,target.GetTruePosition())) return;
         // Reserve the attempt, not a successful kill. A shield must not spend the only kill.
         s.PendingVictim=target.PlayerId;
+        s.PendingInnocentCrewmate=target.IsInnocentCrewmate();
         RpcAttackState(PlayerControl.LocalPlayer,p,true,false,Options.KillCooldown.Value);
         p.RpcSpecialMurder(target,MeetingCheck.OutsideMeeting,isIndirect:true,ignoreShield:false,resetKillTimer:false,teleportMurderer:false,showKillAnim:false,causeOfDeath:"Necromancer");
         Coroutines.Start(FinishAttack(p,target,s,s.ControlSerial));
@@ -235,7 +237,17 @@ public static class NecromancerRuntime
         if(!MarmoSession.IsHost || !e.Target.HasDied() || e.Source.Data.Role is not NecromancerRole) return;
         var s=For(e.Source);
         if(s.Active && s.AttackPending && s.PendingVictim==e.Target.PlayerId)
+        {
+            if(Options.DisableKillAfterCrewmate.Value && s.PendingInnocentCrewmate)
+                RpcDisableKill(PlayerControl.LocalPlayer,e.Source);
             RpcAttackState(PlayerControl.LocalPlayer,e.Source,false,true,Mathf.Max(0,s.KillAt-Time.time));
+        }
+    }
+    [MethodRpc(1087,LocalHandling=RpcLocalHandling.Before)]
+    public static void RpcDisableKill(PlayerControl host,PlayerControl owner)
+    {
+        if(!host || !host.IsHost() || !owner) return;
+        For(owner).KillPermanentlyDisabled=true;
     }
     [MethodRpc(1085,LocalHandling=RpcLocalHandling.Before)]
     public static void RpcAttackState(PlayerControl host,PlayerControl owner,bool pending,bool killed,float cooldown)

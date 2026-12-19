@@ -1,4 +1,4 @@
-﻿using AmongUs.GameOptions;
+using AmongUs.GameOptions;
 using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
@@ -26,7 +26,7 @@ public sealed class SurvivorRole(IntPtr cppPtr)
         orCreateTask.name = "NeutralRoleText";
     }
 
-    public DoomableType DoomHintType => DoomableType.Protective;
+    public DoomableType DoomHintType => DoomableType.Insight;
     public string IdPart => "Survivor";
     public string RoleMedDescriptionLocale => $"TownOfUsMira.Role.{IdPart}.TabDescription";
 
@@ -44,9 +44,8 @@ public sealed class SurvivorRole(IntPtr cppPtr)
         {
             return
             [
-                new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Safeguard", "Safeguard"),
-                    MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Safeguard.WikiDescription"),
-                    TouNeutAssets.VestSprite)
+                new("Check", "Learn a player's alignment at the next meeting.", MarmoAssets.SurvivorAssess),
+                new("Join", "Join a checked player's eligible team during a meeting. Your choice is permanent.", MarmoAssets.SurvivorAssess)
             ];
         }
     }
@@ -58,18 +57,16 @@ public sealed class SurvivorRole(IntPtr cppPtr)
         {
             return
             [
-                new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Safeguard", "Safeguard"),
-                    MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
-                    MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Safeguard.WikiDescription"),
-                    TouNeutAssets.VestSprite)
+                new("Check", MiraLocaleManager.Get("MiraApi.AbilityType.Interaction"), "Learn a player's alignment at the next meeting.", MarmoAssets.SurvivorAssess),
+                new("Join", MiraLocaleManager.Get("MiraApi.AbilityType.Basic"), "Join a checked player's eligible team during a meeting. Your choice is permanent.", MarmoAssets.SurvivorAssess)
             ];
         }
     }
 
     public Color RoleColor => TownOfUsColors.Survivor;
-    public ModdedRoleTeams Team => ModdedRoleTeams.Custom;
+    public ModdedRoleTeams Team => TouMarmo.Modules.SurvivorTeamRuntime.JoinedImpostors(Player)?ModdedRoleTeams.Impostor:ModdedRoleTeams.Custom;
 
-    public RoleAlignment RoleAlignment => RoleAlignment.NeutralBenign;
+    public RoleAlignment RoleAlignment => TouMarmo.Modules.SurvivorTeamRuntime.JoinedImpostors(Player)?RoleAlignment.ImpostorSupport:RoleAlignment.NeutralBenign;
 
     public bool? ForceShowRoleOnWiki => CanBeGuessed ? true : null;
     // This is so the role can be guessed without requiring it to be enabled normally
@@ -84,6 +81,7 @@ public sealed class SurvivorRole(IntPtr cppPtr)
     public CustomRoleConfiguration Configuration => new(this)
     {
         IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Survivor.LoadAsset(), "TouMira.Role.Neutral.Survivor", 1.45f),
+        UseVanillaKillButton = false,
         IntroSound = TouAudio.ToppatIntroSound,
         Icon = TouRoleIcons.Survivor,
         OptionsScreenshot = TouBanners.NeutralRoleBanner,
@@ -94,7 +92,10 @@ public sealed class SurvivorRole(IntPtr cppPtr)
 
     public override void Initialize(PlayerControl player)
     {
+        TouMarmo.Modules.SurvivorTeamRuntime.Remove(player.PlayerId);
+        TouMarmo.Modules.SurvivorAssessmentRuntime.Remove(player.PlayerId);
         RoleBehaviourStubs.Initialize(this, player);
+        TeamType = RoleTeamTypes.Crewmate;
 
         if (Player.AmOwner && OptionGroupSingleton<SurvivorOptions>.Instance.ScatterOn)
         {
@@ -104,6 +105,8 @@ public sealed class SurvivorRole(IntPtr cppPtr)
 
     public override void Deinitialize(PlayerControl targetPlayer)
     {
+        TouMarmo.Modules.SurvivorTeamRuntime.Remove(targetPlayer.PlayerId);
+        TouMarmo.Modules.SurvivorAssessmentRuntime.Remove(targetPlayer.PlayerId);
         RoleBehaviourStubs.Deinitialize(this, targetPlayer);
         TouRoleUtils.ClearTaskHeader(Player);
 
@@ -115,11 +118,13 @@ public sealed class SurvivorRole(IntPtr cppPtr)
 
     public override bool DidWin(GameOverReason gameOverReason)
     {
-        return !Player.HasDied();
+        return TouMarmo.Modules.SurvivorTeamRuntime.DidWin(Player,gameOverReason);
     }
+
 
     public bool WinConditionMet()
     {
+        if(TouMarmo.Modules.SurvivorTeamRuntime.Joined(Player))return false;
         var hasLivingHalters = MiscUtils.NKillersAliveCount > 0 ||
                                MiscUtils.ImpAliveCount > 0 || MiscUtils.CrewKillersAliveCount > 0 ||
                                (MiscUtils.GameHaltersAliveCount > 0 && Helpers.GetAlivePlayers().Count > 1)

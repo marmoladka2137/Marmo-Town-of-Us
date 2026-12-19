@@ -24,4 +24,8 @@ public sealed class AmbusherOptions : AbstractRoleOptionGroup<AmbusherRole>
 
     [ModdedToggleOption("TouOptionAmbusherCanVent")]
     public bool CanVent { get; set; } = true;
+
+    [MiraAPI.GameOptions.Attributes.ModdedNumberOption("Ambush Kill Cooldown",0f,120f,1f,MiraAPI.Utilities.MiraNumberSuffixes.Seconds)]
+    public float AmbushKillCooldown {get;set;}=25f;
+
 }

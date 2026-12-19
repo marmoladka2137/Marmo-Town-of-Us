@@ -52,7 +52,7 @@ public static class KnightedEvents
         ModifierDisplayComponent.Instance?.RefreshModifiers();
     }
 
-    [RegisterEvent]
+    [RegisterEvent(-10)]
     public static void ProcessVotesEventHandler(ProcessVotesEvent @event)
     {
         ExtraKnightVotes.Clear();
@@ -70,10 +70,11 @@ public static class KnightedEvents
             if (knightModifiers == null || knightModifiers.Count == 0)
                 continue;
 
-            var vote = votes.FirstOrDefault(v => v.Voter == player.PlayerId);
-            if (vote == default)
+            int index = votes.FindIndex(v => v.Voter == player.PlayerId);
+            if (index < 0)
                 continue;
 
+            var vote = votes[index];
             var totalBonusVotes = knightModifiers.Count * baseExtraVotes;
 
             if (player.Data.Role is MayorRole mayor && mayor.Revealed)
@@ -88,21 +89,30 @@ public static class KnightedEvents
             }
         }
 
-        @event.ExiledPlayer = VotingUtils.GetExiled(votes, out _);
+        if (ExtraKnightVotes.Count > 0) @event.ExiledPlayer = VotingUtils.GetExiled(votes, out _);
     }
 
     [RegisterEvent]
     public static void HandleVoteEvent(HandleVoteEvent @event)
     {
-        if (!ShowVotes || !@event.VoteData.Owner.HasModifier<KnightedModifier>())
+        var monarchBonus = @event.VoteData.Owner.Data.Role is MonarchRole { BonusVote: true };
+        var visibleKnightVotes = ShowVotes && @event.VoteData.Owner.HasModifier<KnightedModifier>();
+        if (!visibleKnightVotes && !monarchBonus)
         {
             return;
         }
 
         @event.VoteData.SetRemainingVotes(0);
 
-        var extraVotes = TotalVotes;
-        if (@event.VoteData.Owner.Data.Role is MayorRole mayor && mayor.Revealed)
+        // Own the entire ballot: adding the Monarch's bonus before Mira's
+        // default handler makes VotedFor true and rejects the ordinary vote.
+        // Combine it here with Knight votes so the base vote is counted once.
+        var extraVotes = visibleKnightVotes ? TotalVotes : 1;
+        if (monarchBonus)
+        {
+            extraVotes++;
+        }
+        if (visibleKnightVotes && @event.VoteData.Owner.Data.Role is MayorRole mayor && mayor.Revealed)
         {
             extraVotes--;
         }
@@ -115,3 +125,5 @@ public static class KnightedEvents
     }
 
 }
+
+

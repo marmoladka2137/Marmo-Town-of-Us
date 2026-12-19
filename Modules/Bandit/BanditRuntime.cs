@@ -92,7 +92,11 @@ public static class BanditRuntime
         if(!MarmoSession.InRound || !MarmoSession.Alive(p) || !MarmoSession.Alive(target) || p==target || p.Data.Role is not BanditRole ||
             IsVictim(p) || IsReserved(target)) return false;
         var s=For(p); var o=Options;
-        return NewRoleRules.CanSteal(s.Steals,(int)TouMarmo.Modules.AbilityLimits.Count(o.MaxSteals.Value),s.UsedThisRound,s.Active || s.Pending) && Time.time>=s.ReadyAt &&
+        var maximum=AbilityLimits.Count(o.MaxSteals.Value);
+        if(o.LimitStealsBelowFive.Value)
+            maximum=RequirementRules.StealLimit((int)o.MaxSteals.Value,(int)o.LowPlayerStealLimit.Value,
+                DynamicRequirements.AliveNow(),true);
+        return NewRoleRules.CanSteal(s.Steals,maximum,s.UsedThisRound,s.Active || s.Pending) && Time.time>=s.ReadyAt &&
             (target.IsCrewmate() && o.Crew.Value || target.IsImpostor() && o.Impostor.Value || target.IsNeutral() && o.Neutral.Value) &&
             Vector2.Distance(p.GetTruePosition(),target.GetTruePosition())<=StealRange && FurasRuntime.ClearPath(p.GetTruePosition(),target.GetTruePosition());
     }
@@ -121,6 +125,7 @@ public static class BanditRuntime
         s.PendingTarget=byte.MaxValue;
         s.MeetingSeen=false;
         s.VictimRole=roleId;
+        EchoRuntime.Record(p,target);
         s.VictimTeam=target.Data.Role is ICustomRole custom ? custom.Team : target.IsImpostor() ? ModdedRoleTeams.Impostor : ModdedRoleTeams.Crewmate;
         s.VictimAlignment=target.Data.Role.GetRoleAlignment();
         s.VictimCouldKill=target.Data.Role.CanUseKillButton;

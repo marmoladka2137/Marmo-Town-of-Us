@@ -24,6 +24,29 @@ public static class MiniMarmoladaPet
  private static MiniMarmoladaProvider? provider;
  private static Sprite? previewSprite;
  internal static readonly bool Diagnostics=Environment.GetEnvironmentVariable("MTOU_PET_DIAGNOSTICS")=="1";
+ private static Sprite? seatedLeg;
+ private static Texture2D? legTexture;
+ internal static Sprite SeatedLeg()
+ {
+  if(seatedLeg&&legTexture)return seatedLeg!;
+  if(seatedLeg)Object.Destroy(seatedLeg);
+  if(legTexture)Object.Destroy(legTexture);
+  using var stream=typeof(MiniMarmoladaPet).Assembly.GetManifestResourceStream("TouMarmo.Resources.MiniMarmolada.SeatedLeg.png")??throw new FileNotFoundException("Mini Marmolada seated leg");
+  using var reader=new BinaryReader(stream);
+  var texture=new Texture2D(2,2,TextureFormat.RGBA32,false);
+  try
+  {
+   if(!texture.LoadImage(reader.ReadBytes(checked((int)stream.Length)),true))throw new InvalidDataException("Mini Marmolada seated leg");
+   texture.filterMode=FilterMode.Bilinear;
+   texture.wrapMode=TextureWrapMode.Clamp;
+   seatedLeg=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.04f),texture.width);
+   seatedLeg.name="Mini Marmolada seated leg";
+   seatedLeg.hideFlags=texture.hideFlags=HideFlags.DontUnloadUnusedAsset;
+   legTexture=texture;
+   return seatedLeg;
+  }
+  catch{Object.Destroy(texture);throw;}
+ }
  public static Sprite Preview()
  {
   var first=Frame(0);
@@ -167,6 +190,8 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
  private PlayerControl? previousOwner;
  private MiniMarmoladaNativeModel? nativeModel;
  private bool nativeFailed, nativeShown;
+ private bool? mourningFacing;
+ private MiniMarmoladaHand? hand;
  private bool sourceWaitWarning;
  private float enabledAt;
  private bool diagnosed;
@@ -174,6 +199,34 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
  private float groundY;
  private float diagnosticAt=-1;
  private int diagnosticSamples;
+ private MiniMarmoladaReactionClock reactions=new();
+ public void Scared()=>reactions.Scared(Time.time);
+ public void SetPetting(bool value)
+ {
+  reactions.Petting(value,Time.time);
+  if(value)FacePettingOwner();else hand?.Release();
+ }
+ public bool TryHeadContact(out Vector3 world)
+ {
+  world=Vector3.zero;
+  return nativeModel?.TryHeadContact(out world)??false;
+ }
+ private bool PettingFacing(PlayerControl owner,bool fallback)
+ {
+  var x=TryHeadContact(out var point)?point.x:Art?Art!.transform.position.x:transform.position.x;
+  return MiniMarmoladaAnatomy.FaceOwner(owner.transform.position.x,x,fallback);
+ }
+ private void FacePettingOwner()
+ {
+  if(!Pet)Pet=GetComponent<PetBehaviour>();
+  if(!Pet||!Pet!.targetPlayer)return;
+  var owner=Pet.targetPlayer;
+  var flip=PettingFacing(owner,Pet.FlipX);
+  Pet.FlipX=flip;
+  if(Art)Art!.flipX=flip;
+  nativeModel?.Tick(owner,false,flip,Art&&Art!.enabled&&Pet.visible,Art?Art!.color.a:1,
+      reactions.Observe(owner.Data&&owner.Data.IsDead,Time.time),reactions.Elapsed(Time.time));
+ }
  private void OnEnable()
  {
   // Unity clones native component data, not a dependable managed field graph.
@@ -181,6 +234,8 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
   Pet=GetComponent<PetBehaviour>();
   Art=transform.Find("Mini Marmolada artwork")?.GetComponent<SpriteRenderer>();
   poseInitialized=false;previousOwner=null;
+  mourningFacing=null;
+  reactions=new MiniMarmoladaReactionClock();
   sourceWaitWarning=false;enabledAt=Time.time;
   nativeModel?.Dispose();nativeModel=null;nativeFailed=nativeShown=false;
   (walkState??=new MiniMarmoladaWalk()).Reset();
@@ -207,17 +262,33 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
   if(Pet!.animator)Pet.animator.enabled=false;
   var position=transform.position;
   var owner=Pet.viewOnly?null:Pet.targetPlayer;
+  // Native pets can clear targetPlayer when left mourning at the death site.
+  if(!Pet.viewOnly&&!owner&&previousOwner&&previousOwner!.Data&&previousOwner.Data.IsDead)owner=previousOwner;
   var ownerPosition=owner?owner!.transform.position:position;
   var motion=walkState??=new MiniMarmoladaWalk();
   if(owner!=previousOwner){motion.Reset();previousOwner=owner;}
   if(Pet.viewOnly)motion.Reset();
   else motion.Sample(Time.time,position.x,position.y,(bool)owner,ownerPosition.x,ownerPosition.y);
+  var reaction=MiniMarmoladaReaction.None;
+  if(owner)
+  {
+   reactions.Petting(Pet.beingPet,Time.time);
+   reaction=reactions.Observe(owner!.Data&&owner.Data.IsDead,Time.time,motion.Moving);
+  }
   var body=owner&&owner!.cosmetics?owner.cosmetics.currentBodySprite?.BodySprite:null;
   var flip=body?body!.flipX:Pet.FlipX;
+  if(owner&&owner!.Data&&owner.Data.IsDead)flip=mourningFacing??=flip;
+  else mourningFacing=null;
+  if(owner&&(Pet.beingPet||reaction is MiniMarmoladaReaction.Petting or MiniMarmoladaReaction.PettingEnd))
+      flip=PettingFacing(owner!,Pet.FlipX);
+  if(Pet.beingPet)Pet.FlipX=flip;
   Art!.flipX=flip;
   if(!nativeShown)Art.sprite=MiniMarmoladaPet.Frame(0);
-  Art.transform.localPosition=new Vector3(Pet.viewOnly?0:(flip?MiniMarmoladaLayout.TrailingOffset:-MiniMarmoladaLayout.TrailingOffset),groundY,Art.transform.localPosition.z);
+  // Keep the forehead planted while the hand is touching it.
+  if(!Pet.beingPet&&reaction is not MiniMarmoladaReaction.PettingEnd)
+      Art.transform.localPosition=new Vector3(Pet.viewOnly?0:(flip?MiniMarmoladaLayout.TrailingOffset:-MiniMarmoladaLayout.TrailingOffset),groundY,Art.transform.localPosition.z);
   MiniMarmoladaShadow.Align(Pet,Art);
+  if(Pet.viewOnly||!owner)hand?.Release();
   if(!Pet.viewOnly&&owner)
   {
    if(nativeModel==null&&!nativeFailed&&MiniMarmoladaNativeModel.CanCreate(owner!))
@@ -225,7 +296,11 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
     try { nativeModel=new MiniMarmoladaNativeModel(transform,Art,owner!); }
     catch(Exception error){nativeFailed=true;Warning("Mini Marmolada player model failed: "+error);}
    }
-   nativeShown=nativeModel?.Tick(owner!,motion.Moving,flip,Art.enabled&&Pet.visible,Art.color.a)??false;
+   nativeShown=nativeModel?.Tick(owner!,motion.Moving,flip,Art.enabled&&Pet.visible,Art.color.a,reaction,reactions.Elapsed(Time.time))??false;
+   if(reaction==MiniMarmoladaReaction.Petting && nativeShown && Pet.visible && Art.enabled &&
+      owner!.cosmetics && owner.cosmetics.PettingHand && TryHeadContact(out var head))
+       (hand??=new()).Draw(owner.cosmetics.PettingHand.HandSprite,Art,head,reactions.Elapsed(Time.time));
+   else hand?.Release();
    if(nativeModel==null&&!nativeFailed&&!sourceWaitWarning&&Time.time-enabledAt>10f)
    {
     sourceWaitWarning=true;
@@ -236,8 +311,8 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
    Art.sprite=nativeShown?null:MiniMarmoladaPet.Frame(0);
   }
  }
- private void OnDisable(){nativeModel?.Dispose();nativeModel=null;nativeShown=false;if(MiniMarmoladaPet.Diagnostics)Warning("Mini Marmolada view disabled: "+gameObject.activeInHierarchy);}
- private void OnDestroy(){nativeModel?.Dispose();nativeModel=null;if(MiniMarmoladaPet.Diagnostics)Warning("Mini Marmolada view destroyed");}
+ private void OnDisable(){hand?.Dispose();hand=null;nativeModel?.Dispose();nativeModel=null;nativeShown=false;if(MiniMarmoladaPet.Diagnostics)Warning("Mini Marmolada view disabled: "+gameObject.activeInHierarchy);}
+ private void OnDestroy(){hand?.Dispose();hand=null;nativeModel?.Dispose();nativeModel=null;if(MiniMarmoladaPet.Diagnostics)Warning("Mini Marmolada view destroyed");}
 }
 public sealed class MiniMarmoladaProvider:ResourceProviderBase
 {

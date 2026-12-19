@@ -7,9 +7,10 @@ $a=$layout.IndexOf('public static class ExpandedMeetingLayoutPatch');$b=$layout.
 $layout=$layout.Substring($a,$b-$a).Replace('[HarmonyPostfix,HarmonyPriority(Priority.Last)]','')
 $code=@'
 using System;using System.Linq;using System.Collections.Generic;using TouMarmo.Modules.Papetir;using TownOfUs.Modules.DraftMode;
+namespace TouMarmo.Modules.TrollLobby {public static class TrollRuntime{public static bool Host=>false; public static void Assign(PlayerControl p,RoleTypes r)=>throw new Exception();}}
 public enum RoleTypes{Crewmate=0,Impostor=1}
 public class AmongUsClient{public static AmongUsClient Instance=new();public bool AmHost=true;}
-public class PlayerControl{public byte Id;public List<RoleTypes> Assigned=new();public void RpcSetRole(RoleTypes role)=>Assigned.Add(role);}
+public class PlayerControl{public byte Id;public bool OverrideRequested;public List<RoleTypes> Assigned=new();public void RpcSetRole(RoleTypes role,bool canOverrideRole=false){Assigned.Add(role);OverrideRequested=canOverrideRole;}}
 public static class MiscUtils{public static Dictionary<byte,PlayerControl> Players=new();public static PlayerControl PlayerById(byte id)=>Players.GetValueOrDefault(id);public static void LogInfo(object level,string text){}}
 namespace Events{public static class TownOfUsEventHandlers{public enum LogLevel{Warning}}}
 public class DraftSlotState{public byte PlayerId;public int SlotNumber;public ushort ChosenRoleId;public bool HasPicked;public string ForcedRoleName;}
@@ -34,6 +35,7 @@ public static class Tests{
    MiscUtils.Players.Clear();var states=new List<DraftSlotState>();for(byte i=0;i<count;i++){MiscUtils.Players[i]=new(){Id=i};states.Add(new(){PlayerId=i,SlotNumber=i+1,HasPicked=true,ChosenRoleId=(ushort)(i==0?0:100+i)});}
    DraftApplier.StorePendingDraftStates(states);states[1].ChosenRoleId=999;Check(DraftApplier.PendingDraftStates[1].ChosenRoleId==101,"Pending assignment is a snapshot, not mutable UI state");DraftApplier.ApplyDraftResults(DraftApplier.PendingDraftStates);
    Check(MiscUtils.Players[0].Assigned.Single()==RoleTypes.Crewmate,"Role id zero is valid Crewmate, never skipped");for(byte i=1;i<count;i++)Check((ushort)MiscUtils.Players[i].Assigned.Single()==100+i,"Every selected role applied at >15 players");
+   Check(MiscUtils.Players.Values.All(p=>p.OverrideRequested),"Native roleAssigned cannot suppress a committed draft role");
    var areas=Enumerable.Range(0,count).Select(i=>new Area{transform=new(){localPosition=new Vector3(i%3*3,-(i/3)*.65f,0)}}).ToArray();var hud=new MeetingHud{playerStates=areas};ExpandedMeetingLayoutPatch.Postfix(hud);Check(areas.Min(a=>a.transform.localPosition.y)>=-2.601f,"Expanded meeting fits native vertical span");Check(areas.All(a=>a.transform.localScale.x>0&&a.transform.localScale.x<=1),"Only vote cards scaled");Check(areas.Select(a=>(a.transform.localPosition.x,a.transform.localPosition.y)).Distinct().Count()==count,"No overlapping card centres");
   }
   return n;

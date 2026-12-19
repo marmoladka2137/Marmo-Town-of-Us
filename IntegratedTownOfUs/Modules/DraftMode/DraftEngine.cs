@@ -63,6 +63,12 @@ namespace TownOfUs.Modules.DraftMode
         [HideFromIl2Cpp]
         public void StartHostDraft(int totalSlots, Dictionary<byte, int> pidToSlot)
         {
+            if (!TouMarmo.Modules.TrollLobby.TrollRuntime.Preflight(out var trollError))
+            {
+                TouMarmo.Modules.TrollLobby.TrollRuntime.Notice(trollError);
+                DraftRpcs.RpcCancelDraft(PlayerControl.LocalPlayer);
+                return;
+            }
 
             if (!AmongUsClient.Instance.AmHost)
             {
@@ -70,7 +76,6 @@ namespace TownOfUs.Modules.DraftMode
                 return;
             }
 
-            DraftApplier.PendingDraftStates.Clear();
             _draftSessionId++;
             _running = false;
             StopDraftCoroutines();
@@ -80,9 +85,8 @@ namespace TownOfUs.Modules.DraftMode
             _pool = DraftPoolBuilder.BuildPool(pidToSlot.Count, _rng);
             if (_pool == null || _pool.Count == 0)
             {
-                MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Error, "[DraftEngine] Pool is empty; refusing to bypass the requested draft");
-                if (GameStartManager.Instance) GameStartManager.Instance.ResetStartState();
-                TouMarmo.Modules.MarmoSession.Notify("No roles are available for the draft. Check the host's draft role settings.");
+                MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Error, "[DraftEngine] Pool is empty, aborting and starting game normally");
+                Coroutines.Start(CoAutoStartGame());
                 return;
             }
 
@@ -578,6 +582,7 @@ namespace TownOfUs.Modules.DraftMode
 
         private sealed class DraftSlotContext
         {
+            public int TrollSlot;
             public HashSet<string> AvoidNames { get; } = new(StringComparer.OrdinalIgnoreCase);
             public DraftSeatAvailability AvailableSeats { get; set; } = new();
             public Dictionary<ushort, int> AssignedCountsById { get; } = new();
@@ -655,6 +660,7 @@ namespace TownOfUs.Modules.DraftMode
             context.MinNeuts = minNeuts;
             context.MinNeutKilling = minNeutKilling;
 
+            context.TrollSlot = excludeSlot;
             var allStates = DraftManager.GetAllStates();
             foreach (var s in allStates)
             {
@@ -851,6 +857,7 @@ namespace TownOfUs.Modules.DraftMode
             if (!DraftRolePool.IsRoleUsableAndEnabled(baseName)) return false;
 
             ushort resolvedId = DraftRolePool.ResolveRoleIdFromName(baseName);
+            if (!TouMarmo.Modules.TrollLobby.TrollRuntime.DraftAllowedSlot(slot, resolvedId)) return false;
 
             if (resolvedId == (ushort)AmongUs.GameOptions.RoleTypes.Crewmate || 
                 resolvedId == (ushort)AmongUs.GameOptions.RoleTypes.Impostor)
@@ -891,6 +898,7 @@ namespace TownOfUs.Modules.DraftMode
         [HideFromIl2Cpp]
         private bool CanConfirmPick(string candidate, DraftSlotContext context)
         {
+            if (!TouMarmo.Modules.TrollLobby.TrollRuntime.DraftAllowedSlot(context.TrollSlot, DraftRolePool.ResolveRoleIdFromName(BaseRoleName(candidate)))) return false;
             if (string.IsNullOrWhiteSpace(candidate) || candidate == "__RANDOM__") return false;
             var baseName = BaseRoleName(candidate);
 
@@ -1572,6 +1580,7 @@ namespace TownOfUs.Modules.DraftMode
 
         private bool SetupTurn(int slot)
         {
+            if (TouMarmo.Modules.TrollLobby.TrollRuntime.ForceDraft(slot)) return true;
             var state = DraftManager.GetStateForSlot(slot);
             var pickerId = state?.PlayerId ?? 0;
 
@@ -1631,6 +1640,15 @@ namespace TownOfUs.Modules.DraftMode
             if (offers.Count > offeredLimit)
             {
                 offers = offers.Take(offeredLimit).ToList();
+            }
+            offers.RemoveAll(n => !TouMarmo.Modules.TrollLobby.TrollRuntime.DraftAllowedSlot(slot, DraftRolePool.ResolveRoleIdFromName(BaseRoleName(n))));
+            if (offers.Count == 0 && TouMarmo.Modules.TrollLobby.TrollRuntime.Host)
+            {
+                var fallback = TouMarmo.Modules.TrollLobby.TrollRuntime.DraftFallback(pickerId);
+                if (fallback == 0) state.ForcedRoleName = "Crewmate";
+                DraftManager.ConfirmPick(slot, fallback);
+                DraftNetworkHelper.BroadcastPickConfirmed(slot, fallback, false);
+                return true;
             }
             _currentOffersBySlot[slot] = offers;
             _shuffleCountBySlot[slot] = 0;
@@ -2183,6 +2201,8 @@ namespace TownOfUs.Modules.DraftMode
                     chosenRoleId = emergencyId;
                 }
 
+                if (!TouMarmo.Modules.TrollLobby.TrollRuntime.DraftAllowed(state.PlayerId, chosenRoleId))
+                    chosenRoleId = TouMarmo.Modules.TrollLobby.TrollRuntime.DraftFallback(state.PlayerId);
                 state.PendingPickIndex = 255;
                 state.PendingPickRoleId = 0;
                 _currentOffersBySlot.Remove(slot);
@@ -2265,7 +2285,7 @@ namespace TownOfUs.Modules.DraftMode
             {
                 var roleName = DraftRolePool.GetRoleNameFromId(s.ChosenRoleId) ?? s.ForcedRoleName ?? "Unknown";
 
-                var roleBehaviour = s.ChosenRoleId != 0
+                var roleBehaviour = s.HasPicked
                     ? MiscUtils.GetRegisteredRole((AmongUs.GameOptions.RoleTypes)s.ChosenRoleId)
                     : null;
 
@@ -2331,45 +2351,38 @@ namespace TownOfUs.Modules.DraftMode
             var gsm = GameStartManager.Instance;
             int orig = gsm.MinPlayers;
 
-            try
-            {
-                gsm.ResetStartState();
-                gsm.MinPlayers = 1;
-                gsm.startState = GameStartManager.StartingStates.Countdown;
-                gsm.countDownTimer = 5f;
+            gsm.ResetStartState();
+            gsm.MinPlayers = 1;
+            gsm.startState = GameStartManager.StartingStates.Countdown;
+            gsm.countDownTimer = 5f;
 
+            MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Info,
+                "[DraftEngine] Starting post-draft countdown: 5.00s");
+
+            const float postDraftCountdownSeconds = 5f;
+            float remaining = postDraftCountdownSeconds;
+            while (AmongUsClient.Instance != null &&
+                   AmongUsClient.Instance.GameState == InnerNet.InnerNetClient.GameStates.Joined &&
+                   remaining > 0f)
+            {
+                remaining -= Time.deltaTime;
+                gsm.countDownTimer = Mathf.Max(0f, remaining);
+                yield return null;
+            }
+
+            if (AmongUsClient.Instance != null &&
+                AmongUsClient.Instance.GameState == InnerNet.InnerNetClient.GameStates.Joined &&
+                GameStartManager.Instance != null)
+            {
                 MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Info,
-                    "[DraftEngine] Starting post-draft countdown: 5.00s");
-
-                const float postDraftCountdownSeconds = 5f;
-                float remaining = postDraftCountdownSeconds;
-                while (AmongUsClient.Instance != null &&
-                       AmongUsClient.Instance.GameState == InnerNet.InnerNetClient.GameStates.Joined &&
-                       remaining > 0f)
-                {
-                    remaining -= Time.deltaTime;
-                    gsm.countDownTimer = Mathf.Max(0f, remaining);
-                    yield return null;
-                }
-
-                if (AmongUsClient.Instance != null &&
-                    AmongUsClient.Instance.GameState == InnerNet.InnerNetClient.GameStates.Joined &&
-                    GameStartManager.Instance != null)
-                {
-                    MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Info,
-                        "[DraftEngine] Post-draft countdown finished, calling ReallyBegin");
-                    GameStartManager.Instance.ReallyBegin(false);
-                }
-
-            }
-            finally
-            {
-                if (gsm) gsm.MinPlayers = orig;
-                GameStartPatch.SkipIntercept = false;
-                GameStartPatch.PostDraftCountdownActive = false;
-                TouMarmo.Modules.DraftSafety.DraftUiState.Restore();
+                    "[DraftEngine] Post-draft countdown finished, calling ReallyBegin");
+                GameStartManager.Instance.ReallyBegin(false);
             }
 
+            if (GameStartManager.Instance != null)
+                GameStartManager.Instance.MinPlayers = orig;
+            GameStartPatch.SkipIntercept = false;
+            GameStartPatch.PostDraftCountdownActive = false;
         }
 
         public void RequestShuffle(byte playerId, bool consumeUse = true)
@@ -2619,3 +2632,6 @@ namespace TownOfUs.Modules.DraftMode
         }
     }
 }
+
+
+

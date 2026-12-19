@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using AmongUs.GameOptions;
 using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Gameplay;
@@ -129,7 +129,9 @@ public static class GhostRoleEvents
 
     public static IEnumerator CoSetGhostwalkers(PlayerControl? exiled)
     {
+        var ship=ShipStatus.Instance;
         yield return new WaitForSeconds(1f);
+        if(!ship || ShipStatus.Instance!=ship || !TouMarmo.Modules.MarmoSession.InRound || AmongUsClient.Instance.IsGameOver)yield break;
 
         var basicGhosts = PlayerControl.AllPlayerControls.ToArray().ToList();
         

@@ -75,3 +75,4 @@ namespace TownOfUs.Roles.Crewmate{
  public class ProsecutorRole:RoleBehaviour{public bool HasProsecuted;public byte ProsecuteVictim=255;}
 }
 public static class MiscUtils{public static IEnumerator PerformTimedAction(float duration,Action<float> a){a(1);yield break;}}
+namespace TownOfUs.Events.Misc { public static class KnightedEvents { public static List<MiraAPI.Voting.CustomVote> ExtraKnightVotes = new(); } }

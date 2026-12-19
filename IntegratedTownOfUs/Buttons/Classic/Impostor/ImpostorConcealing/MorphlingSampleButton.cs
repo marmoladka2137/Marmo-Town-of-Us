@@ -59,6 +59,7 @@ public sealed class MorphlingSampleButton : TownOfUsRoleButton<MorphlingRole, Pl
         }
 
         Role.Sampled = Target;
+        EchoRuntime.LocalAction(Target);
 
         var notif1 = Helpers.CreateAndShowNotification(
             MiraLocaleManager.Get("TownOfUsMira.Role.MorphlingSampleNotif").Replace("<player>", $"{TownOfUsColors.ImpSoft.ToTextColor()}{Target.Data.PlayerName}</color>"),

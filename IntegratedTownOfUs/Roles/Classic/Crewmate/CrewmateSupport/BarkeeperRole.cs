@@ -178,6 +178,7 @@ public sealed class BarkeeperRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOf
         {
             immune = false;
             target.AddModifier<RoleblockedModifier>(player, invertControls, applyHangover, roleblockDuration, hangoverDuration);
+            EchoRuntime.Record(player,target);
         }
 
         if (target.AmOwner)

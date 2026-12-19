@@ -57,6 +57,7 @@ public sealed class SeerIntuitButton : TownOfUsRoleButton<SeerRole, PlayerContro
         }
 
         Role.IntuitTarget = Target;
+        EchoRuntime.LocalAction(Target);
 
         CustomButtonSingleton<SeerGazeButton>.Instance.ResetCooldownAndOrEffect();
         if (Role.GazeTarget != null && Role.IntuitTarget != null)

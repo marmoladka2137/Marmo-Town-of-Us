@@ -108,7 +108,7 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
 
     [HideFromIl2Cpp] public List<PlayerControl> AllVictims { get; } = [];
 
-    public bool ContinuesGame => !Player.HasDied() && OptionGroupSingleton<DoomsayerOptions>.Instance.DoomContinuesGame && Helpers.GetAlivePlayers().Count > 1;
+    public bool ContinuesGame => false;
     public RoleBehaviour CrewVariant => RoleManager.Instance.GetRole((RoleTypes)RoleId.Get<VigilanteRole>());
     public DoomableType DoomHintType => DoomableType.Insight;
     public string IdPart => "Doomsayer";
@@ -447,6 +447,12 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
 
         void ClickHandler(PlayerControl victim, byte targetId)
         {
+            if (TouMarmo.Modules.BallisticShield.BallisticShieldRuntime.TryBlockGuess(Player, player,
+                TouMarmo.Modules.BallisticShield.GuessShotKind.Doomsayer))
+            {
+                shapeMenu.Close();
+                return;
+            }
             var opts = OptionGroupSingleton<DoomsayerOptions>.Instance;
 
             if (opts.DoomsayerGuessAllAtOnce)
@@ -559,11 +565,19 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
     public bool IsExempt(PlayerVoteArea voteArea)
     {
         return voteArea.PlayerId == Player.PlayerId ||
+               AllianceCombatRuntime.Blocked(Player,voteArea.GetPlayer()) ||
                Player.Data.IsDead || voteArea.AmDead ||
                voteArea.GetPlayer()?.HasModifier<JailedModifier>() == true ||
                (voteArea.GetPlayer()?.Data.Role is MayorRole mayor && mayor.Revealed) ||
                voteArea.GetPlayer()?.IsRevealed() == true ||
                (Player.IsLover() && voteArea.GetPlayer()?.IsLover() == true);
+    }
+
+    public void OnBallisticShieldBlock(byte targetId)
+    {
+        // Doomsayer spends its per-target meeting guess, without gaining a
+        // correct guess or queuing the protected player in an all-at-once kill.
+        meetingMenu?.HideSingle(targetId);
     }
 
     private static bool IsRoleValid(RoleBehaviour role)

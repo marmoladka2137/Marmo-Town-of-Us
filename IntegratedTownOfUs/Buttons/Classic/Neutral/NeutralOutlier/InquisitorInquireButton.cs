@@ -52,6 +52,7 @@ public sealed class InquisitorInquireButton : TownOfUsRoleButton<InquisitorRole,
             .Do(x => x.RemoveModifier<InquisitorInquiredModifier>());
 
         Target.AddModifier<InquisitorInquiredModifier>();
+        EchoRuntime.LocalAction(Target);
 
         MiraEventManager.InvokeEvent(new TouAbilityEvent(AbilityType.InquisitorInquire, PlayerControl.LocalPlayer, Target));
 

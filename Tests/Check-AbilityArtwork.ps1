@@ -13,8 +13,8 @@ public struct Vector3{public float x,y,z;public Vector3(float x,float y,float z)
 public class Transform:Obj{public Transform parent;public Vector3 localScale=new Vector3(5,6,7),lossyScale=Vector3.one;}
 public enum SpriteDrawMode{Simple,Sliced}
 public class Bounds{public Vector3 size=new Vector3(4,4,0);}
-public class Texture:Obj{public string name="TouMarmo.Resources.Test.png";public int width=100,height=100,Reads;public bool isReadable=true;public Color32[] Pixels=new Color32[10000];public Color32[] GetPixels32(){Reads++;return Pixels;}}
-public class Sprite:Obj{public Texture texture=new Texture();public Bounds bounds=new Bounds();public float pixelsPerUnit=100;public int Id;public int GetInstanceID()=>Id;}
+public class Texture:Obj{public string name="TouMarmo.Resources.Test.png";public int width=100,height=100,Reads;public bool isReadable=true;public Color32[] Pixels=new Color32[10000];public Color32[] GetPixels(int x,int y,int w,int h)=>GetPixels32(); public Color32[] GetPixels32(){Reads++;return Pixels;}}
+public class Sprite:Obj{public (int x,int y,int width,int height) rect=(0,0,100,100);public Texture texture=new Texture();public Bounds bounds=new Bounds();public float pixelsPerUnit=100;public int Id;public int GetInstanceID()=>Id;}
 public class SpriteRenderer:Obj{public Sprite sprite=new Sprite();public Transform transform=new Transform();public SpriteDrawMode drawMode=SpriteDrawMode.Sliced;}
 public static class Mathf{public static float Max(float a,float b)=>Math.Max(a,b);public static float Abs(float n)=>Math.Abs(n);}
 public static class Visual {

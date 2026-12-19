@@ -1,17 +1,57 @@
 using System.Reflection;
+using MiraAPI.Utilities;
+using TownOfUs.Roles.Crewmate;
+using TownOfUs.Roles.Neutral;
 using HarmonyLib;
 using TownOfUs.Utilities.Appearances;
 namespace TouMarmo.Modules.LobbyMimic;
 
+internal static class GhostWearables
+{
+    internal const string Hat="hat_NoHat",Skin="skin_None",Visor="visor_EmptyVisor";
+    internal static bool Hidden(NetworkedPlayerInfo? data) =>
+        data && data!.Role is HaunterRole or SpectreRole && !LobbyBehaviour.Instance;
+    internal static void Clear(NetworkedPlayerInfo.PlayerOutfit outfit)
+    {
+        outfit.HatId=Hat;outfit.SkinId=Skin;outfit.VisorId=Visor;
+    }
+    internal static void OnAssigned(PlayerControl player)
+    {
+        if(!player||!player.Data||!player.cosmetics)return;
+        var color=player.Data.DefaultOutfit.ColorId;
+        player.RawSetHat(Hat,color);
+        player.RawSetSkin(Skin,color);
+        player.RawSetVisor(Visor,color);
+    }
+
+    internal static void Apply(PlayerControl player,ref VisualAppearance appearance)
+    {
+        var bare=player && Hidden(player.Data);
+        var target=MimicRuntime.Locked(player)?MimicRuntime.Session.Target:null;
+        if(!bare && target==null)return;
+        var copy=new VisualAppearance(appearance,appearance.AppearanceType){NamePlateId=appearance.NamePlateId};
+        if(target!=null)MimicRuntime.Write(copy,target);
+        if(bare)
+        {
+            Clear(copy);
+            if(appearance.AppearanceType==TownOfUsAppearances.PlayerOnly)
+            {
+                copy.PetId=appearance.PetId;
+                copy.PlayerName=appearance.PlayerName;
+            }
+        }
+        appearance=copy;
+    }
+}
 [HarmonyPatch]
 public static class MimicAppearance
 {
     public static IEnumerable<MethodBase> TargetMethods() => new[]{"GetDefaultAppearance","GetDefaultModifiedAppearance","GetAppearance"}
         .Select(n=>AccessTools.Method(typeof(AppearanceExtensions),n));
     [HarmonyPostfix,HarmonyPriority(Priority.Last)]
-    public static void Postfix(PlayerControl __0,VisualAppearance __result)
+    public static void Postfix(PlayerControl __0,ref VisualAppearance __result)
     {
-        if(MimicRuntime.Locked(__0) && MimicRuntime.Session.Target is { } target) MimicRuntime.Write(__result,target);
+        GhostWearables.Apply(__0,ref __result);
     }
 }
 [HarmonyPatch(typeof(AppearanceExtensions),nameof(AppearanceExtensions.RawSetAppearance),new[]{typeof(PlayerControl),typeof(VisualAppearance)})]
@@ -20,9 +60,7 @@ public static class MimicRawAppearance
     [HarmonyPrefix]
     public static void Prefix(PlayerControl player,ref VisualAppearance appearance)
     {
-        if(!MimicRuntime.Locked(player) || MimicRuntime.Session.Target is not { } target) return;
-        appearance=new VisualAppearance(appearance,appearance.AppearanceType);
-        MimicRuntime.Write(appearance,target);
+        GhostWearables.Apply(player,ref appearance);
     }
 }
 
@@ -30,24 +68,31 @@ public static class MimicRawAppearance
 // role mechanics can key off those. Only UI consumes a temporary outfit copy.
 public static class MimicUiAppearance
 {
-    private static int nextScope;
-    private static readonly Dictionary<int,(NetworkedPlayerInfo.PlayerOutfit Outfit,OutfitSnapshot Saved)> scopes=new();
+    private static int nextScope,bareDepth;
+    private static readonly Dictionary<int,(NetworkedPlayerInfo.PlayerOutfit Outfit,OutfitSnapshot Saved,bool Bare)> scopes=new();
     public static NetworkedPlayerInfo.PlayerOutfit Copy(NetworkedPlayerInfo.PlayerOutfit outfit)
     {
         if(!MimicRuntime.Active || MimicRuntime.Session.Target is not { } target) return outfit;
         var copy=new VisualAppearance(outfit,TownOfUsAppearances.Default);
-        MimicRuntime.Write(copy,target);return copy;
+        MimicRuntime.Write(copy,target);if(bareDepth>0)GhostWearables.Clear(copy);return copy;
     }
     public static int Push(NetworkedPlayerInfo data)
     {
-        if(!data || !MimicRuntime.Locked(data.Object) || MimicRuntime.Session.Target is not { } target) return 0;
+        if(!data)return 0;
+        var bare=GhostWearables.Hidden(data);
+        var target=MimicRuntime.Locked(data.Object)?MimicRuntime.Session.Target:null;
+        if(!bare && target==null)return 0;
         var id=++nextScope;
-        scopes.Add(id,(data.DefaultOutfit,MimicRuntime.Read(data.DefaultOutfit)));
-        MimicRuntime.Write(data.DefaultOutfit,target);return id;
+        scopes.Add(id,(data.DefaultOutfit,MimicRuntime.Read(data.DefaultOutfit),bare));
+        if(target!=null)MimicRuntime.Write(data.DefaultOutfit,target);
+        if(bare){GhostWearables.Clear(data.DefaultOutfit);bareDepth++;}
+        return id;
     }
     public static void Pop(int id)
     {
-        if(scopes.Remove(id,out var entry)) MimicRuntime.Write(entry.Outfit,entry.Saved);
+        if(!scopes.Remove(id,out var entry))return;
+        if(entry.Bare)bareDepth--;
+        MimicRuntime.Write(entry.Outfit,entry.Saved);
     }
     public static void Name(ref string name)
     {

@@ -1049,9 +1049,9 @@ Data Lost</string>
   <string name="TouOptionPlaguebearerPestilenceCanVent">Чума может исп. вент.</string>
   <string name="TownOfUsMira.Role.SoulCollector">Пожинатель Душ</string>
   <string name="TownOfUsMira.Role.Survivor">Выживший</string>
-  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Выжить любой ценой</string>
-  <string name="TownOfUsMira.Role.Survivor.TabDescription">Выживайте, чтобы победить с любой оставшейся фракцией</string>
-  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Выживший - Нейтральный Мирный, который просто должен выжить до конца игры.</string>
+  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Find a team and survive.</string>
+  <string name="TownOfUsMira.Role.Survivor.TabDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
+  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard">Спасательный Жилет</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard.WikiDescription">Наденьте жилет, защищающий от атак.</string>
   <string name="TouOptionSurvivorVestCooldown">Откат Жилета</string>
@@ -1788,4 +1788,9 @@ Data Lost</string>
   <string name="TownOfUsMira.Role.AltruistRevivedNotif">Вас возродил Альтруист!</string>
   <string name="TownOfUsMira.Role.AltruistReviveSuccessNotif">Вы возродили игрока [player]!</string>
   <string name="TouOptionAltruistKillOnStartRevive">Убить Альтруиста в начале возрождения</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

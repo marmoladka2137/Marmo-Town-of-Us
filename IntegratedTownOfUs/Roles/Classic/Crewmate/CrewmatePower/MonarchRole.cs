@@ -42,6 +42,7 @@ public sealed class MonarchRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
     public override void Initialize(PlayerControl player)
     {
         RoleBehaviourStubs.Initialize(this, player);
+        GrantedKnights.Clear();KnightUsesSpent=0;
         VoteInfoString = MiraLocaleManager.Get("TownOfUsMira.Role.MonarchTabVoteInfo");
         DefenseEgoString = MiraLocaleManager.Get("TownOfUsMira.Role.MonarchTabDefenseInfoEgo");
         DefenseString = MiraLocaleManager.Get("TownOfUsMira.Role.MonarchTabDefenseInfo");
@@ -131,6 +132,7 @@ public sealed class MonarchRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
         var targetName = target.CachedPlayerData.PlayerName;
         var icon = TouRoleIcons.Monarch.LoadAsset();
 
+        monarch.KnightUsesSpent++;
         if (target.HasDied())
         {
             if (player.AmOwner)
@@ -140,6 +142,7 @@ public sealed class MonarchRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
             return;
         }
 
+        if(!monarch.GrantedKnights.Add(target.PlayerId))return;
         target.AddModifier<KnightedModifier>();
 
         var touAbilityEvent = new TouAbilityEvent(AbilityType.MonarchKnight, player, target);
@@ -166,4 +169,11 @@ public sealed class MonarchRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
             notif.Text.SetOutlineThickness(0.35f);
         }
     }
+
+    public int KnightUsesSpent {get;private set;}
+    [HideFromIl2Cpp] public HashSet<byte> GrantedKnights {get;}=new();
+    public bool BonusVote => OptionGroupSingleton<MonarchOptions>.Instance.MaxKnights>0 &&
+        KnightUsesSpent >= (int)OptionGroupSingleton<MonarchOptions>.Instance.MaxKnights &&
+        GrantedKnights.Any(id=>MiscUtils.PlayerById(id) is {} p && p.Data && !p.Data.Disconnected && p.IsCrewmate() && !p.IsImpostorAligned());
+
 }

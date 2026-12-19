@@ -139,6 +139,7 @@ public static class TownOfUsColors
     public static Color Aftermath => new Color32(166, 255, 166, 255);
     public static Color Bait => new Color32(51, 179, 179, 255);
     public static Color Bloody => new Color32(127, 51, 51, 255);
+    public static Color Echo => EchoModifier.Tint;
     public static Color Celebrity => new Color32(255, 153, 153, 255);
     public static Color Diseased => Color.grey;
     public static Color Frosty => new Color32(153, 255, 255, 255);

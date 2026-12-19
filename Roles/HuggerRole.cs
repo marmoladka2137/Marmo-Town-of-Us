@@ -61,7 +61,7 @@ public sealed class HuggerRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsR
     public static void RpcMapHug(PlayerControl hugger, PlayerControl target)
     {
         if (LobbyBehaviour.Instance || MeetingHud.Instance || hugger.Data.Role is not HuggerRole ||
-            hugger.HasDied() || target.HasDied() || target == hugger ||
+            hugger.HasDied() || target.HasDied() || target == hugger || AllianceCombatRuntime.Blocked(hugger,target) ||
             Vector2.Distance(hugger.GetTruePosition(), target.GetTruePosition()) > 2.5f)
         {
             return;

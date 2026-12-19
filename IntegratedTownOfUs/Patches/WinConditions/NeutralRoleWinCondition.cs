@@ -33,8 +33,8 @@ public sealed class NeutralRoleWinCondition : IWinCondition
     }
 
     private static PlayerControl? WinningPlayer() => PlayerControl.AllPlayerControls.ToArray()
-        .Where(p => p && p.Data && (TouMarmo.Modules.Jester.JesterExileRuntime.EndsGame(p) ||
-            p.Data.Role is ICustomRole { Team: ModdedRoleTeams.Custom } && p.Data.Role is ITownOfUsRole r && r.WinConditionMet()))
+        .Where(p => p && p.Data && !p.Data.Disconnected && (TouMarmo.Modules.Jester.JesterExileRuntime.EndsGame(p) ||
+            p.Data.Role is not SpectreRole && p.Data.Role is ICustomRole { Team: ModdedRoleTeams.Custom } && p.Data.Role is ITownOfUsRole r && r.WinConditionMet()))
         .OrderBy(p => TouMarmo.Modules.Jester.JesterExileRuntime.EndsGame(p) ? RoleAlignment.NeutralEvil : p.Data.Role.GetRoleAlignment())
         .FirstOrDefault();
 
@@ -91,4 +91,13 @@ public sealed class NeutralRoleWinCondition : IWinCondition
             CustomGameOver.Trigger<NeutralGameOver>([player.Data]);
         }
     }
+
+    public static bool TryEndingSpectre()
+    {
+        var player=PlayerControl.AllPlayerControls.ToArray().FirstOrDefault(p=>p&&p.Data&&!p.Data.Disconnected&&
+            p.Data.Role is SpectreRole spectre&&spectre.WinConditionMet());
+        if(!player)return false;
+        TriggerFor(player!);return true;
+    }
+
 }

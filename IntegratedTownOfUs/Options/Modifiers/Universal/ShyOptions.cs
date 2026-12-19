@@ -22,4 +22,8 @@ public sealed class ShyOptions : AbstractTouModifierOptionGroup<ShyModifier>
 
     [ModdedNumberOption("TouOptionShyFinalOpacity", 0f, 80f, 10f, MiraNumberSuffixes.Percent)]
     public float FinalTransparency { get; set; } = 20f;
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Visible on Communications")]
+    public bool VisibleOnCommunications {get;set;}=true;
+
 }

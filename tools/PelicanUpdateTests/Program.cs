@@ -10,13 +10,33 @@ class Tests {
  static int checks;
  static void Check(bool b,string reason){checks++;if(!b)throw new Exception(reason);}
  static PlayerControl Add(byte id,RoleBehaviour? role=null,bool host=false){var p=new PlayerControl{PlayerId=id,Host=host};p.Data.Role=role??new();PlayerControl.AllPlayerControls.Add(p);return p;}
- static PlayerControl Fresh(RoleBehaviour role){PlayerControl.AllPlayerControls.Clear();PelicanRuntime.Clear();DelayedRoleActions.Clear();TownOfUs.Networking.Network.Kills.Clear();PapetirRuntime.Ready.Clear();PapetirRuntime.Created=0;MarmoSession.IsHost=true;MarmoSession.InRound=true;MeetingHud.Instance=null;Time.time=Time.unscaledTime=100;FurasRuntime.Path=true;var p=Add(1,role,true);PlayerControl.LocalPlayer=p;PelicanRuntime.Options.RequiredSwallows.Value=4;return p;}
+ static PlayerControl Fresh(RoleBehaviour role){PlayerControl.AllPlayerControls.Clear();PelicanRuntime.Clear();DelayedRoleActions.Clear();TownOfUs.Networking.Network.Kills.Clear();PapetirRuntime.Ready.Clear();PapetirRuntime.Created=0;MarmoSession.IsHost=true;MarmoSession.InRound=true;MeetingHud.Instance=null;Time.time=Time.unscaledTime=100;FurasRuntime.Path=true;var p=Add(1,role,true);PlayerControl.LocalPlayer=p;PelicanRuntime.Options.RequiredSwallows.Value=4;PelicanRuntime.Options.ReduceBelowFive.Value=false;return p;}
  static void Tick(float time){Time.time=Time.unscaledTime=time;DelayedRoleActions.Tick();PelicanRuntime.Tick();}
  static void Main(){
   for(var required=1;required<=30;required++)for(var count=0;count<=30;count++){
    var ledger=new SwallowLedger();for(byte id=1;id<=count;id++){Check(ledger.Add(id),"Unique swallow");Check(!ledger.Add(id),"Duplicate swallow never counts");}
    Check(ledger.Count==count,"Exact progress retained");Check(ledger.Resolve(true,required).Length==(count>=required?count:0),"Exact configured threshold, no alive scaling");Check(ledger.Resolve(false,required).Length==0,"Dead Pelican cannot execute batch");ledger.Clear();Check(ledger.Count==0,"New round empty");
   }
+  // Both HUD and meeting resolver read the same live effective requirement.
+  foreach(var enabled in new[]{false,true})foreach(var population in new[]{3,4,5,10}){
+   var pelican=Fresh(new PelicanRole());for(byte i=2;i<=population;i++)Add(i);
+   PelicanRuntime.Options.ReduceBelowFive.Value=enabled;
+   var required=enabled&&population<5?population-2:4;
+   Check(PelicanRuntime.Required==required,"Toggle respects the five-player boundary");
+   var progress=Math.Min(required,population-1);
+   for(byte i=2;i<2+progress;i++)PelicanRuntime.RpcSwallowed(pelican,1,i);
+   var timer=PelicanRuntime.Remaining(pelican);
+   Check(PelicanRuntime.Count(1)==progress&&timer==25,"Changing requirement never changes progress or cooldown");
+   MeetingHud.Instance=new();PelicanRuntime.Meeting(new());
+   Check(TownOfUs.Networking.Network.Kills.Count==(progress>=required?progress:0),"Meeting executes using the displayed effective threshold");
+  }
+  var dynamicOwner=Fresh(new PelicanRole());for(byte i=2;i<=5;i++)Add(i);
+  PelicanRuntime.Options.ReduceBelowFive.Value=true;
+  PelicanRuntime.RpcSwallowed(dynamicOwner,1,2);PelicanRuntime.RpcSwallowed(dynamicOwner,1,3);
+  Check(PelicanRuntime.Required==4,"At five alive requirement stays configured");
+  PlayerControl.AllPlayerControls.Single(p=>p.PlayerId==5).Dead=true;
+  Check(PelicanRuntime.Required==2&&PelicanRuntime.Count(1)==2,"Death dynamically qualifies saved progress");
+  MeetingHud.Instance=new();PelicanRuntime.Meeting(new());Check(TownOfUs.Networking.Network.Kills.Count==2,"Saved swallows really execute after requirement drops");
   // Exercise real RPC entry points, host validation, delayed channel and meeting resolver.
   var owner=Fresh(new PelicanRole());var a=Add(2);PelicanRuntime.RpcRequest(owner,a.PlayerId);
   Check(DelayedRoleActions.Active(owner)&&PelicanRuntime.Count(1)==0,"Request starts channel without immediate credit");

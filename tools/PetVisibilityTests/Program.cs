@@ -123,7 +123,7 @@ class Program {
   clone.targetPlayer=null;layer.uiPet=true;MiniMarmoladaBinding.Postfix(layer);Check(layer.Bindings==1&&clone.targetPlayer==null,"UI pet never follows a gameplay player");
   layer.uiPet=false;clone.data=new(){ProductId="vanilla.pet"};MiniMarmoladaBinding.Postfix(layer);Check(layer.Bindings==1,"Other pets unchanged");
   AmongUsClient.Instance=new(){PlayerPrefab=NativeFixture.Player()};AmongUsClient.Instance.PlayerPrefab.MyPhysics=null!;var nativeOwner=NativeFixture.Player();clone.targetPlayer=nativeOwner;clone.data=MiniMarmoladaPet.Data;clone.viewOnly=false;art.enabled=true;
-  Time.time=2;Frame();var nativeRoot=clone.transform.Find("Mini Marmolada native player model")!.gameObject;
+  Time.time=2;Frame();var nativeRoot=clone.transform.Find("Mini Marmolada reaction rig/Mini Marmolada native player model")!.gameObject;
   Check(art.sprite==null&&art.enabled,"World model replaces flat art even when PlayerPrefab.MyPhysics was never initialized");
   Time.time=2.02f;Frame();Check(nativeRoot.GetComponentsInChildren<SpriteRenderer>(true).Any(r=>r.enabled),"Native model stays visible on subsequent frames");
   art.enabled=false;Time.time=2.04f;Frame();Check(nativeRoot.GetComponentsInChildren<SpriteRenderer>(true).All(r=>!r.enabled),"Native hide propagates to whole player model");
@@ -133,3 +133,4 @@ class Program {
   Console.WriteLine($"PASS {n} checks against production pet registration, prefab creation, provider lifecycle and renderer rebinding with Unity/IL2CPP/Addressables API doubles. No Among Us or live multiplayer launched.");
  }
 }
+

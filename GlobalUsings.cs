@@ -27,3 +27,5 @@ global using TouMarmo.Modules.Necromancer;
 global using TouMarmo.Modules.Simp;
 global using TouMarmo.Modules.Sweets;
 global using TownOfUs.Assets;
+
+global using TouMarmo.Modules.Enigma;

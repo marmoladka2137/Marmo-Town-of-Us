@@ -523,4 +523,9 @@ barricadeer ventilatieschachten om deze de volgende ronde te blokkeren</string>
   <string name="PlayerColorDarker">Donkerder</string>
   <string name="PlayerColorLighter">Lichter</string>
   <string name="MisguessSummary">Heeft [player] verkeerd geraden als [role]</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

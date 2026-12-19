@@ -79,7 +79,7 @@ public sealed class AurialRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
 
         var position = player.transform.position;
         var colorID = player.Data.DefaultOutfit.ColorId;
-        var color = player.IsCrewmate() ? Color.green : Color.red;
+        var color = OptionGroupSingleton<AurialOptions>.Instance.ColorByFaction ? (player.IsInnocentCrewmate() ? Color.green : Color.red) : RoleColor;
         var arrow = MiscUtils.CreateArrow(Player.transform, color);
         arrow.target = position;
         DestroyArrow(position, colorID);

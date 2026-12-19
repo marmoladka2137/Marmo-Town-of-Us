@@ -1,4 +1,4 @@
-﻿using MiraAPI.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using MiraAPI.Patches.Stubs;
 using MiraAPI.Roles;
@@ -164,6 +164,7 @@ public sealed class HaunterRole(IntPtr cppPtr) : CrewmateGhostRole(cppPtr), ITow
 
     public void FixedUpdate()
     {
+        TouMarmo.Modules.HaunterArrows.Update(this);
         if (!Player || Player.Data.Role is not HaunterRole || MeetingHud.Instance)
         {
             return;
@@ -230,6 +231,7 @@ public sealed class HaunterRole(IntPtr cppPtr) : CrewmateGhostRole(cppPtr), ITow
     public override void Initialize(PlayerControl player)
     {
         RoleBehaviourStubs.Initialize(this, player);
+        TouMarmo.Modules.LobbyMimic.GhostWearables.OnAssigned(player);
         if (!Player.HasModifier<BasicGhostModifier>())
         {
             Player.AddModifier<BasicGhostModifier>();
@@ -297,6 +299,7 @@ public sealed class HaunterRole(IntPtr cppPtr) : CrewmateGhostRole(cppPtr), ITow
 
     public override void Deinitialize(PlayerControl targetPlayer)
     {
+        TouMarmo.Modules.HaunterArrows.Remove(targetPlayer);
         RoleBehaviourStubs.Deinitialize(this, targetPlayer);
         if (TutorialManager.InstanceExists)
         {
@@ -431,10 +434,7 @@ public sealed class HaunterRole(IntPtr cppPtr) : CrewmateGhostRole(cppPtr), ITow
                     continue;
                 }
 
-                if (Player.AmOwner && IsTargetOfHaunter(player) && !player.HasModifier<HaunterArrowModifier>())
-                {
-                    player.AddModifier<HaunterArrowModifier>(Player, RoleColor);
-                }
+
             }
 
             if (Player.AmOwner && !silent)

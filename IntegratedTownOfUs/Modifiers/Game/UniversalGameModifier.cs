@@ -1,4 +1,4 @@
-﻿using MiraAPI.Modifiers;
+using MiraAPI.Modifiers;
 using MiraAPI.PluginLoading;
 using TownOfUs.Modules;
 using TownOfUs.Roles.Other;

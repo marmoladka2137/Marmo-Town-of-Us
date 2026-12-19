@@ -11,6 +11,10 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
     public const string HatId = "hat_hl_fubuki", SkinId = "skin_hl_pekora", VisorId = "visor_claws_knife";
     private const int White = 7;
     private readonly GameObject root;
+    private readonly GameObject reactionRig;
+    private readonly MiniMarmoladaReactionClips reactions;
+    private MiniMarmoladaTears? tears;
+    private MiniMarmoladaSeatedPose? seated;
     private readonly CosmeticsLayer cosmetics;
     private readonly SpriteRenderer body;
     private readonly SpriteAnim animator;
@@ -78,8 +82,11 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
             sourceAnimator.GetComponentsInChildren<PetBehaviour>(true).Length != 0)
             throw new InvalidOperationException("Player visual prefab is not isolated from gameplay components.");
 
+        reactionRig = new GameObject("Mini Marmolada reaction rig");
+        reactionRig.layer=parent.gameObject.layer;reactionRig.transform.SetParent(parent,false);
+        reactions=new MiniMarmoladaReactionClips();
         root = new GameObject("Mini Marmolada native player model");
-        root.layer = parent.gameObject.layer; root.transform.SetParent(parent, false);
+        root.layer = parent.gameObject.layer; root.transform.SetParent(reactionRig.transform, false);
         try
         {
             // Preserve the animator's original subtree and binding paths, even
@@ -146,11 +153,13 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
             PrepareAnimator(animator);
             PrepareAnimator(cosmetics.skin.animator);
             animator.Play(idle);
+            tears=new MiniMarmoladaTears(root.transform,reference);
+            seated=new MiniMarmoladaSeatedPose(root.transform,body,cosmetics);
         }
         catch
         {
             if (bodyMaterial) Object.Destroy(bodyMaterial);
-            Object.Destroy(root); throw;
+            seated?.Dispose();tears?.Dispose();Object.Destroy(reactionRig); throw;
         }
     }
 
@@ -201,9 +210,15 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
         target.localScale = new Vector3(a.x / Mathf.Max(.001f, Mathf.Abs(b.x)), a.y / Mathf.Max(.001f, Mathf.Abs(b.y)), 1);
     }
 
-    public bool Tick(PlayerControl owner, bool moving, bool flip, bool visible, float alpha)
+    public bool Tick(PlayerControl owner, bool moving, bool flip, bool visible, float alpha,
+        MiniMarmoladaReaction reaction=MiniMarmoladaReaction.None,float reactionTime=0)
     {
         if (disposed || !root) return false;
+        // Clear the last visual pose before sampling native attachment nodes.
+        reactionRig.transform.localPosition=Vector3.zero;
+        reactionRig.transform.localRotation=Quaternion.identity;
+        reactionRig.transform.localScale=Vector3.one;
+        seated?.ResetHead();
         if (!ready)
         {
             ready = cosmetics.skin.IsLoaded && cosmetics.hat.IsLoaded && cosmetics.visor.IsLoaded &&
@@ -239,7 +254,7 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
         var matchingSkinRun = ownerSkin && ownerSkin!.IsLoaded && ownerSkin.data &&
             ownerSkin.data.ProdId == SkinId && ownerSkin.IsPlayingRunAnim();
         var sourceRunning = (sourceAnimatorReady && source!.IsPlayingRunAnimation()) || matchingSkinRun;
-        var walk = moving || sourceRunning;
+        var walk = reaction==MiniMarmoladaReaction.None && (moving || sourceRunning);
         var clip = walk ? run : idle;
         if (animator.GetCurrentAnimation() != clip) animator.Play(clip);
         if (running != walk || turn || !cosmetics.skin.animator.GetCurrentAnimation())
@@ -270,7 +285,19 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
         foreach (var sync in attachmentNodes) if (sync) sync.LateUpdate();
         foreach (var renderer in renderers)
             if (renderer) { var color = renderer.color; color.a = alpha; renderer.color = color; }
+        var pose=reactions.Sample(reaction,reactionTime);
+        seated?.Apply(pose.x,visible,flip,reactions.ToeLift);
+        seated?.AnimateHead(flip?-pose.y:pose.y,cosmetics.hat.FrontLayer);
+
+        tears?.Tick(MiniMarmoladaAnatomy.Eye(cosmetics.hat.FrontLayer),flip,visible&&reaction==MiniMarmoladaReaction.Sad,reactionTime,alpha);
         return true;
+    }
+
+    public bool TryHeadContact(out Vector3 world)
+    {
+        world=Vector3.zero;
+        if(disposed||!ready||!cosmetics.hat.FrontLayer||!cosmetics.hat.FrontLayer.sprite)return false;
+        world=MiniMarmoladaAnatomy.Forehead(cosmetics.hat.FrontLayer);return true;
     }
 
     public void Dispose()
@@ -278,6 +305,9 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
         if (disposed) return;
         disposed = true;
         if (bodyMaterial) Object.Destroy(bodyMaterial);
-        if (root) Object.Destroy(root);
+        
+        seated?.Dispose();
+        tears?.Dispose();
+        if (reactionRig) Object.Destroy(reactionRig);
     }
 }

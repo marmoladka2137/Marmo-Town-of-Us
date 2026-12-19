@@ -183,7 +183,7 @@ public abstract class SentryPortableCameraButtonBase : TownOfUsRoleButton<Sentry
         Button?.usesRemainingSprite.gameObject.SetActive(true);
         var maxBattery = OptionGroupSingleton<SentryOptions>.Instance.PortableCamsBattery;
         var percent = maxBattery > 0f ? Mathf.Clamp(Mathf.RoundToInt((_availableCharge / maxBattery) * 100f), 0, 100) : 0;
-        Button!.usesRemainingText.text = percent + "%";
+        Button!.usesRemainingText.text = OptionGroupSingleton<SentryOptions>.Instance.InfiniteBattery ? "∞" : percent + "%";
 
         if (_securityMinigame == null && EffectActive)
         {
@@ -193,7 +193,7 @@ public abstract class SentryPortableCameraButtonBase : TownOfUsRoleButton<Sentry
 
     private void RefreshAbilityButton()
     {
-        if (_availableCharge > 0f && PlayerControl.LocalPlayer && !PlayerControl.LocalPlayer.AreCommsAffected())
+        if ((_availableCharge > 0f || OptionGroupSingleton<SentryOptions>.Instance.InfiniteBattery) && PlayerControl.LocalPlayer && !PlayerControl.LocalPlayer.AreCommsAffected())
         {
             Button?.SetEnabled();
             return;
@@ -240,8 +240,8 @@ public abstract class SentryPortableCameraButtonBase : TownOfUsRoleButton<Sentry
 
         if (_securityMinigame != null)
         {
-            _availableCharge -= Time.deltaTime;
-            if (_availableCharge <= 0f)
+            if(!OptionGroupSingleton<SentryOptions>.Instance.InfiniteBattery)_availableCharge -= Time.deltaTime;
+            if (!OptionGroupSingleton<SentryOptions>.Instance.InfiniteBattery && _availableCharge <= 0f)
             {
                 _availableCharge = 0f;
                 _securityMinigame.Close();
@@ -310,13 +310,13 @@ public abstract class SentryPortableCameraButtonBase : TownOfUsRoleButton<Sentry
             return false;
         }
 
-        return Timer <= 0 && !EffectActive && _availableCharge > 0f;
+        return Timer <= 0 && !EffectActive && (_availableCharge > 0f || options.InfiniteBattery);
     }
 
     protected override void OnClick()
     {
         var options = OptionGroupSingleton<SentryOptions>.Instance;
-        if (options.PortableCamsBattery <= 0)
+        if (!options.InfiniteBattery && options.PortableCamsBattery <= 0)
         {
             return;
         }
@@ -427,4 +427,10 @@ public abstract class SentryPortableCameraButtonBase : TownOfUsRoleButton<Sentry
         _availableCharge = 0f;
         _batteryInitialized = false;
     }
+
+    public static bool AllowsMovement=>_securityMinigame && Minigame.Instance==_securityMinigame &&
+        OptionGroupSingleton<SentryOptions>.Instance.CanMoveWhileViewingCameras &&
+        PlayerControl.LocalPlayer && !PlayerControl.LocalPlayer.HasDied() &&
+        PlayerControl.LocalPlayer.Data.Role is SentryRole && !MeetingHud.Instance;
+
 }

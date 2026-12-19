@@ -41,8 +41,8 @@ public sealed class SpectreRole(IntPtr cppPtr)
 
             if (!isSkipped)
             {
-                var deadNeutral = PlayerControl.AllPlayerControls.ToArray().Where(x =>
-                    x.Data.IsDead && x != exiled && !TouMarmo.Modules.Jester.JesterExileRuntime.HasWon(x) && x.GetRoleWhenAlive().IsNeutral() &&
+                var deadNeutral = basicGhosts.Where(x =>
+                    x && x.Data && !x.Data.Disconnected && x.Data.IsDead && x != exiled && x.Data.Role is not IGhostRole && !TouMarmo.Modules.Jester.JesterExileRuntime.HasWon(x) && x.GetRoleWhenAlive().IsNeutral() &&
                     !x.GetRoleWhenAlive().DidWin(GameOverReason.CrewmatesByVote) &&
                     x.CanGetGhostRole() &&
                     !x.HasModifier<AllianceGameModifier>() &&
@@ -248,7 +248,7 @@ public sealed class SpectreRole(IntPtr cppPtr)
     public override bool WinConditionMet()
     {
         return TouMarmo.Modules.Jester.JesterExileRuntime.EndsGame(Player) || OptionGroupSingleton<SpectreOptions>.Instance.SpectreWin is SpectreWinOptions.EndsGame &&
-               CompletedAllTasks;
+               Setup && !Caught && CompletedAllTasks;
     }
 
 
@@ -266,6 +266,7 @@ public sealed class SpectreRole(IntPtr cppPtr)
     public override void Initialize(PlayerControl player)
     {
         RoleBehaviourStubs.Initialize(this, player);
+        TouMarmo.Modules.LobbyMimic.GhostWearables.OnAssigned(player);
         if (!Player.HasModifier<BasicGhostModifier>())
         {
             Player.AddModifier<BasicGhostModifier>();
@@ -354,7 +355,7 @@ public sealed class SpectreRole(IntPtr cppPtr)
 
     private void UpdateTaskStage(bool silent, bool forceRecalculate)
     {
-        if (Caught || !Player)
+        if (Caught || !Setup || !Player)
         {
             return;
         }

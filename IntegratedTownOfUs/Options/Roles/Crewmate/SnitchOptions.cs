@@ -1,4 +1,4 @@
-﻿using MiraAPI.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.Attributes;
 using TownOfUs.Roles.Crewmate;
 
@@ -19,4 +19,12 @@ public sealed class SnitchOptions : AbstractRoleOptionGroup<SnitchRole>
 
     [ModdedNumberOption("TouOptionSnitchTasksRemainingWhenRevealed", 1, 3)]
     public float TaskRemainingWhenRevealed { get; set; } = 1;
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Protected Until Revealed")]
+    public bool ProtectedUntilRevealed {get;set;}=false;
+
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Show Protection Flash")]
+    public bool ShowProtectionFlash {get;set;}=true;
+
 }

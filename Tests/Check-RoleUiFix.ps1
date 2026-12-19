@@ -14,6 +14,7 @@ $m=Get-Content (Join-Path $Root 'Modules/Manipulator/ManipulatorRuntime.cs') -Ra
 $wait=(Method $m 'WaitForMenu(PlayerControl').Replace('private static','public static')
 $code=@'
 using System;using System.Linq;using System.Collections;using System.Collections.Generic;
+public static class EchoRuntime {public static void Record(object actor,object target){}}
 public class PlayerControl {public static PlayerControl LocalPlayer;public byte PlayerId;public bool Alive=true,Sweets=true,Impostor,CanMove=true;public float X;public bool IsImpostorAligned()=>Impostor;public float GetTruePosition()=>X;public static implicit operator bool(PlayerControl p)=>p!=null;}
 public static class Time {public static float time,unscaledTime;}
 public static class Vector2 {public static float Distance(float a,float b)=>Math.Abs(a-b);}

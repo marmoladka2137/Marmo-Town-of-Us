@@ -1,20 +1,19 @@
 # Marmo Town of Us
 
-**1.1.2 · Windows x64 · Among Us 2026.9.29 (19.0.0)**
+**1.1.3 · Windows x64 · Among Us 2026.9.29 (19.0.0)**
 
-### [Download MTOU 1.1.2](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.1.2/MTOU-Steam-1.1.2.zip)
+### [Download MTOU 1.1.3](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.1.3/MTOU-Steam-1.1.3.zip)
 
-[Release notes](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.2) · [Source code](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.1.2/MTOU-Source-1.1.2.zip) · [Discord](https://dc.gg/mtou)
+[Release notes](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.3) · [Source code](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.1.3/MTOU-Source-1.1.3.zip) · [Discord](https://dc.gg/mtou)
 
 Marmo Town of Us is a community mod based on Town of Us: Mira, with additional roles, modifiers and cosmetics. Everyone in a lobby needs the same MTOU build. ToU Mira is integrated: do not install a separate `TownOfUsMira.dll`.
 
-## What's new in 1.1.2
+## What's new in 1.1.3
 
-- **Pelican**, a Neutral Killing role with delayed Swallow and meeting eliminations.
-- **Swap**, a universal modifier that swaps two players' votes once per game.
-- **Mini Marmolada**, a new pet, and updated MTOU cosmetic pages.
-- Delayed Papetir body placement, Plumber vent alerts and configurable body arrows.
-- Fixes for Papetir curses, meeting cleanup, ability cooldowns, Freeplay modifier synchronization and mouse input.
+- New roles: **Cowboy**, **Dictator** and **Enigma**.
+- New modifiers: **Ballistic Shield**, **Self-Destruct**, **Silence** and **Echo**.
+- Added Troll Lobby, Sentry player cameras and Survivor team selection.
+- Fixed Draft picks, meeting vote handling and Papetir curse tracking.
 
 See the [changelog](CHANGELOG.md), [roles](ROLES.md) and [modifiers](MODIFIERS.md).
 
@@ -27,6 +26,7 @@ Extract the ZIP into a separate copy of your compatible Among Us installation, n
 
 | MTOU release | Among Us target | Integrated Town of Us: Mira base | Platform | Verification |
 |---|---|---|---|---|
+| [1.1.3](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.3) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; automated checks only; full multiplayer and Epic gameplay unverified |
 | [1.1.2](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.2) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; automated checks only; full multiplayer and Epic gameplay unverified |
 | [1.1.1](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.1) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; Epic gameplay and full multiplayer unverified |
 | [1.1.0 Beta](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.0-beta) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; Epic gameplay and full multiplayer unverified |

@@ -2118,4 +2118,9 @@ Quando a tua cota for alcançada, sais em vitória!</string>
   <string name="TouOptionChefArrowsToBodies">Mostrar Seta A Apontar Para Corpos Mortos</string>
   <string name="TouOptionChefArrowDelay">Atraso Da Seta De Um Corpo Morto</string>
   <string name="TouOptionChefArrowDuration">Duração Da Seta De Corpo Morto</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

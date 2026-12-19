@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3
+
+- New roles: **Cowboy**, **Dictator** and **Enigma**.
+- New modifiers: **Ballistic Shield**, **Self-Destruct**, **Silence** and **Echo**.
+- Added Troll Lobby, Sentry player cameras and Survivor team selection.
+- Fixed Draft picks, meeting vote handling and Papetir curse tracking.
+
 ## 1.1.2 — 2026-12-05
 
 - Added **Pelican (Neutral Killing)**: delayed Swallow, a configurable slowdown and meeting eliminations after reaching the round's swallow requirement.

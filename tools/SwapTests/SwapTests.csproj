@@ -4,5 +4,7 @@
     <Compile Include="../../Modifiers/SwapModifier.cs" Link="SwapModifier.cs"/>
     <Compile Include="../../Modules/Swap/SwapState.cs" Link="SwapState.cs"/>
     <Compile Include="../../IntegratedTownOfUs/Events/Crewmate/SwapperEvents.cs" Link="SwapperEvents.cs"/>
+    <Compile Include="../../Modules/DictatorVotes.cs" Link="DictatorVotes.cs"/>
   </ItemGroup>
 </Project>
+

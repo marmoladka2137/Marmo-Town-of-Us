@@ -21,10 +21,10 @@ namespace TownOfUs.Events.TouEvents{public class Placeholder{}}
 namespace TownOfUs.Utilities{public class Placeholder{}}
 namespace BepInEx.Logging{public class ManualLogSource{public void LogInfo(object msg){}public void LogWarning(object msg){}}public static class Logger{public static ManualLogSource CreateLogSource(string name)=>new();}}
 namespace TownOfUs.Networking {
- public enum MeetingCheck{Ignore}
+ public enum MeetingCheck{Ignore} public enum MeetingAnimation{PlayerNameplateAnimation}
  public static class Murder {
   public static int Calls;public static string? LastCause;
-  public static void RpcSpecialMurder(this PlayerControl owner,PlayerControl victim,MeetingCheck check,bool isIndirect,bool ignoreShield,bool resetKillTimer,bool createDeadBody,bool teleportMurderer,bool showKillAnim,string causeOfDeath){Calls++;LastCause=causeOfDeath;victim.Data.IsDead=true;PapetirRuntime.Murder(new(victim));PapetirRuntime.Death(new(victim));}
+  public static void RpcMeetingMurder(this PlayerControl owner,PlayerControl victim,MeetingAnimation animationType,string causeOfDeath){Calls++;LastCause=causeOfDeath;victim.Data.IsDead=true;PapetirRuntime.Murder(new(victim));PapetirRuntime.Death(new(victim));}
  }
 }
 namespace MiraAPI.Utilities {
@@ -49,7 +49,7 @@ namespace UnityEngine {
  }
 }
 public class NetworkedPlayerInfo:Obj{public byte PlayerId;public object Role=new();public bool IsDead,Disconnected;}
-public class DeadBody:Obj {public DeadBody(){gameObject.Owner=this;}public byte ParentId;public bool Reported;public string name="";public GameObject gameObject=new();public Transform transform=new();public Vector2 TruePosition=>transform.position;public Renderer[] bodyRenderers={new()};}
+public class DeadBody:Obj {public DeadBody(){gameObject.Owner=this;}public void OnClick(){if(PaperBodyClickPatch.Prefix(this)){Reported=true;PlayerControl.LocalPlayer.CmdReportDeadBody(new NetworkedPlayerInfo{PlayerId=ParentId});}}public byte ParentId;public bool Reported;public string name="";public GameObject gameObject=new();public Transform transform=new();public Vector2 TruePosition=>transform.position;public Renderer[] bodyRenderers={new()};}
 public class ShipStatus:Obj{public static ShipStatus Instance=new();}
 public class MeetingHud:Obj{public static MeetingHud? Instance;public byte reporterId;}
 public class GameManager:Obj{public static GameManager Instance=new();public DeadBody[] deadBodyPrefab={new()};}
@@ -76,3 +76,5 @@ namespace TouMarmo.Modules {
  public static class DelayedRoleActions{public const byte Paper=1;public static void Request(PlayerControl owner,byte kind,byte target,float delay){}}
 }
 namespace TouMarmo.Modules.Papetir{public static class PaperBodyAppearance{public static void Apply(DeadBody b){}}}
+
+public class MeetingRoomManager{public static MeetingRoomManager Instance=new();public void AssignSelf(PlayerControl source,NetworkedPlayerInfo target){}}public class HudManager{public static HudManager Instance=new();public void OpenMeetingRoom(PlayerControl p){}}

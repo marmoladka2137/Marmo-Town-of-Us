@@ -38,7 +38,7 @@ namespace TouMarmo.Modules{
  public static class AbilityLimits{public static int Count(float v)=>v<=0?int.MaxValue:(int)v;}
  public class Setting(float value){public float Value=value;}
  public class Options{public Setting Cooldown=new(30),ControlDuration=new(12),ControlUses=new(3),KillCooldown=new(5),KillsPerControl=new(1);}
- public class State{public bool Active,Paused,Automatic,Killed,AttackPending;public int Controls,Kills;public float ReadyAt,EndsAt=112,Remaining=8,KillAt;public Vector2 Position;}
+ public class State{public bool Active,Paused,Automatic,Killed,KillPermanentlyDisabled,AttackPending;public int Controls,Kills;public float ReadyAt,EndsAt=112,Remaining=8,KillAt;public Vector2 Position;}
  public static class NecromancerRuntime{
   public static Options Options=new();public static State State=new();public static int Requests,Stops,Moves,Attacks;public static DeadBody? Body=new();public static PlayerControl? Victim;
   public static State For(PlayerControl p)=>State;public static DeadBody? Nearest(PlayerControl p,bool automatic)=>Body;public static bool CanUse(PlayerControl p,DeadBody b,bool automatic)=>!State.Active&&Time.time>=State.ReadyAt;

@@ -14,14 +14,15 @@ public static class PelicanRuntime
  private static readonly Dictionary<byte,SwallowLedger> ledgers=new();
  private static readonly Dictionary<byte,float> ready=new();
  public static PelicanOptions Options=>OptionGroupSingleton<PelicanOptions>.Instance;
- public static int Required=>Math.Max(1,(int)Options.RequiredSwallows.Value);
+ public static int Required=>RequirementRules.BelowFive((int)Options.RequiredSwallows.Value,
+     DynamicRequirements.AliveNow(),Options.ReduceBelowFive.Value);
  private static SwallowLedger For(byte owner){if(!ledgers.TryGetValue(owner,out var l))ledgers[owner]=l=new();return l;}
  public static int Count(byte owner)=>ledgers.TryGetValue(owner,out var l)?l.Count:0;
  public static float Remaining(PlayerControl p)=>Mathf.Max(0,ready.GetValueOrDefault(p.PlayerId)-Time.time);
  // Target acquisition uses the ordinary game kill distance, not a role setting.
  public static float TargetRange=>TouMarmo.Modules.Manipulator.ManipulatorRuntime.Range;
  public static bool CanFinishSwallow(PlayerControl p,PlayerControl? target)=>MarmoSession.InRound&&!MeetingHud.Instance&&
-  MarmoSession.Alive(p)&&p.Data.Role is PelicanRole&&MarmoSession.Alive(target)&&target!=p&&!For(p.PlayerId).Contains(target!.PlayerId);
+  MarmoSession.Alive(p)&&p.Data.Role is PelicanRole&&MarmoSession.Alive(target)&&target!=p&&!AllianceCombatRuntime.Blocked(p,target)&&!For(p.PlayerId).Contains(target!.PlayerId);
  public static bool CanSwallow(PlayerControl p,PlayerControl? target)=>CanFinishSwallow(p,target)&&p.moveable&&!p.inVent&&Remaining(p)<=0&&
   !target!.inVent&&Vector2.Distance(p.GetTruePosition(),target.GetTruePosition())<=TargetRange&&FurasRuntime.ClearPath(p.GetTruePosition(),target.GetTruePosition());
  public static void ResetCooldown(PlayerControl p)=>ready[p.PlayerId]=Time.time+Options.SwallowCooldown.Value;
@@ -48,7 +49,7 @@ public static class PelicanRuntime
  {
   var p=MarmoSession.Player(owner);
   if(!host||!host.IsHost()||!MarmoSession.InRound||MeetingHud.Instance||!MarmoSession.Alive(p)||p!.Data.Role is not PelicanRole)return;
-  if(For(owner).Add(target))ResetCooldown(p);
+  if(For(owner).Add(target)){ EchoRuntime.Record(p,MarmoSession.Player(target)); ResetCooldown(p); }
  }
  [RegisterEvent(-100000)] public static void Meeting(StartMeetingEvent e)
  {

@@ -51,14 +51,41 @@ menu.Click(MeetingHud.Instance!.playerStates[2],MeetingHud.Instance);Check(swap.
   // Composition: Swapper (3,4), first modifier (2,3), second modifier (3,4).
   votes=Votes();SwapperEvents.ProcessVotesEventHandler(votes);Check(votes.Votes.Select(x=>x.Suspect).SequenceEqual(new byte[]{4,4,3,255}),"Swapper and multiple Swap modifiers compose deterministically");
   results=new(){Votes=votes.Votes.ToList()};SwapperEvents.PopulateResultsEventHandler(results);Check(results.Votes.Select(x=>x.Suspect).SequenceEqual(new byte[]{2,2,3,255}),"Animation uses inverse order for overlapping pairs");
-  CustomRoleUtils.Roles.Add(new ProsecutorRole{Player=PlayerControl.AllPlayerControls[6],HasProsecuted=true,ProsecuteVictim=2});votes=Votes();SwapperEvents.ProcessVotesEventHandler(votes);Check(votes.Votes[0].Suspect==2,"Prosecutor retains priority");
-  Setup();p=PlayerControl.AllPlayerControls[0];swap=Add(p);Choose(p,swap,2,3);TiebreakerEvents.TiebreakingVote=new(1,2);votes=Votes();SwapperEvents.ProcessVotesEventHandler(votes);Check(votes.Votes.Count==5&&votes.Votes.Last().Suspect==3,"Tiebreaker extra vote transformed once");
+  CustomRoleUtils.Roles.Add(new ProsecutorRole{Player=PlayerControl.AllPlayerControls[6],HasProsecuted=true,ProsecuteVictim=2});votes=Votes();votes.Votes=Enumerable.Repeat(new MiraAPI.Voting.CustomVote(6,2),5).ToList();SwapperEvents.ProcessVotesEventHandler(votes);Check(votes.Votes.Count==5 && votes.Votes.All(v=>v.Suspect==4 && v.Voter==6),"Swap preserves five prosecution votes");
+  Setup();p=PlayerControl.AllPlayerControls[0];swap=Add(p);Choose(p,swap,2,3);TiebreakerEvents.TiebreakingVote=new(1,2);votes=Votes();SwapperEvents.ProcessVotesEventHandler(votes);Check(TiebreakerEvents.TiebreakingVote==null&&votes.Votes.Count==5&&votes.Votes.Last().Suspect==3,"Tiebreaker extra vote transformed once");
   swap.OnDeactivate();Check(!swap.State.Committed&&swap.State.Used&&!MeetingMenu.Instances.Any(),"Removal after resolution cleans state without refunding used ability");
   Setup();p=PlayerControl.AllPlayerControls[0];swap=Add(p);Choose(p,swap,2,3);PlayerControl.AllPlayerControls[2].Data.Disconnected=true;votes=Votes();SwapperEvents.ProcessVotesEventHandler(votes);Check(votes.Votes[0].Suspect==2&&!swap.State.Used,"Disconnect invalidates pending pair without spending use");
+  var stolen=new TouMarmo.Modules.DictatorVotes();
+  Check(!stolen.Take(1,1,3),"Cannot self-steal");
+  Check(stolen.Take(1,0,3)&&!stolen.Take(1,0,3)&&stolen.Take(1,4,3)&&stolen.Take(1,5,3)&&!stolen.Take(1,6,3),"Unique steals and cap");
+  Check(stolen.SharesWin(true,id=>id==4)&&!stolen.SharesWin(false,id=>true)&&!stolen.SharesWin(true,id=>id==6),"Shared victory requires living owner and stolen winner");
+  for(byte dest=0;dest<32;dest++)
+  {
+      var ballots=new List<MiraAPI.Voting.CustomVote>{new(0,0),new(0,2),new(4,253),new(5,255),new(6,3)};
+      byte pick=dest==31?(byte)253:dest;
+      stolen.Redirect(1,new(){new(1,pick)},id=>id==5?null:ballots);
+      Check(ballots.Select(v=>v.Suspect).SequenceEqual(new byte[]{pick,pick,pick,255,3})&&ballots.Select(v=>v.Voter).SequenceEqual(new byte[]{0,0,4,5,6}),"Repeated meetings, Knight votes, skips and missing players");
+  }
+  var original=new List<MiraAPI.Voting.CustomVote>{new(0,2)};
+  stolen.Redirect(1,new(){new(1,254)},id=>original);
+  stolen.Redirect(1,new(),id=>original);
+  Check(original[0].Suspect==2,"Timeout or prosecution without owner vote keeps original target");
+  Setup();p=PlayerControl.AllPlayerControls[0];swap=Add(p);Choose(p,swap,2,3);
+  votes=Votes();votes.Votes[0]=new(0,4);
+  stolen.Redirect(1,votes.Votes,id=>votes.Votes);
+  SwapperEvents.ProcessVotesEventHandler(votes);
+  Check(votes.Votes[0].Suspect==3&&votes.Votes[1].Suspect==3&&votes.ExiledPlayer?.Object.PlayerId==3,"Redirect precedes Swap and changes exile");
+  Setup();p=PlayerControl.AllPlayerControls[0];swap=Add(p);Choose(p,swap,2,3);
+  votes=Votes();votes.Votes=new(){new(0,4),new(1,2),new(6,3),new(7,3)};
+  stolen.Redirect(1,votes.Votes,id=>votes.Votes);
+  TownOfUs.Events.Misc.KnightedEvents.ExtraKnightVotes.Add(votes.Votes[0]);
+  SwapperEvents.ProcessVotesEventHandler(votes);
+  Check(votes.Votes.Count==4 && votes.ExiledPlayer?.Object.PlayerId==3,"Hidden knight follows theft then swap without revealing bonus");
+  TownOfUs.Events.Misc.KnightedEvents.ExtraKnightVotes.Clear();
   // Two independent replicas receive the same reliable RPC payload.
   Setup();p=PlayerControl.AllPlayerControls[0];var host=Add(p);Choose(p,host,2,3);var client=new SwapModifier{Player=p};p.Mods[typeof(SwapModifier)]=client;client.OnMeetingStart();Choose(p,client,2,3);Check(host.State.Used==client.State.Used&&host.State.First==client.State.First&&host.State.Second==client.State.Second,"Host and client RPC replicas agree on pair and consumed use");
   Setup();p=PlayerControl.AllPlayerControls[0];swap=Add(p);Choose(p,swap,2,255);SwapperEvents.ProcessVotesEventHandler(Votes());SwapperEvents.VotingCompleteEventHandler(new());Check(!swap.State.Used,"Incomplete pair costs nothing");swap.OnMeetingStart();Check(!swap.State.Used&&MeetingMenu.Instances.Any(),"Unused modifier remains available next meeting");
-  Setup();p=PlayerControl.AllPlayerControls[0];swap=Add(p);Choose(p,swap,2,3);CustomRoleUtils.Roles.Add(new ProsecutorRole{Player=PlayerControl.AllPlayerControls[6],HasProsecuted=true,ProsecuteVictim=2});SwapperEvents.ProcessVotesEventHandler(Votes());Check(!swap.State.Used,"Prosecutor cancelled swap does not spend use");
+  Setup();p=PlayerControl.AllPlayerControls[0];swap=Add(p);Choose(p,swap,2,3);CustomRoleUtils.Roles.Add(new ProsecutorRole{Player=PlayerControl.AllPlayerControls[6],HasProsecuted=true,ProsecuteVictim=2});SwapperEvents.ProcessVotesEventHandler(Votes());Check(swap.State.Used,"Applied prosecution swap spends one use");
   Setup();p=PlayerControl.AllPlayerControls[0];swap=Add(p);Choose(p,swap,2,3);PlayerControl.AllPlayerControls[2].Data.IsDead=true;SwapperEvents.ProcessVotesEventHandler(Votes());Check(!swap.State.Used,"Target killed during meeting costs no use");
   Setup();p=PlayerControl.AllPlayerControls[0];swap=Add(p);SwapModifier.RpcApplied(PlayerControl.AllPlayerControls[1],p,swap.MeetingNumber,2,3);Check(!swap.State.Used,"Non-host cannot confirm consumption");SwapModifier.RpcApplied(p,p,swap.MeetingNumber-1,2,3);Check(!swap.State.Used,"Stale host completion ignored");
   SwapModifier.RpcApplied(p,p,swap.MeetingNumber,2,3);Check(swap.State.Used&&swap.State.First==2&&swap.State.Second==3,"Host canonical pair can arrive before selection broadcast");Choose(p,swap,4,5);Check(swap.State.First==2&&swap.State.Second==3,"Late selection cannot overwrite applied pair");SwapModifier.RpcApplied(p,p,swap.MeetingNumber,4,5);Check(swap.State.First==2&&swap.State.Second==3,"Duplicate completion cannot change consumed pair");
@@ -67,3 +94,5 @@ menu.Click(MeetingHud.Instance!.playerStates[2],MeetingHud.Instance);Check(swap.
   Console.WriteLine($"PASS {checks} checks against production Swap modifier, state and Swapper vote handlers; game API doubles, no live multiplayer test.");
  }
 }
+
+

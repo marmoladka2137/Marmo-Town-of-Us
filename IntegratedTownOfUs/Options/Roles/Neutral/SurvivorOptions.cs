@@ -10,17 +10,17 @@ public sealed class SurvivorOptions : AbstractRoleOptionGroup<SurvivorRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Survivor", "Survivor");
 
-    [ModdedNumberOption("TouOptionSurvivorVestCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]
-    public float VestCooldown { get; set; } = 25f;
+    [ModdedNumberOption("Check Cooldown", 5f, 60f, 2.5f, MiraNumberSuffixes.Seconds)]
+    public float CheckCooldown { get; set; } = 25f;
 
-    [ModdedNumberOption("TouOptionSurvivorVestDuration", 5f, 15f, 1f, MiraNumberSuffixes.Seconds)]
-    public float VestDuration { get; set; } = 10f;
+    [ModdedNumberOption("Checks Per Round", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
+    public float ChecksPerRound { get; set; } = 1f;
 
-    [ModdedNumberOption("TouOptionSurvivorMaxVests", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
-    public float MaxVests { get; set; } = 10f;
+    [ModdedToggleOption("Can Join Impostors")]
+    public bool CanJoinImpostors { get; set; } = true;
 
-    [ModdedToggleOption("TouOptionSurvivorGetMoreUsesFromCompletingTasks")]
-    public bool TaskUses { get; set; } = false;
+    [ModdedToggleOption("Can Join Neutrals")]
+    public bool CanJoinNeutrals { get; set; } = true;
 
     [ModdedToggleOption("TouOptionSurvivorScatterEnabled")]
     public bool ScatterOn { get; set; } = false;

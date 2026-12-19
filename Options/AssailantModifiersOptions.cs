@@ -15,5 +15,13 @@ public ModdedNumberOption Amount { get; } = new("Triple Shot Maximum Players", 1
 
     public ModdedToggleOption Neutrals { get; } = new("Triple Shot For Neutrals", true);
 
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Double Shot Can Be Guessed")]
+    public bool DoubleShotGuessable {get;set;}=true;
+
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Triple Shot Can Be Guessed")]
+    public bool TripleShotGuessable {get;set;}=true;
+
 }
 

@@ -893,9 +893,9 @@
   <string name="TownOfUsMira.Role.Spectre.WikiDescription">幻影是一名中立幽灵型职业，只要在被存活玩家点击之前完成所有任务即可获胜。</string>
   <string name="TouOptionSpectreTasksLeftClickable">可点击前剩余任务数</string>
   <string name="TouOptionSpectreWin">幻影胜利效果</string>
-  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">不择手段活下去。</string>
-  <string name="TownOfUsMira.Role.Survivor.TabDescription">活到最后即可与任意阵营一同获胜。</string>
-  <string name="TownOfUsMira.Role.Survivor.WikiDescription">幸存者是一名中立友善型职业，只需要活到游戏结束即可获胜。</string>
+  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Find a team and survive.</string>
+  <string name="TownOfUsMira.Role.Survivor.TabDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
+  <string name="TownOfUsMira.Role.Survivor.WikiDescription">Check players, learn their alignment at meetings, and join an eligible team.</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard">防弹衣</string>
   <string name="TownOfUsMira.Role.SurvivorSafeguard.WikiDescription">穿上防弹衣保护自己免受攻击。</string>
   <string name="TouOptionSurvivorVestCooldown">防弹衣冷却</string>
@@ -3005,4 +3005,9 @@
   <string name="TouOptionGhostwalkerVentSpawnEnumCrewmates">船员</string>
   <string name="TouOptionGhostwalkerVentSpawnEnumEvils">邪恶</string>
   <string name="TouOptionGhostwalkerVentSpawnEnumAll">全部</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

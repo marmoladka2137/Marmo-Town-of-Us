@@ -495,6 +495,7 @@ public static class CustomTouMurderRpcs
         var murderResultFlags = didSucceed ? MurderResultFlags.Succeeded : MurderResultFlags.FailedError;
 
         var beforeMurderEvent = new BeforeMurderEvent(source, target, true, ignoreShield, MeetingCheck.OutsideMeeting);
+        if(AllianceCombatRuntime.Blocked(framed,target))beforeMurderEvent.Cancel();
         ProtectionRuntime.Prepare(beforeMurderEvent, didSucceed, MeetingCheck.OutsideMeeting);
         MiraEventManager.InvokeEvent(beforeMurderEvent);
         var defenseFlag = beforeMurderEvent.IgnoreDefense;
@@ -1140,9 +1141,10 @@ public static class CustomTouMurderRpcs
             beforeMurderEvent.Cancel();
         }
 
+        var doctorShieldBlocked = DoctorRuntime.BlockMeetingAttack(beforeMurderEvent, causeOfDeath);
         if (beforeMurderEvent.IsCancelled)
         {
-            murderResultFlags = MurderResultFlags.FailedError;
+            murderResultFlags = doctorShieldBlocked ? MurderResultFlags.FailedProtected : MurderResultFlags.FailedError;
         }
 
         if (beforeMurderEvent.IsCancelled && source.AmOwner)
@@ -1200,6 +1202,7 @@ public static class CustomTouMurderRpcs
 
         var murderResultFlags2 = MurderResultFlags.DecisionByHost | murderResultFlags;
 
+        DoctorRuntime.ConsumeBlockedMeetingShot(source, murderResultFlags2, causeOfDeath);
         if (murderResultFlags2.HasFlag(MurderResultFlags.Succeeded) &&
             murderResultFlags2.HasFlag(MurderResultFlags.DecisionByHost))
         {

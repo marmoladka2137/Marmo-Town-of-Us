@@ -51,6 +51,7 @@ public sealed class SeerRevealButton : TownOfUsRoleButton<SeerRole, PlayerContro
         }
 
         RevealAlliance(Target);
+        EchoRuntime.LocalAction(Target);
         Role.UsedThisRound = true;
         TouAudio.PlaySound(TouAudio.QuestionSound);
 
@@ -208,7 +209,7 @@ public sealed class SeerRevealButton : TownOfUsRoleButton<SeerRole, PlayerContro
     public static bool IsEvil(PlayerControl target)
     {
         var options = OptionGroupSingleton<SeerOptions>.Instance;
-        return ((target.Is(RoleAlignment.CrewmateKilling) && options.ShowCrewmateKillingAsRed.Value) ||
+        return (target.HasEvilCrewAlliance() || (target.Is(RoleAlignment.CrewmateKilling) && options.ShowCrewmateKillingAsRed.Value) ||
                 (target.Is(RoleAlignment.NeutralBenign) && options.ShowNeutralBenignAsRed.Value) ||
                 (target.Is(RoleAlignment.NeutralEvil) && options.ShowNeutralEvilAsRed.Value) ||
                 (target.Is(RoleAlignment.NeutralKilling) && options.ShowNeutralKillingAsRed.Value) ||

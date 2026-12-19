@@ -49,14 +49,14 @@ namespace TownOfUs.Networking {
 }
 namespace TouMarmo.Options {
  public class Setting(float v){public float Value=v;}
- public class PelicanOptions {public Setting RequiredSwallows=new(4),SwallowCooldown=new(25),SwallowDelay=new(3),SwallowedSpeed=new(.85f);}
+ public class Toggle(bool value){public bool Value=value;} public class PelicanOptions {public Toggle ReduceBelowFive=new(false); public Setting RequiredSwallows=new(4),SwallowCooldown=new(25),SwallowDelay=new(3),SwallowedSpeed=new(.85f);}
 }
 namespace TouMarmo.Roles {
  public class PelicanRole:RoleBehaviour{}public class PapetirRole:RoleBehaviour{}public class BanditRole:RoleBehaviour{}public class DoctorRole:RoleBehaviour{}public class ExorcistRole:RoleBehaviour{}public class FurasRole:RoleBehaviour{}public class NecromancerRole:RoleBehaviour{}public class SweetsRole:RoleBehaviour{}public class GravediggerRole:RoleBehaviour{}public class ManipulatorRole:RoleBehaviour{}public class ComposterRole:RoleBehaviour{}
 }
 namespace TownOfUs.Roles.Crewmate {public class PlumberRole:RoleBehaviour{}}
 namespace TouMarmo.Modules {
- public static class MarmoSession {
+ public static class DynamicRequirements {public static int AliveNow()=>PlayerControl.AllPlayerControls.Count(MarmoSession.Alive);} public static class MarmoSession {
   public static bool IsHost=true,InRound=true;
   public static PlayerControl? Player(byte id)=>PlayerControl.AllPlayerControls.Find(p=>p.PlayerId==id);
   public static bool Alive(PlayerControl? p)=>p!=null&&!p.Dead&&!p.Data.Disconnected;

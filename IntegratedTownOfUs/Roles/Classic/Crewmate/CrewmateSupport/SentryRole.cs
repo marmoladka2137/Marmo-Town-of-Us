@@ -31,6 +31,7 @@ public sealed class SentryRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
         {
             var abilities = new List<CustomButtonWikiDescription>
             {
+                new("Player Camera", "Attach an invisible camera to a nearby player. Use View Players to switch between cameras. Each camera periodically loses its signal. All player cameras are removed after a meeting.", TouCrewAssets.DeployCamSprite),
                 new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}PlaceCamera", "Deploy"),
                     MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}PlaceCamera.WikiDescription"),
                     TouCrewAssets.DeployCamSprite),
@@ -50,6 +51,7 @@ public sealed class SentryRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
         {
             var abilities = new List<AdvancedWikiAbilityDescription>
             {
+                new("Player Camera", MiraLocaleManager.Get("MiraApi.AbilityType.Basic"), "Attach an invisible camera to a nearby player. View Players switches between feeds with independent signal loss. Cameras and mounting uses reset after meetings.", TouCrewAssets.DeployCamSprite),
                 new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}PlaceCamera", "Deploy"),
                     MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
                     MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}PlaceCamera.WikiDescription"),
@@ -107,6 +109,7 @@ public sealed class SentryRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
     {
         var stringB = ITownOfUsRole.SetNewTabText(this);
         var opts = OptionGroupSingleton<SentryOptions>.Instance;
+        stringB.AppendLine("<size=60%><color=#BFBFBF>Attach Player Cameras to nearby players, then use View Players to observe them.</color></size>");
         var mapId = MiscUtils.GetCurrentMap;
         var mapWithoutCameras = SentryCameraUtilities.IsMapWithoutCameras(mapId);
         var portableImmediate = opts.PortableCamerasMode is SentryPortableCamerasMode.Immediately ||
@@ -222,6 +225,7 @@ public sealed class SentryRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
 
     public override void Deinitialize(PlayerControl targetPlayer)
     {
+        TouMarmo.Modules.Sentry.PlayerCameraRuntime.Remove(targetPlayer.PlayerId);
         RoleBehaviourStubs.Deinitialize(this, targetPlayer);
         FutureCameras.Clear();
     }
@@ -247,6 +251,7 @@ public sealed class SentryRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
 
     public static void ClearAll()
     {
+        TouMarmo.Modules.Sentry.PlayerCameraRuntime.Clear();
         SentryCameraUtilities.ClearAllCameras();
     }
 

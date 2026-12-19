@@ -32,4 +32,8 @@ public sealed class OverclockerOptions : AbstractTouModifierOptionGroup<Overcloc
     public ModdedNumberOption UnderclockMultiplier { get; set; } =
         new("TouOptionOverclockerUnderclockMultiplier", 0.5f, 0.2f, 0.9f, 0.1f,
             MiraNumberSuffixes.Multiplier, "0.00");
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Can Be Guessed")]
+    public bool CanBeGuessed {get;set;}=true;
+
 }

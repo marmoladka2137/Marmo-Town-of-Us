@@ -1,5 +1,3 @@
-// MTOU publication snapshot prepared 2026-11-17.
-// Modified relative to TOU Mira b56f24a0; original credits retained. See SOURCE_PROVENANCE.md.
 using Hazel;
 using Reactor.Networking.Attributes;
 using Reactor.Networking.Rpc;
@@ -19,6 +17,7 @@ public static class DraftRpcs
     [MethodRpc((uint)TownOfUsRpc.DraftSubmitPick)]
     public static void RpcSubmitPick(PlayerControl sender, int index, int roleId, int turn)
     {
+        if (!DraftManager.IsDraftActive || turn != DraftManager.CurrentTurnNumber) return;
         if (!AmongUsClient.Instance.AmHost) return;
         if (sender == null) return;
         if (index < byte.MinValue || index > byte.MaxValue ||
@@ -29,15 +28,12 @@ public static class DraftRpcs
             return;
         }
 
-        if (turn != DraftManager.CurrentTurnNumber) return;
         DraftManager.SubmitPick(sender.PlayerId, (byte)index, (ushort)roleId);
     }
 
     [MethodRpc((uint)TownOfUsRpc.DraftStart)]
     public static void RpcStartDraft(PlayerControl sender, int totalSlots)
     {
-        if (!sender || !sender.IsHost()) return;
-        TouMarmo.Modules.DraftSafety.DraftUiState.Capture();
         HudManagerPatches.ResetZoom();
         DraftManager.IsDraftActive = true;
         DraftAudio.PlayDraftStart();
@@ -49,7 +45,6 @@ public static class DraftRpcs
     [MethodRpc((uint)TownOfUsRpc.DraftSlotNotify)]
     public static void RpcSlotNotify(PlayerControl sender, byte playerId, int slotNumber)
     {
-        if (!sender || !sender.IsHost()) return;
         var state = DraftManager.GetStateForPlayer(playerId);
         if (state == null)
         {
@@ -65,11 +60,10 @@ public static class DraftRpcs
     }
 
     [MethodRpc((uint)TownOfUsRpc.DraftPickerReady)]
-    public static void RpcPickerReady(PlayerControl sender, int turn)
+    public static void RpcPickerReady(PlayerControl sender)
     {
         if (!AmongUsClient.Instance.AmHost) return;
         if (sender == null) return;
-        if (turn != DraftManager.CurrentTurnNumber) return;
         DraftManager.NotifyPickerReady(sender.PlayerId);
     }
 
@@ -93,7 +87,6 @@ public static class DraftRpcs
     [MethodRpc((uint)TownOfUsRpc.DraftCancel)]
     public static void RpcCancelDraft(PlayerControl sender)
     {
-        if (!sender || !sender.IsHost()) return;
         DraftManager.Reset(cancelledBeforeCompletion: true);
         DraftScreenController.Hide();
         DraftCancelButton.Hide();
@@ -102,14 +95,12 @@ public static class DraftRpcs
     [MethodRpc((uint)TownOfUsRpc.DraftEnd)]
     public static void RpcEndDraft(PlayerControl sender)
     {
-        if (!sender || !sender.IsHost()) return;
         RpcCancelDraft(sender);
     }
 
     [MethodRpc((uint)TownOfUsRpc.DraftCreateNotif)]
     public static void RpcCreateNotif(PlayerControl sender, string message)
     {
-        if (!sender || !sender.IsHost()) return;
         if (string.IsNullOrEmpty(message)) return;
         var notif = Helpers.CreateAndShowNotification(message, Color.white,
             new Vector3(0f, 1f, -20f), spr: TouAssets.IconDraftMode.LoadAsset());
@@ -119,7 +110,6 @@ public static class DraftRpcs
     [MethodRpc((uint)TownOfUsRpc.DraftBroadcastRecap)]
     public static void RpcBroadcastRecap(PlayerControl sender, string recapData)
     {
-        if (!sender || !sender.IsHost()) return;
 
         var mode = DraftRecapMode.Nothing;
         var entries = new List<(int slot, string label, string colorHex)>();
@@ -223,10 +213,9 @@ public sealed class DraftAnnounceTurnRpc(TouMarmo.TouMarmoPlugin plugin, uint id
 
     public override void Handle(PlayerControl innerNetObject, DraftTurnAnnouncement? data)
     {
-        if (data == null || !innerNetObject || !innerNetObject.IsHost() || !DraftManager.IsDraftActive || !LobbyBehaviour.Instance) return;
+        if (data == null || !innerNetObject || !innerNetObject.IsHost() || !DraftManager.IsDraftActive ||
+            data.TurnNumber < DraftManager.CurrentTurnNumber) return;
 
-
-        if (data.TurnNumber < DraftManager.CurrentTurnNumber) return;
         DraftManager.SetClientTurn(data.TurnNumber, data.Slot);
 
         var offeredList = data.RoleIds;
@@ -306,11 +295,16 @@ public sealed class DraftPickConfirmedRpc(TouMarmo.TouMarmoPlugin plugin, uint i
 
     public override void Handle(PlayerControl innerNetObject, DraftPickConfirmedData? data)
     {
-        if (data == null || !innerNetObject || !innerNetObject.IsHost() || !DraftManager.IsDraftActive || !LobbyBehaviour.Instance) return;
+        if (data == null || !innerNetObject || innerNetObject.OwnerId != AmongUsClient.Instance.HostId) return;
 
         if (!AmongUsClient.Instance.AmHost)
         {
             var existing = DraftManager.GetStateForSlot(data.Slot);
+            // The public privacy notification follows the targeted real pick.
+            // It confirms completion, never replaces the picker's known role.
+            if (TouMarmo.Modules.TrollLobby.TrollDraftRules.KeepKnownPick(
+                OptionGroupSingleton<RoleOptions>.Instance.DraftSidebarDisplay.Value == DraftRecapMode.Nothing,
+                data.RoleId, existing?.HasPicked == true, existing?.ChosenRoleId ?? 0)) return;
             if (existing != null && existing.HasPicked && existing.ChosenRoleId != 0 && existing.ChosenRoleId != data.RoleId)
             {
                 existing.HasPicked = false;
@@ -321,7 +315,7 @@ public sealed class DraftPickConfirmedRpc(TouMarmo.TouMarmoPlugin plugin, uint i
         DraftManager.ConfirmPick(data.Slot, data.RoleId);
 
         var localSlot = DraftManager.GetSlotForPlayer(PlayerControl.LocalPlayer.PlayerId);
-        if (data.Slot == localSlot)
+        if (data.Slot == localSlot && data.RoleId != 0)
         {
             DraftScreenController.Hide();
             DraftScreenController.ShowFinalPickNotification(data.RoleId);
@@ -434,7 +428,7 @@ public static class DraftNetworkHelper
         if (AmongUsClient.Instance.AmHost)
             DraftManager.NotifyPickerReady(PlayerControl.LocalPlayer.PlayerId);
         else
-            DraftRpcs.RpcPickerReady(PlayerControl.LocalPlayer, DraftManager.CurrentTurnNumber);
+            DraftRpcs.RpcPickerReady(PlayerControl.LocalPlayer);
     }
 
     public static void RequestShuffle()

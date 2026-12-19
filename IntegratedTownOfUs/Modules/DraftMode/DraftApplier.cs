@@ -12,7 +12,11 @@ namespace TownOfUs.Modules.DraftMode
         public static void StorePendingDraftStates(IReadOnlyList<DraftSlotState> slotStates)
         {
             if (slotStates == null) return;
-            PendingDraftStates = slotStates.Where(s => s.HasPicked).Select(s => new DraftSlotState { PlayerId=s.PlayerId, SlotNumber=s.SlotNumber, ChosenRoleId=s.ChosenRoleId, HasPicked=true, ForcedRoleName=s.ForcedRoleName }).ToList();
+            PendingDraftStates = slotStates.Select(s => new DraftSlotState
+            {
+                PlayerId = s.PlayerId, SlotNumber = s.SlotNumber, ChosenRoleId = s.ChosenRoleId,
+                ForcedRoleName = s.ForcedRoleName, HasPicked = s.HasPicked
+            }).ToList();
         }
 
         public static void ApplyDraftResults(IReadOnlyList<DraftSlotState> slotStates)
@@ -51,7 +55,10 @@ namespace TownOfUs.Modules.DraftMode
             }
 
 
-            player.RpcSetRole((RoleTypes)roleId);
+            if (TouMarmo.Modules.TrollLobby.TrollRuntime.Host)
+                TouMarmo.Modules.TrollLobby.TrollRuntime.Assign(player, (RoleTypes)roleId);
+            else
+                player.RpcSetRole((RoleTypes)roleId, true);
         }
     }
 }

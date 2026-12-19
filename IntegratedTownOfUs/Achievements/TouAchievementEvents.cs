@@ -1625,6 +1625,7 @@ public static class TouAchievementEvents
 
     private static bool IsEvil(PlayerControl player)
     {
+        if (player.HasEvilCrewAlliance()) return true;
         return player.IsImpostor() || player.Is(RoleAlignment.NeutralKilling) || player.Is(RoleAlignment.NeutralEvil);
     }
 

@@ -255,7 +255,7 @@ Wenn deine Quote gefütteret ist hast du gewonnen!</string>
   <string name="TownOfUsMira.Role.Vampire.IntroBlurb">Konvertiere Die Besatzung und töte den Rest</string>
   <string name="TownOfUsMira.Role.Vampire.TabDescription">Beiße andere Spieler um sie zu konvertiren oder zu töten</string>
   <string name="TownOfUsMira.Role.Survivor">Überlebender</string>
-  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Tue was auch immer es brauch um am leben zu bleiben</string>
+  <string name="TownOfUsMira.Role.Survivor.IntroBlurb">Find a team and survive.</string>
   <string name="TownOfUsMira.Role.Eclipsal">Verfinsterer</string>
   <string name="TownOfUsMira.Role.Grenadier">Grenadier</string>
   <string name="TownOfUsMira.Role.Bomber">Bombenleger</string>
@@ -949,4 +949,9 @@ Fake-Aufgaben:</string>
   <string name="TownOfUsMira.BetterMaps.Option.DoorsEnumSubmerged">Submerged</string>
   <string name="ShowChatNotifsInGame">Chatbenachrichtigungen Während Des Spiels Anzeigen</string>
   <string name="ProsecutorProsToggling">Bestrafung Benötigt Bestätigung</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

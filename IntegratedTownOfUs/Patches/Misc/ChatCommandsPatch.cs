@@ -94,7 +94,9 @@ public static class ChatPatches
             infoCommandList = infoCommandList.AddRangeToArray(MiraLocaleManager.Get(MiraLanguage.English, "InfoCommandList").Split(":"));
         }
 
+        if (TouMarmo.Modules.TrollLobby.TrollCommands.Handle(__instance, textRegular)) return false;
         if (TouMarmo.Modules.LobbyMimic.MimicCommands.Handle(__instance, textRegular)) return false;
+        if (TouMarmo.Modules.Settings.RoleEnableCommands.Handle(__instance, textRegular)) return false;
 
         var spaceLess = text.Replace(" ", string.Empty);
         if (specCommandList.Any(x => spaceLess.StartsWith($"/{x}", StringComparison.OrdinalIgnoreCase)))
@@ -748,7 +750,10 @@ public static class ChatPatches
             return false;
         }
 
-        if (TeamChatPatches.TeamChatActive && !PlayerControl.LocalPlayer.HasDied() && TeamChatPatches.TeamChatManager.SendMessage(textRegular))
+        // Never fall through to a public message if the bond ends while typing.
+        if (TeamChatPatches.TeamChatActive &&
+            ((!PlayerControl.LocalPlayer.HasDied() && TeamChatPatches.TeamChatManager.SendMessage(textRegular)) ||
+             PlayerControl.LocalPlayer.Data.Role is SoulguardRole))
         {
             __instance.freeChatField.Clear();
             __instance.quickChatMenu.Clear();
@@ -920,3 +925,4 @@ public static class ChatPatches
         chat.UpdateChatMode();
     }
 }
+

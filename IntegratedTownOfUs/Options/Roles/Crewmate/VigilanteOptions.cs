@@ -72,4 +72,8 @@ public sealed class VigilanteOptions : AbstractRoleOptionGroup<VigilanteRole>, I
             { $"{title}: {string.Join(", ", names)}" };
         return newArray2;
     }
+
+    [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Infinite Safe Shots")]
+    public bool InfiniteSafeShots {get;set;}=false;
+
 }

@@ -39,6 +39,7 @@ public sealed class DoomsayerObserveButton : TownOfUsRoleButton<DoomsayerRole, P
             .Do(x => x.RemoveModifier<DoomsayerObservedModifier>());
 
         Target.AddModifier<DoomsayerObservedModifier>();
+        EchoRuntime.LocalAction(Target);
 
         var notif1 = Helpers.CreateAndShowNotification(
             MiraLocaleManager.Get("TownOfUsMira.Role.DoomsayerObserveNotif").Replace("<player>", $"{TownOfUsColors.Doomsayer.ToTextColor()}{Target.Data.PlayerName}</color>"),

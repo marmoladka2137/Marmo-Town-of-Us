@@ -110,6 +110,7 @@ public static class SweetsRuntime
         if (!IsSweets(sweets) || !MarmoSession.Alive(target)) return;
         if (target.IsImpostorAligned()) return;
         if (!cycle.Flowers.Add(target.PlayerId)) return;
+        EchoRuntime.Record(sweets,target);
         cycle.FlowersGiven++;
         cycle.ReadyAt = Time.time + Options.FlowerCooldown.Value;
         BigBrainRuntime.Record(sweets, target, false);

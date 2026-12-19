@@ -21,19 +21,7 @@ public static class MarmoEvents
     [RegisterEvent(1100)]
     public static void KemadaVote(BeforeVoteEvent @event)
     {
-        if (@event.IsCancelled || !@event.Player.HasModifier<KemadaModifier>() || @event.Player.HasDied())
-        {
-            return;
-        }
-
-        var candidates = PlayerControl.AllPlayerControls.ToArray()
-            .Where(p => !p.HasDied() && !p.Data.Disconnected && p != @event.Player)
-            .ToArray();
-        var selected = candidates.Length > 0
-            ? candidates[System.Random.Shared.Next(candidates.Length)].PlayerId
-            : (byte)253;
-        VotingUtils.RpcCastVote(@event.Player, @event.Player.PlayerId, selected);
-        @event.Cancel();
+        TouMarmo.Modules.KemadaVoting.Handle(@event);
     }
 
     [RegisterEvent(1100)]

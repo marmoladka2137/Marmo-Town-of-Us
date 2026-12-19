@@ -6,4 +6,4 @@
 <Compile Include="../../Modules/Cosmetics/MtouHeadWardrobe.cs" Link="MtouHeadWardrobe.cs"/>
 <Compile Include="../../Modules/Cosmetics/MtouPetWardrobe.cs" Link="MtouPetWardrobe.cs"/>
 <Compile Include="../../Modules/Cosmetics/MiniMarmoladaLayout.cs" Link="MiniMarmoladaLayout.cs"/>
-</ItemGroup></Project>
+<Compile Include="../../Modules/RequirementRules.cs"/></ItemGroup></Project>

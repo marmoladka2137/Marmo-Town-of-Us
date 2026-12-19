@@ -1,4 +1,4 @@
-﻿using MiraAPI.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using TownOfUs.Modifiers;
 using TownOfUs.Modifiers.Crewmate;
@@ -185,6 +185,13 @@ public static class PlayerRoleTextExtensions
         var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
         var isDead = visibility is DataVisibility.Show || PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow && !hidden;
 
+        // Normal living players have Hidden role visibility outside meetings.
+        // This is the guard's own target. Sight and comms still hide the name.
+        if (DirtekChat.ShowMarker(player))
+        {
+            name += "<color=#65E6B3> ★</color>";
+        }
+
         if (player.Data != null && !player.Data.Disconnected &&
             ((player.HasModifier(GuardianAngelPredicate) &&
               PlayerControl.LocalPlayer.IsRole<FairyRole>())
@@ -359,3 +366,4 @@ public enum DataVisibility
     Dependent,
     Show
 }
+

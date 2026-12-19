@@ -1357,4 +1357,9 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionComposterSeesTrapMarkers">Composter widzi znaczniki pułapek</string>
   <string name="TouOptionComposterTrapsWorkAfterDeath">Pułapki działają po śmierci Compostera</string>
   <string name="DiedToComposterTrap">Skompostowany</string>
+  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
+  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
+  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>

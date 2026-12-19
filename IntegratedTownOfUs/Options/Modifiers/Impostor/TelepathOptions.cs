@@ -42,4 +42,8 @@ public sealed class TelepathOptions : AbstractTouModifierOptionGroup<TelepathMod
 
     [ModdedToggleOption("TouOptionTelepathKnowFailedGuess")]
     public bool KnowFailedGuess { get; set; } = true;
+
+    [MiraAPI.GameOptions.Attributes.ModdedNumberOption("Kill Cooldown Reduction",0f,60f,1f,MiraAPI.Utilities.MiraNumberSuffixes.Seconds)]
+    public float KillCooldownReduction {get;set;}=5f;
+
 }
