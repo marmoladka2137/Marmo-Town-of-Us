@@ -1,0 +1,23 @@
+name: Publish bilingual MTOU beta changelog
+on:
+  push:
+    branches: [bilingual-beta114-changelog]
+permissions:
+  contents: write
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: staging
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 542760cacb583236735ce8299202341db0417691
+          path: target
+      - name: Edit bilingual release notes
+        working-directory: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ../staging/edit.py
