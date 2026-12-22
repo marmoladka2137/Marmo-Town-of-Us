@@ -7,9 +7,15 @@ namespace TouMarmo.Options;
 
 public sealed class UniversalModifiersOptions : AbstractOptionGroup
 {
-    public override string GroupName => "Universal Modifiers";
+    public override string GroupName => "Universal Modifiers — MTOU";
+    public override Func<bool> GroupVisible => () => TownOfUs.Options.RoleOptions.GetIsClassicRoleAssignment();
     public override MenuCategory ParentMenu => MenuCategory.Modifiers;
-    public override uint GroupPriority => 1;
+    public override uint GroupPriority => TouMarmo.Modules.Settings.ModifierMenuOrder.UniversalMarmo;
+
+    public ModdedNumberOption OvertimeChance { get; } = new("Overtime Chance", 0, 0, 100, 5, "#", "#", MiraNumberSuffixes.Percent, null, halfIncrements: false);
+    public ModdedNumberOption OvertimeAmount { get; } = new("Overtime Amount", 1, 0, 15, 1, "#", "#", MiraNumberSuffixes.None, "0", halfIncrements: true);
+    public ModdedNumberOption OvertimePerMeeting { get; } = new("Overtime Reduction Per Meeting", 5, 1, 25, 1, "#", "#", MiraNumberSuffixes.Percent, "0", halfIncrements: false);
+    public ModdedNumberOption OvertimeMaximum { get; } = new("Overtime Maximum Reduction", 30, 5, 90, 5, "#", "#", MiraNumberSuffixes.Percent, "0", halfIncrements: false);
 
     public ModdedNumberOption BalloonAmount { get; } = new("ComposterAddon.Option.BalloonAmount", 1f, 0f, 15f, 1f, "#", "#", MiraNumberSuffixes.None, "0", halfIncrements: true);
 

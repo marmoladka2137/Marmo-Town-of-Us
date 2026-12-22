@@ -18,7 +18,8 @@ Assignable modifier variants are listed below. Some are limited to specific role
 | [Double Shot](IntegratedTownOfUs/Modifiers/Game/Assailant/DoubleShotModifier.cs) | Survive your first wrong meeting guess; the next kills you. | ToU |
 | [Overclocker](IntegratedTownOfUs/Modifiers/Game/Assailant/OverclockerModifier.cs) | Temporarily shorten cooldowns, then suffer longer ones before they return to normal. | ToU |
 | [Triple Shot](Modifiers/TripleShotModifier.cs) | Survive two wrong meeting guesses; the third kills you. Requires guessing and cannot combine with Double Shot. | MTOU |
-| [Silence](Modifiers/SilenceModifier.cs) | Kill without lunging toward the victim. Available to killing roles. | MTOU |
+| [Silence](Modifiers/SilenceModifier.cs) | Kill without lunging toward the victim. Available to killing roles; set spawn chance and maximum players in the lobby. A 0% chance disables random assignment. | MTOU |
+| [Heavy Hand](Modifiers/HeavyHandModifier.cs) | Knock victims' bodies a short distance away, stopping at walls. Available to killing roles. | MTOU |
 
 ## Crewmate Alliance
 
@@ -132,6 +133,7 @@ Assignable modifier variants are listed below. Some are limited to specific role
 | [Sleuth](IntegratedTownOfUs/Modifiers/Game/Universal/SleuthModifier.cs) | Learn the roles of bodies you report. | ToU |
 | [Tiebreaker](IntegratedTownOfUs/Modifiers/Game/Universal/TiebreakerModifier.cs) | Your vote breaks a tied result. | ToU |
 | [Hunger](Modifiers/HungerModifier.cs) | Each body you report adds a stacking speed bonus for the rest of the match. | MTOU |
+| [Overtime](Modifiers/OvertimeModifier.cs) | Ability cooldowns recover faster after each meeting, up to the configured reduction limit. | MTOU |
 
 ## Universal Utility
 

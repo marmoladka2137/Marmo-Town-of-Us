@@ -17,19 +17,29 @@ public static class BuildCompatibility
         !string.IsNullOrWhiteSpace(expected) && string.Equals(expected,actual,StringComparison.Ordinal);
     public static void Record(PlayerControl player,Dictionary<byte,string> info)
     {
-        if(player) Seen[player.NetId]=info.GetValueOrDefault(ManifestKey);
+        if (player && info.TryGetValue(ManifestKey,out var manifest)) Seen[player.NetId]=manifest;
     }
     public static string[] IncompatiblePlayers() => PlayerControl.AllPlayerControls.ToArray()
         .Where(p=>p && p.Data && !p.Data.Disconnected && !p.AmOwner &&
             (!Seen.TryGetValue(p.NetId,out var version)||!Matches(Manifest,version)))
         .Select(p=>p.Data.PlayerName).ToArray();
+    public static bool HasManifest(PlayerControl player) => player && Seen.ContainsKey(player.NetId);
     public static void Clear()=>Seen.Clear();
 }
 
-[HarmonyPatch(typeof(LobbyBehaviour),nameof(LobbyBehaviour.Start))]
-public static class BuildCompatibilityLobbyPatch
+// Authentication belongs to the connection, not the lobby scene. Returning
+// to the same lobby after a match must retain verified peers.
+[HarmonyPatch]
+public static class BuildCompatibilityConnectionPatch
 {
-    [HarmonyPrefix] public static void Prefix()=>BuildCompatibility.Clear();
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(InnerNet.InnerNetClient),nameof(InnerNet.InnerNetClient.HostGame))]
+    [HarmonyPatch(typeof(InnerNet.InnerNetClient),nameof(InnerNet.InnerNetClient.JoinGame))]
+    public static void Prefix()
+    {
+        BuildCompatibility.Clear();
+        ClientBuildGate.Reset();
+    }
 }
 
 [HarmonyPatch(typeof(GameStartManager),nameof(GameStartManager.BeginGame))]

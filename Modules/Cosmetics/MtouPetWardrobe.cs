@@ -25,8 +25,9 @@ public static class MtouPetWardrobe
  public static bool Filter(string id,ref bool __result)
  {
   if(!pets)return true;
-  if(id==MiniMarmoladaPet.ProductId){__result=pets!.CurrentTab==mtouPage;return false;}
+  if(MiniMarmoladaPet.IsMtouPet(id)){__result=pets!.CurrentTab==mtouPage;return false;}
   if(pets!.CurrentTab==mtouPage){__result=false;return false;}
   return true;
  }
 }
+

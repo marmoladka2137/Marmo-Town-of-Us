@@ -108,4 +108,4 @@ namespace TownOfUs.Modifiers{
  }
 }
 
-namespace TouMarmo.Roles{public class GravediggerRole:RoleBehaviour{}}
+namespace TouMarmo.Roles{public class GravediggerRole:RoleBehaviour{} public class LoanSharkRole:RoleBehaviour,TownOfUs.Roles.ITownOfUsRole{public MiraAPI.Roles.ModdedRoleTeams Team=>MiraAPI.Roles.ModdedRoleTeams.Custom;public TownOfUs.Roles.RoleAlignment RoleAlignment=>TownOfUs.Roles.RoleAlignment.NeutralBenign;}}

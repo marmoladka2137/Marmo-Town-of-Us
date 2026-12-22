@@ -28,5 +28,6 @@ public sealed class DictatorStealButton : TownOfUsRoleButton<DictatorRole, Playe
             if (DictatorRuntime.Used(player.PlayerId) > 0) SetTimer(DictatorRuntime.Remaining(player.PlayerId));
         }
         base.FixedUpdateHandler(player);
+        DelayedRoleActions.Draw(this,player);
     }
 }

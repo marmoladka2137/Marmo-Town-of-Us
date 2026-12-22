@@ -37,7 +37,7 @@ public static partial class EnigmaRuntime
     internal static void Send(byte action,byte argument=0)
     {
         if (!Local || !AmongUsClient.Instance) return;
-        var cmd = new Command(Meeting,action,argument);
+        var cmd = new Command(View!.Meeting,action,argument);
         if (MarmoSession.IsHost) Accept(PlayerControl.LocalPlayer,cmd);
         else Rpc<EnigmaRequest>.Instance.SendTo(PlayerControl.LocalPlayer,AmongUsClient.Instance.HostId,cmd);
     }
@@ -46,30 +46,28 @@ public static partial class EnigmaRuntime
 
     internal static void Accept(PlayerControl p,Command cmd)
     {
-        if (!MarmoSession.IsHost || cmd.Meeting != Meeting) return;
+        if (!MarmoSession.IsHost) return;
         if (cmd.Action == 3)
         {
-            if (MarmoSession.Alive(p) && p.Data.Role is TownOfUs.Roles.Crewmate.SeerRole) Witness(p);
+            if (MarmoSession.InRound && MarmoSession.Alive(p) && p.Data.Role is TownOfUs.Roles.Crewmate.SeerRole) Witness(p);
             return;
         }
         if (!IsOwner(p) ||
-            !Cases.TryGetValue(p.PlayerId,out var c) || c.Meeting != Meeting) return;
+            !Cases.TryGetValue(p.PlayerId,out var c) || cmd.Meeting != c.Meeting || c.Meeting != Meeting) return;
         RefreshTarget(c);
         // Objectives remain available in Practice even without a killer to reveal.
         if (cmd.Action == 0) Inspect(p,c,cmd.Argument);
         else if (Open && cmd.Action == 1)
         {
             var g = (Goal)cmd.Argument;
-            if (c.Book.RefreshOffers(x=>Possible(p,c,x),Rng))
-            {
-                c.NeedsSync = true;
-                Sync(p,c);
-            }
-            if (g != Goal.None && !c.Book.Offers.Contains(g)) return;
+            // Keep the offer indices stable for the entire meeting. A player can
+            // change or clear the selected objective until voting finishes.
+            if (g != Goal.None && (!c.Book.Offers.Contains(g) || !Possible(p,c,g))) return;
             if (!c.Book.Select(g)) return;
             c.Systems = 0;
             c.Ballot = 255;
             c.VotingEligible = p.GetVoteData() && p.GetVoteData().Votes.Count == 0;
+            Log.LogInfo($"Enigma objective selected: player={p.PlayerId}, meeting={c.Meeting}, objective={g}.");
             c.NeedsSync = true;
         }
         else if (Open && cmd.Action == 2 && c.Target != 255 && c.Clues.Length == 4 && c.Book.Publish())
@@ -81,13 +79,17 @@ public static partial class EnigmaRuntime
         Sync(p,c);
     }
 
+    // Keep revisions increasing across intro/Practice case recreation. Clients
+    // must not discard a new case merely because its old case had a higher revision.
+    private static int RevisionSerial;
+
     internal static void Sync(PlayerControl p,Case c)
     {
         if (!c.NeedsSync || !IsOwner(p) || Warm == null) return;
-        var snapshot = new Snapshot(p.PlayerId,++c.Revision,c.Meeting,Warm.ToArray(),
+        var snapshot = new Snapshot(p.PlayerId,++RevisionSerial,c.Meeting,Warm.ToArray(),
             c.Book.Offers,c.Book.Active,c.Book.Seen.Count,c.Book.Stage,
             c.Book.Published,c.Clues,c.History.ToArray(),Math.Max(0,c.Ready-Time.time));
-        if (p.AmOwner) Receive(snapshot);
+        if (PlayerControl.LocalPlayer && p.PlayerId == PlayerControl.LocalPlayer.PlayerId) Receive(snapshot);
         else if (p.OwnerId >= 0) Rpc<EnigmaPrivate>.Instance.SendTo(PlayerControl.LocalPlayer,p.OwnerId,JsonSerializer.Serialize(snapshot));
         else return;
         c.NeedsSync = false;
@@ -98,10 +100,13 @@ public static partial class EnigmaRuntime
         if (!PlayerControl.LocalPlayer || s.Owner != PlayerControl.LocalPlayer.PlayerId ||
             View != null && View.Owner == s.Owner && s.Revision <= View.Revision) return;
         if (View == null || !s.Offers.SequenceEqual(View.Offers)) LastOptions = -1;
+        bool progressChanged = View == null || View.Active != s.Active || View.Count != s.Count ||
+            View.Stage != s.Stage || View.Published != s.Published || View.Clues.Length != s.Clues.Length;
         View = s;
         Ready = Time.time + s.Wait;
         OfferText = s.Offers.Length == 0 ? "" : string.Join("\n",s.Offers.Select((g,i) =>
             $"<b>{i+1}. {Label(g)}</b> — {Description(g)}" + (g==s.Active ? (Polish?" (kontynuuj)":" (continue)"):"")));
+        if (progressChanged) EnigmaPanel.Refresh();
     }
 
     private static RevealInbox Inbox = new();

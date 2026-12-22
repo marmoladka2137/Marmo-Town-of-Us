@@ -90,7 +90,8 @@ public sealed class HerbalistAbilityKillButton : TownOfUsRoleButton<HerbalistRol
             }
             else
             {
-                Button.SetCooldownFormat(Timer, Cooldown, CooldownTimerFormatString);
+                var scale = TouMarmo.Modules.CooldownSupport.DisplayScale(playerControl, this);
+                Button.SetCooldownFormat(Timer * scale, Cooldown * scale, CooldownTimerFormatString);
             }
         }
     }

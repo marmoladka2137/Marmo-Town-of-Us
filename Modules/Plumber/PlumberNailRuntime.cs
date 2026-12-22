@@ -17,6 +17,11 @@ public static class PlumberNailRuntime
 {
     public static readonly VentSpikeState State = new();
     private static readonly Dictionary<byte, float> ReadyAt = new();
+    public static void ReduceCooldown(byte player, float seconds)
+    {
+        if (ReadyAt.TryGetValue(player, out var end) && end > Time.time)
+            ReadyAt[player] = Math.Max(Time.time, end - Math.Max(0, seconds));
+    }
     private static readonly Dictionary<byte, int> Placed = new();
     private static readonly Dictionary<byte, int> OccupiedVents = new();
     private static readonly Dictionary<byte, float> EnteringUntil = new(), LeavingUntil = new();

@@ -5,7 +5,7 @@ namespace TouMarmo.Modules.TrollLobby;
 
 public static class TrollCommands
 {
-    public static readonly string[] Commands = { "/setrole", "/setmodifier", "/clearrole", "/clearmodifier", "/clearall", "/blockfaction", "/blockrole", "/blockmodifier", "/unblockfaction", "/unblockrole", "/unblockmodifier", "/clearblocks", "/blocklist" };
+    public static readonly string[] Commands = { "/setrole", "/setmodifier", "/clearrole", "/clearmodifier", "/clearall", "/blockfaction", "/blockrole", "/blockmodifier", "/unblockfaction", "/unblockrole", "/unblockmodifier", "/clearblocks", "/blocklist", "/trolloff" };
     public static List<string> Tokens(string text) => TrollPolicy.Tokens(text);
     public static bool Handle(ChatController chat, string text)
     {
@@ -16,7 +16,25 @@ public static class TrollCommands
         else if (!LobbyBehaviour.Instance || MarmoSession.GameActive || DraftManager.IsDraftActive || DraftApplier.PendingDraftStates.Count > 0 ||
             GameStartManager.Instance && GameStartManager.Instance.startState == GameStartManager.StartingStates.Countdown)
             result = "Use Troll Lobby commands before the draft or game countdown.";
-        else result = Execute(args);
+        else
+        {
+            var command=args[0].ToLowerInvariant();
+            if(command=="/trolloff")
+            {
+                if(args.Count!=1) result="Use /trolloff without arguments.";
+                else
+                {
+                    TrollRuntime.Disable();
+                    result="Troll Lobby is disabled for this room. All reservations and blocks were cleared.";
+                }
+            }
+            else
+            {
+                result=Execute(args);
+                TrollAnnouncements.Publish(true,command);
+            }
+            if(TrollRuntime.Host) result+="\nUse /trolloff to disable Troll Lobby for this room.";
+        }
         TrollRuntime.Notice(result);
         chat.freeChatField.Clear(); chat.quickChatMenu.Clear(); chat.quickChatField.Clear(); chat.UpdateChatMode();
         return true;
@@ -107,6 +125,7 @@ public static class TrollCommands
         // Player names are quoted by completion. Further Tab completes the
         // whole multi-word role/modifier suffix rather than just its last word.
         var cmd = parts[0].ToLowerInvariant();
+        if(cmd=="/trolloff")return null;
         if (parts.Count < 2 || parts.Count == 2 && !text.EndsWith(' ') && !text.EndsWith('"'))
         {
             var prefix = parts.Count > 1 ? parts[1] : "";

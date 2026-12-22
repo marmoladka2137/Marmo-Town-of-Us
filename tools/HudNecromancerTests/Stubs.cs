@@ -34,6 +34,7 @@ namespace TouMarmo.Roles{public class NecromancerRole:RoleBehaviour{}}
 namespace TouMarmo.Assets{public static class MarmoAssets{public static LoadableAsset<Sprite> Necromancer=new(){Asset=new(){name="control"}},ReleaseCorpse=new(){Asset=new(){name="release"}},CorpseKill=new(){Asset=new(){name="kill"}};}}
 namespace TownOfUs.Modules{public static class TimeLordRewindSystem{public static bool IsRewinding;}}
 namespace TouMarmo.Modules{
+ public static class CooldownSupport{public static float Scale=1;public static float DisplayScale(PlayerControl p,object button)=>Scale;}
  public static class MarmoSession{public static bool InRound=true;public static bool Alive(PlayerControl p)=>p&&!p.Dead;}
  public static class AbilityLimits{public static int Count(float v)=>v<=0?int.MaxValue:(int)v;}
  public class Setting(float value){public float Value=value;}

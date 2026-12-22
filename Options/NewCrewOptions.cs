@@ -27,7 +27,6 @@ public sealed class DoctorOptions : AbstractRoleOptionGroup<DoctorRole>
 
     public ModdedNumberOption Percent { get; } = new("Required Living Crewmates Marked", 50, 25, 100, 5, "#", "#", MiraNumberSuffixes.Percent, null, halfIncrements: false);
 
-    public ModdedToggleOption CanBeExiled { get; } = new("Can Be Voted Out After Reveal", true);
 
     public ModdedNumberOption MarksPerRound { get; } = new("Marks Per Round", 3, 0f, 30f, 1f, "∞", "#", MiraNumberSuffixes.None, null, halfIncrements: true);
 

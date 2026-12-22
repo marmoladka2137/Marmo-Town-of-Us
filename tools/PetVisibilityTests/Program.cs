@@ -38,6 +38,159 @@ class Program {
   var native=Template();Addressables.NextTemplate=native;MiniMarmoladaPet.Template=native.data!;native.data!.PetPrefabRef=new("native.prefab",Il2CppType.Of<GameObject>());MiniMarmoladaPet.Data=new(){ProductId=MiniMarmoladaPet.ProductId};
   var manager=new ReferenceDataManager();manager.Refdata.pets.Add(native.data!);MiniMarmoladaPet.Install(manager);
   Check(!Equals(MiniMarmoladaPet.Data!.PetPrefabRef.RuntimeKey,MiniMarmoladaPet.Data.PreviewData.RuntimeKey),"Installed PetData cannot share prefab and preview runtime keys");
+  Check(MiniMarmoladaPet.OgData!=null && MiniMarmoladaPet.OgData.ProductId==MiniMarmoladaPet.OgProductId,"OG gets independent PetData");
+  MiniMarmoladaPet.Install(manager);
+  Check(manager.Refdata.pets.Count==3,"Repeated installation keeps both pets once");
+  Check(map.Locate(MiniMarmoladaPet.OgAssetId,Il2CppType.Of<GameObject>(),out var ogLocations)&&ogLocations!.Count==1,"OG has independent prefab address");
+  Check(map.Locate(MiniMarmoladaPet.OgPreviewAssetId,Il2CppType.Of<PreviewViewData>(),out var ogPreviews)&&ogPreviews!.Count==1,"OG has independent preview address");
+  var ogLoc=ogLocations!.Single();
+  Check(ogLoc.PrimaryKey!=loc.PrimaryKey,"Mini and OG cannot collide in the prefab cache");
+  var ogProvider=new MiniMarmoladaProvider();
+  var ogPreviewResult=new Completion();ogProvider.Provide(new(ogPreviews!.Single(),null,ogPreviewResult));
+  Check(ogPreviewResult.Success&&ogPreviewResult.Asset is PreviewViewData {PreviewSprite:not null},"OG preview loads its own image");
+  var ogLoaded=Load(ogProvider,ogLoc);
+  Check(ogLoaded.pet.data==MiniMarmoladaPet.OgData&&ogLoaded.pet.renderers[0].sprite!.name.Contains("OG Marmolada"),"OG prefab loads its own art and data");
+  var ogScene=new GameObject("OG test scene");var ogClone=UnityEngine.Object.Instantiate(ogLoaded.pet,ogScene.transform,false);
+  var ogSource=NativeFixture.Player();AmongUsClient.Instance=new(){PlayerPrefab=ogSource};
+  var ogOwner=NativeFixture.Player();ogClone.targetPlayer=ogOwner;
+  var ogView=ogClone.GetComponent<MiniMarmoladaView>()!;
+  var ogFrame=typeof(MiniMarmoladaView).GetMethod("LateUpdate",BindingFlags.Instance|BindingFlags.NonPublic)!;
+  ogFrame.Invoke(ogView,null);
+  var ogRig=ogClone.transform.Find("Mini Marmolada reaction rig/Mini Marmolada native player model");
+  Check(ogRig!=null&&ogClone.renderers[0].sprite==null,"OG uses the same native animated model as Mini");
+  var ogCosmetics=ogRig!.gameObject.GetComponentsInChildren<CosmeticsLayer>(true).Single();
+  Check(ogCosmetics.skin.data.ProdId==MiniMarmoladaNativeModel.OgSkinId&&ogCosmetics.ColorId==10,"OG uses original Police outfit and cyan body");
+  var head=ogRig.gameObject.GetComponentsInChildren<SpriteRenderer>(true).Single(r=>r.gameObject.name=="OG Marmolada native head");
+  Check(head.transform.IsChildOf(ogCosmetics.hat.transform),"OG head follows the genuine animated hat attachment");
+  Check(head.sortingOrder==ogClone.renderers[0].sortingOrder&&head.sharedMaterial==ogCosmetics.hat.FrontLayer.sharedMaterial,"OG head uses native hat material and pet depth instead of drawing over scenery");
+  var ogStanding=OgMarmoladaAssets.Standing;
+  Check(Math.Abs(ogStanding.rect.height/ogStanding.pixelsPerUnit-MiniMarmoladaLayout.OgWorldHeight)<.001f&&MiniMarmoladaLayout.OgWorldHeight>MiniMarmoladaLayout.WorldHeight,"OG has larger world presentation with native outfit size");
+
+  ogOwner.MyPhysics!.Animations.Animator.Play(ogOwner.MyPhysics.Animations.group.RunAnim);
+  ogOwner.MyPhysics.Animations.Animator.Phase=.42f;
+  ogOwner.transform.position=new(.25f,0,0);Time.time+=.1f;ogFrame.Invoke(ogView,null);
+  var nativeAnimator=ogRig.Find("cloned native body")!.GetComponent<PowerTools.SpriteAnim>()!;
+  Check(nativeAnimator.GetCurrentAnimation()==ogOwner.MyPhysics.Animations.group.RunAnim&&ogCosmetics.skin.animator.GetCurrentAnimation()==ogCosmetics.skin.Run,"OG body and exact Police skin use native running animations");
+  Check(Math.Abs(ogOwner.MyPhysics.Animations.group.RunAnim.LastTime-.42f)<.001f&&Math.Abs(ogCosmetics.skin.Run.LastTime-.42f)<.001f,"OG follows the owner's actual animation phase");
+  // A different visible full-body outfit may animate while the underlying
+  // native body is idle. Use that outfit's actual phase as well.
+  ogOwner.MyPhysics.Animations.Animator.Play(ogOwner.MyPhysics.Animations.group.IdleAnim);
+  ogOwner.cosmetics!.skin.data.ProdId=MiniMarmoladaNativeModel.SkinId;
+  ogOwner.cosmetics.skin.animator.Play(ogOwner.cosmetics.skin.Run);
+  ogOwner.cosmetics.skin.animator.Phase=.73f;
+  Time.time+=.1f;ogFrame.Invoke(ogView,null);
+  Check(Math.Abs(ogOwner.MyPhysics.Animations.group.RunAnim.LastTime-.73f)<.001f&&Math.Abs(ogCosmetics.skin.Run.LastTime-.73f)<.001f,"OG uses actual steps even when owner wears different full-body outfit");
+  var leftClip=new AnimationClip(){name="owner left run"};
+  ogOwner.cosmetics.skin.skin.RunLeftAnim=leftClip;
+  ogOwner.cosmetics.skin.animator.Play(leftClip);ogOwner.cosmetics.skin.animator.Phase=.31f;
+  Time.time+=.1f;ogFrame.Invoke(ogView,null);
+  Check(Math.Abs(ogCosmetics.skin.Run.LastTime-.31f)<.001f,"OG copies the native left-running animation phase");
+  ogOwner.cosmetics.skin.animator.Play(ogOwner.cosmetics.skin.Idle);
+  // Reproduce a clip temporarily clearing/disabling its renderer without
+  // changing actual game visibility. All three required OG parts recover.
+  ogOwner.MyPhysics.Animations.Animator.Play(ogOwner.MyPhysics.Animations.group.RunAnim);
+  ogOwner.MyPhysics.Animations.group.RunAnim.OnSample=target=>
+  {
+   var r=target.GetComponent<SpriteRenderer>()!;r.enabled=false;r.sprite=null;
+  };
+  ogCosmetics.skin.Run.OnSample=target=>
+  {
+   var r=target.GetComponent<SpriteRenderer>()!;r.enabled=false;r.sprite=null;target.SetActive(false);
+  };
+  head.transform.parent!.gameObject.SetActive(false);
+  Time.time+=.1f;ogFrame.Invoke(ogView,null);
+  var ogBody=ogRig.Find("cloned native body")!.GetComponent<SpriteRenderer>()!;
+  Check(ogBody.enabled&&ogBody.sprite!=null&&ogCosmetics.skin.layer.enabled&&ogCosmetics.skin.layer.sprite!=null&&
+    ogCosmetics.skin.layer.gameObject.activeInHierarchy&&head.gameObject.activeInHierarchy&&head.enabled,
+    "Temporary native animation renderer or sprite changes cannot blank OG on clear ground");
+  Check(!ogCosmetics.hat.FrontLayer.enabled&&!ogCosmetics.visor.Image.enabled,"Restored native head anchor does not expose hidden original hair or visor");
+  ogOwner.MyPhysics.Animations.group.RunAnim.OnSample=null;ogCosmetics.skin.Run.OnSample=null;
+  ogOwner.MyPhysics.Animations.Animator.Play(ogOwner.MyPhysics.Animations.group.IdleAnim);
+  var cornerObserver=new GameObject("corner observer").AddComponent<PlayerControl>();PlayerControl.LocalPlayer=cornerObserver;
+  // Elevated artwork must not be interpreted as a second position on the map.
+  int cornerRays=0;PhysicsHelpers.BlockAt=_=>++cornerRays>=2;
+  ogOwner.transform.position=new(.43f,0,0);Time.time+=.1f;ogFrame.Invoke(ogView,null);
+  Check(cornerRays==1&&head.enabled&&!head.forceRenderingOff&&ogCosmetics.skin.layer.enabled,
+    "OG stays visible while walking when its ground anchor is clear");
+  Check(PhysicsHelpers.End.x==ogClone.renderers[0].transform.position.x&&PhysicsHelpers.End.y==ogClone.renderers[0].transform.position.y,
+    "OG uses the same ground-only visibility test as Mini");
+  PhysicsHelpers.BlockAt=null;PhysicsHelpers.Blocked=true;ogFrame.Invoke(ogView,null);
+  Check(!head.enabled&&head.forceRenderingOff&&ogClone.renderers[0].forceRenderingOff,"Blocked ground anchor hides whole OG");
+  Check(!ogCosmetics.skin.layer.enabled&&ogCosmetics.skin.layer.forceRenderingOff,"Blocked ground hides Police outfit as well");
+  PhysicsHelpers.Blocked=false;ogFrame.Invoke(ogView,null);
+  Check(head.enabled&&!head.forceRenderingOff&&!ogClone.renderers[0].forceRenderingOff,"All OG parts recover when corner is clear");
+  // Exercise a moving pet through repeated clear/blocked intervals.
+  var ogShadow=new GameObject("OG shadow").AddComponent<SpriteRenderer>();ogShadow.sprite=ogStanding;
+  ogShadow.transform.SetParent(ogClone.transform,false);ogClone.shadows=new[]{ogShadow};
+  ogOwner.MyPhysics.Animations.Animator.Play(ogOwner.MyPhysics.Animations.group.RunAnim);
+  for(int step=0;step<96;step++)
+  {
+   bool blocked=step%24>=12;
+   PhysicsHelpers.Blocked=blocked;
+   // Native pet visibility callbacks can overwrite the sentinel/shadow flag.
+   if(blocked){ogClone.renderers[0].forceRenderingOff=false;ogShadow.forceRenderingOff=false;}
+   ogOwner.transform.position=new(.43f+step*.03f,0,0);
+   ogClone.transform.position=new(.15f+step*.03f,0,0);
+   ogOwner.MyPhysics.Animations.Animator.Phase=(step%16)/16f;
+   Time.time+=.025f;ogFrame.Invoke(ogView,null);
+   Check(head.enabled==!blocked&&head.forceRenderingOff==blocked&&ogBody.forceRenderingOff==blocked&&
+    ogCosmetics.skin.layer.forceRenderingOff==blocked&&ogClone.renderers[0].forceRenderingOff==blocked&&ogShadow.forceRenderingOff==blocked,
+    "OG visible and occluded as expected throughout moving frame "+step);
+  }
+  PhysicsHelpers.Blocked=false;ogOwner.MyPhysics.Animations.Animator.Play(ogOwner.MyPhysics.Animations.group.IdleAnim);
+  Time.time+=.2f;ogFrame.Invoke(ogView,null);
+  Check(head.enabled&&!head.forceRenderingOff&&!ogShadow.forceRenderingOff,"Walking back into clear ground restores all parts");
+  ogClone.visible=false;ogFrame.Invoke(ogView,null);
+  Check(!head.enabled&&head.forceRenderingOff&&ogShadow.forceRenderingOff,"Native pet visibility remains authoritative even on clear ground");
+  ogClone.visible=true;ogFrame.Invoke(ogView,null);
+  Check(head.enabled&&!head.forceRenderingOff&&!ogShadow.forceRenderingOff,"Native visibility restoration shows complete OG");
+  PlayerControl.LocalPlayer=null;
+  var gloveObject=new GameObject("native OG owner hand");var ownerHand=gloveObject.AddComponent<PlayerPettingHand>();
+  ownerHand.HandSprite=gloveObject.AddComponent<SpriteRenderer>();ownerHand.HandSprite.sprite=ogStanding;ownerHand.HandSprite.color=Color.white;
+  ogOwner.cosmetics.PettingHand=ownerHand;
+  ogView.SetPetting(true);ogClone.beingPet=true;Time.time+=.1f;ogFrame.Invoke(ogView,null);Time.time+=.8f;ogFrame.Invoke(ogView,null);
+  var boots=ogRig.gameObject.GetComponentsInChildren<SpriteRenderer>(true).Where(r=>r.gameObject.name.StartsWith("Mini Marmolada seated boot")).ToArray();
+  Check(boots.Length==2&&boots.All(r=>r.enabled)&&ogView.TryHeadContact(out _),"OG uses the same seated pose and real forehead anchor during petting");
+  Check(boots.All(r=>r.sprite==MiniMarmoladaPet.SeatedLeg()),"OG seated boots share the established rounded Mini shoe silhouette");
+  Check(boots.All(r=>r.transform.localScale.x*Math.Abs(ogRig.lossyScale.y)/MiniMarmoladaLayout.OgWorldHeight<.25f),
+    "OG seated shoes are shorter than the previous oversized trouser cuff");
+  Check(boots.All(r=>r.color.r<.5f&&r.color.b>r.color.r&&r.sortingOrder==ogClone.renderers[0].sortingOrder),
+    "OG shoes have navy tint and native depth");
+  var ogGlove=ogClone.renderers[0].transform.Find("Mini Marmolada petting glove")!.GetComponent<SpriteRenderer>()!;
+  Check(ogGlove.enabled&&ownerHand.HandSprite.forceRenderingOff&&ogGlove.sortingOrder==ogClone.renderers[0].sortingOrder,"OG uses the same native animated glove without duplicate hand or overdraw");
+  Check(ogView.TryHeadContact(out var ogContact)&&Math.Abs(ogGlove.bounds.min.y+ogGlove.bounds.size.y*.16f-ogContact.y)<.06f,"OG native glove stays at its forehead");
+  ogOwner.transform.position=new(ogContact.x-.25f,0,0);Time.time+=.05f;ogFrame.Invoke(ogView,null);
+  Check(ogClone.FlipX&&!head.flipX,"OG turns toward an owner on its left during contact");
+  ogView.TryHeadContact(out ogContact);ogOwner.transform.position=new(ogContact.x+.25f,0,0);Time.time+=.05f;ogFrame.Invoke(ogView,null);
+  Check(!ogClone.FlipX&&head.flipX,"OG turns toward an owner on its right during contact");
+  Time.time+=.2f;ogFrame.Invoke(ogView,null);
+  var observerOg=new GameObject("OG observer").AddComponent<PlayerControl>();PlayerControl.LocalPlayer=observerOg;
+  PhysicsHelpers.Blocked=true;ogFrame.Invoke(ogView,null);
+  Check(!head.enabled&&head.forceRenderingOff&&boots.All(r=>!r.enabled)&&!ogGlove.enabled&&ogShadow.forceRenderingOff,"OG entire seated pose, glove and shadow hidden behind wall while petting");
+  PhysicsHelpers.Blocked=false;ogFrame.Invoke(ogView,null);
+  Check(head.enabled&&boots.All(r=>r.enabled)&&ogGlove.enabled&&!ogShadow.forceRenderingOff,"Seated OG and hand return when clear");
+  ogView.SetPetting(false);ogClone.beingPet=false;
+  Time.time+=.08f;ogFrame.Invoke(ogView,null);
+  Check(boots.Any(r=>r.enabled)&&!ogGlove.enabled&&!ownerHand.HandSprite.forceRenderingOff,"OG rises from sitting after release and restores native hand");
+  Time.time+=.35f;ogFrame.Invoke(ogView,null);
+  Check(boots.All(r=>!r.enabled)&&head.enabled,"OG completes standing transition");
+  ogOwner.MyPhysics.Animations.Animator.Play(ogOwner.MyPhysics.Animations.group.RunAnim);
+  ogOwner.transform.position+=new Vector3(.1f,0,0);Time.time+=.08f;ogFrame.Invoke(ogView,null);
+  Check(nativeAnimator.GetCurrentAnimation()==ogOwner.MyPhysics.Animations.group.RunAnim&&head.enabled&&!head.forceRenderingOff&&boots.All(r=>!r.enabled),"OG can walk again immediately after petting");
+  PhysicsHelpers.Blocked=true;ogOwner.Data.IsDead=true;ogView.Scared();Time.time+=1;ogFrame.Invoke(ogView,null);Time.time+=2;ogFrame.Invoke(ogView,null);
+  ogClone.targetPlayer=null;PhysicsHelpers.Blocked=false;ogFrame.Invoke(ogView,null);
+  Check(head.enabled&&boots.All(r=>r.enabled),"OG remains seated while mourning detached owner");
+  var ogTear=ogRig.gameObject.GetComponentsInChildren<LineRenderer>(true).Single();
+  Check(ogTear.enabled&&ogTear.sortingOrder==ogClone.renderers[0].sortingOrder,"OG mourning tear uses native depth");
+  PhysicsHelpers.Blocked=true;ogFrame.Invoke(ogView,null);
+  Check(!ogTear.enabled&&!head.enabled&&boots.All(r=>!r.enabled),"OG mourning pose including tear is concealed behind walls");
+  PhysicsHelpers.Blocked=false;ogFrame.Invoke(ogView,null);
+  Check(ogTear.enabled&&head.enabled&&boots.All(r=>r.enabled),"OG mourning pose and tear return after cover");
+  Check(boots.All(r=>r.sprite!.pivot.y<.1f),"OG boots use the same anchored sole pivot as Mini");
+  PlayerControl.LocalPlayer=null;PhysicsHelpers.Blocked=false;AmongUsClient.Instance=null;
+  typeof(MiniMarmoladaView).GetMethod("OnDisable",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(ogView,null);
+  ogProvider.Release(ogLoc,ogLoaded.pet.gameObject);
+  Check(ogLoaded.load.Releases==1,"OG releases its own native dependency");
   var provider=new MiniMarmoladaProvider();var (prefab,completed,lease)=Load(provider,loc);
   Check(prefab.gameObject.activeSelf&&!prefab.gameObject.activeInHierarchy,"Prefab is active-self and parked under inactive storage");
   Check(prefab.transform.parent!=null&&!prefab.transform.parent.gameObject.activeSelf,"Asset cannot run gameplay while stored");
@@ -60,6 +213,25 @@ class Program {
   Check(Math.Abs(art.transform.localPosition.y+.6f)<.03f,"Animation retains the native ground offset instead of floating above its shadow");
   art.enabled=false;Frame();Check(!art.enabled,"Frame update respects native hide/death/vent visibility");
   art.enabled=true;clone.flipX=true;Time.time=.5f;Frame();Check(art.flipX&&art.transform.localPosition.x>0,"Native flip drives custom art");
+  var observer=new GameObject("viewer").AddComponent<PlayerControl>();PlayerControl.LocalPlayer=observer;
+  var subject=new GameObject("owner").AddComponent<PlayerControl>();clone.targetPlayer=subject;
+  var petShadow=new GameObject("test shadow").AddComponent<SpriteRenderer>();
+  petShadow.enabled=true;clone.shadows=new[]{petShadow};
+  PhysicsHelpers.Blocked=true;Frame();Check(art.forceRenderingOff,"Standing or walking pet behind wall is hidden");
+  clone.beingPet=true;Frame();
+  Check(art.forceRenderingOff&&petShadow.forceRenderingOff,"Petting and its shadow hidden behind wall");
+  Check(PhysicsHelpers.End.x==art.transform.position.x&&PhysicsHelpers.End.y==art.transform.position.y,"Wall ray targets pet instead of owner");
+  art.enabled=false;PhysicsHelpers.Blocked=false;Frame();
+  Check(!art.forceRenderingOff&&!petShadow.forceRenderingOff&&!art.enabled,"Leaving cover preserves native visibility");
+  art.enabled=true;Frame();Check(!art.forceRenderingOff,"Visible on leaving cover");
+  clone.visible=false;Frame();Check(art.forceRenderingOff&&petShadow.forceRenderingOff,"Native invisible state hides fallback and shadow");
+  clone.visible=true;Frame();Check(!art.forceRenderingOff,"Native visible state restores pet outside cover");
+  clone.beingPet=false;Time.time+=1;PhysicsHelpers.Blocked=true;Frame();Check(art.forceRenderingOff,"Pet stays hidden when petting animation ends");
+  PhysicsHelpers.Blocked=true;clone.beingPet=false;subject.Data.IsDead=true;Frame();Check(art.forceRenderingOff,"Death behind wall hidden");
+  Time.time+=2;clone.targetPlayer=null;Frame();Check(art.forceRenderingOff,"Detached sad pet stays behind wall");
+  observer.Data.IsDead=true;Frame();Check(!art.forceRenderingOff,"Ghost uses native visibility");
+  observer.Data.IsDead=false;clone.viewOnly=true;Frame();Check(!art.forceRenderingOff,"Preview unaffected");
+  PlayerControl.LocalPlayer=null;PhysicsHelpers.Blocked=false;
   var second=Load(provider,loc);provider.Release(loc,prefab.gameObject);
   Check(!lease.Valid&&lease.Releases==1,"First asset releases native dependency exactly once");
   Check(second.load.Valid&&second.load.Releases==0,"Releasing one asset leaves another asset's dependency alive");

@@ -23,6 +23,11 @@ public static class SurvivorAssessmentRuntime
         public float ReadyAt;
     }
     private static readonly Dictionary<byte, State> states = new();
+    public static void ReduceCooldown(byte player, float seconds)
+    {
+        if (states.TryGetValue(player, out var state) && state.ReadyAt > Time.time)
+            state.ReadyAt = Math.Max(Time.time, state.ReadyAt - Math.Max(0, seconds));
+    }
     private static int round;
     public static SurvivorOptions Options => OptionGroupSingleton<SurvivorOptions>.Instance;
     private static State For(PlayerControl owner)

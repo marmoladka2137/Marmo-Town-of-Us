@@ -23,6 +23,11 @@ public static class DictatorRuntime
     }
 
     private static readonly Dictionary<byte, State> owners = new();
+    public static void ReduceCooldown(byte player, float seconds)
+    {
+        if (owners.TryGetValue(player, out var state) && state.ReadyAt > Time.time)
+            state.ReadyAt = Math.Max(Time.time, state.ReadyAt - Math.Max(0, seconds));
+    }
     private static readonly HashSet<byte> resolving = new();
     private static int epoch;
     public static DictatorOptions Options => OptionGroupSingleton<DictatorOptions>.Instance;
@@ -34,7 +39,7 @@ public static class DictatorRuntime
     public static float Remaining(byte owner) => owners.TryGetValue(owner, out var s) ? Mathf.Max(0, s.ReadyAt - Time.time) : 0;
 
     public static bool CanTake(PlayerControl owner, PlayerControl? target) =>
-        MarmoSession.InRound && !MeetingHud.Instance && !ExileController.Instance &&
+        !DelayedRoleActions.Active(owner) && MarmoSession.InRound && !MeetingHud.Instance && !ExileController.Instance &&
         MarmoSession.Alive(owner) && owner.Data.Role is DictatorRole && !owner.inVent &&
         MarmoSession.Alive(target) && target != owner && !target!.inVent &&
         Used(owner.PlayerId) < Limit && !Taken(owner.PlayerId, target.PlayerId) &&
@@ -48,7 +53,19 @@ public static class DictatorRuntime
     public static void RpcRequest(PlayerControl owner, byte target, int round)
     {
         if (MarmoSession.IsHost && round == epoch && CanTake(owner, MarmoSession.Player(target)))
-            RpcTaken(PlayerControl.LocalPlayer, owner.PlayerId, target, round);
+            DelayedRoleActions.Request(owner, DelayedRoleActions.StealVote, target, Options.Delay.Value);
+    }
+
+    public static bool CanFinish(PlayerControl owner, byte target) =>
+        MarmoSession.InRound && !MeetingHud.Instance && !ExileController.Instance &&
+        MarmoSession.Alive(owner) && owner.Data.Role is DictatorRole &&
+        MarmoSession.Alive(MarmoSession.Player(target)) && target != owner.PlayerId &&
+        Used(owner.PlayerId)<Limit && !Taken(owner.PlayerId,target) && Remaining(owner.PlayerId)<=0;
+
+    public static void Complete(PlayerControl owner, byte target)
+    {
+        if (MarmoSession.IsHost && CanFinish(owner,target))
+            RpcTaken(PlayerControl.LocalPlayer,owner.PlayerId,target,epoch);
     }
 
     [MethodRpc(4913, LocalHandling = RpcLocalHandling.Before)]
@@ -65,6 +82,21 @@ public static class DictatorRuntime
         var notice = Helpers.CreateAndShowNotification(
             $"<b>{MiraLocaleManager.Get("TouMarmo.Role.Dictator.Stolen", "Your vote has been stolen by the Dictator!")}</b>",
             Color.white, new Vector3(0f, 1f, -20f), spr: MarmoAssets.Dictator.LoadAsset());
+        notice.Text.SetOutlineThickness(0.35f);
+    }
+
+    // Remind the affected voter privately once the meeting opens.
+    [RegisterEvent]
+    public static void Meeting(StartMeetingEvent e)
+    {
+        var local = PlayerControl.LocalPlayer;
+        if (!MarmoSession.Alive(local)) return;
+        if (!owners.Any(pair => pair.Value.Votes.Contains(local.PlayerId) &&
+            MarmoSession.Alive(MarmoSession.Player(pair.Key)) &&
+            MarmoSession.Player(pair.Key)!.Data.Role is DictatorRole)) return;
+        var notice = Helpers.CreateAndShowNotification(
+            "<b>Your vote has been stolen by the Dictator!</b>",
+            Color.white, new Vector3(0f,1f,-20f), spr: MarmoAssets.Dictator.LoadAsset());
         notice.Text.SetOutlineThickness(0.35f);
     }
 

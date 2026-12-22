@@ -37,6 +37,11 @@ public static class ManipulatorRuntime
     }
     private static readonly Dictionary<byte, Session> sessions = new();
     private static readonly Dictionary<byte, float> ready = new();
+    public static void ReduceCooldown(byte player, float seconds)
+    {
+        if (ready.TryGetValue(player, out var end) && end > Time.time)
+            ready[player] = Math.Max(Time.time, end - Math.Max(0, seconds));
+    }
     private static int nextId;
     private static SpriteRenderer? overlay;
     private static TextMeshPro? countdown;

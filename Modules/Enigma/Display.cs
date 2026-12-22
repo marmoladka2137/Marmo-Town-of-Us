@@ -31,9 +31,9 @@ public static partial class EnigmaRuntime
     {
         var s = View!;
         if (!Local || !ChatReady()) return;
-        if (LastOptions != Meeting || LastChat.Length == 0)
+        if (LastOptions != s.Meeting || LastChat.Length == 0)
             TownOfUs.Patches.Options.TeamChatPatches.CheckChatScrollers();
-        var key=$"{Meeting}/{s.Stage}/{s.History.Length}/{s.Clues.Length}";
+        var key=$"{s.Meeting}/{s.Stage}/{s.History.Length}/{s.Clues.Length}";
         if (LastChat!=key)
         {
 
@@ -43,11 +43,11 @@ public static partial class EnigmaRuntime
             if(log.Count>0) MiscUtils.AddSimpleSystemChat("<color=#C794FF>ENIGMA • PRIVATE</color>",string.Join("\n",log),true,true);
             LastChat=key;
         }
-        if (OfferText.Length>0 && LastOptions!=Meeting)
+        if (OfferText.Length>0 && LastOptions!=s.Meeting)
         {
 
             MiscUtils.AddSimpleSystemChat(Polish?"<color=#C794FF>WYBIERZ ZADANIE</color>":"<color=#C794FF>CHOOSE ONE OBJECTIVE</color>",OfferText,true,true);
-            LastOptions=Meeting;
+            LastOptions=s.Meeting;
         }
     }
     internal static int LastOptions;
@@ -105,6 +105,13 @@ public static partial class EnigmaRuntime
 [HarmonyPatch(typeof(TaskPanelBehaviour),nameof(TaskPanelBehaviour.SetTaskText))]
 public static class EnigmaPanel
 {
+    internal static void Refresh()
+    {
+        var hud=HudManager.Instance;
+        if (hud && hud.TaskPanel && hud.tasksString != null)
+            hud.TaskPanel.SetTaskText(hud.tasksString.ToString());
+    }
+
     [HarmonyPrefix] public static void Prefix(TaskPanelBehaviour __instance, ref string __0)
     {
         if (!HudManager.Instance || HudManager.Instance.TaskPanel != __instance) return;

@@ -2529,17 +2529,18 @@ public static class MiscUtils
 
     public static string GetRegionName(IRegionInfo? region = null, bool shorten = true)
     {
-        region ??= ServerManager.Instance.CurrentRegion;
+        if (AmongUsClient.Instance && AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame)
+            return "Local Game";
 
-        string name = region.Name;
-
-        if (AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame)
+        if (region==null && ServerManager.InstanceExists)
         {
-            name = "Local Game";
-            return name;
+            TouMarmo.Modules.RegionRecovery.Ensure(ServerManager.Instance);
+            region=ServerManager.Instance.CurrentRegion;
         }
+        if (region==null) return "No server selected";
+        string name = region.Name ?? "Unknown region";
 
-        if (AmongUsClient.Instance.GameId == LobbyJoin.GameId && LobbyJoin.TempRegion != null)
+        if (AmongUsClient.Instance && AmongUsClient.Instance.GameId == LobbyJoin.GameId && LobbyJoin.TempRegion != null)
         {
             region = LobbyJoin.TempRegion;
             name = LobbyJoin.TempRegion.Name;
@@ -2547,7 +2548,7 @@ public static class MiscUtils
 
         if (shorten)
         {
-            if (region.PingServer.EndsWith("among.us", StringComparison.Ordinal))
+            if (region.PingServer?.EndsWith("among.us", StringComparison.Ordinal)==true)
             {
                 // Official Server
                 if (name == "North America") name = "NA";
@@ -2557,7 +2558,7 @@ public static class MiscUtils
                 return name;
             }
 
-            var Ip = region.Servers.FirstOrDefault()?.Ip ?? string.Empty;
+            var Ip = region.Servers?.FirstOrDefault()?.Ip ?? string.Empty;
 
             if (Ip.Contains("aumods.us", StringComparison.Ordinal)
                 || Ip.Contains("duikbo.at", StringComparison.Ordinal))

@@ -26,7 +26,7 @@ public static class SurvivorTeamRuntime
         (p!.IsImpostorAligned() && SurvivorAssessmentRuntime.Options.CanJoinImpostors ||
             !p!.IsImpostorAligned() && SurvivorAssessmentRuntime.Options.CanJoinNeutrals && p!.Data.Role is ITownOfUsRole role &&
             role.Team==MiraAPI.Roles.ModdedRoleTeams.Custom &&
-            (role.RoleAlignment is RoleAlignment.NeutralKilling or RoleAlignment.NeutralEvil or RoleAlignment.NeutralOutlier || p.Data.Role is TouMarmo.Roles.GravediggerRole) &&
+            (role.RoleAlignment is RoleAlignment.NeutralKilling or RoleAlignment.NeutralEvil or RoleAlignment.NeutralOutlier || p.Data.Role is TouMarmo.Roles.GravediggerRole or TouMarmo.Roles.LoanSharkRole) &&
             p.Data.Role is not ChefRole and not MercenaryRole);
     public static bool CanChoose(PlayerControl p)=>MarmoSession.GameActive&&MarmoSession.Alive(p)&&p.Data.Role is SurvivorRole&&!Joined(p);
     public static IEnumerable<PlayerControl> Candidates()=>PlayerControl.AllPlayerControls.ToArray().Where(Candidate);

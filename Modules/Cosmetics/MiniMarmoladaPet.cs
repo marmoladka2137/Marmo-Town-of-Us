@@ -15,7 +15,9 @@ public static class MiniMarmoladaPet
 {
  public const string ProductId="mtou.pet.mini_marmolada",AssetId="74c97870-5498-4da5-9ab5-8e5321110ca4";
  public const string PreviewAssetId="dc1e498f-1a63-4300-9b3b-c529448623ad";
- internal static PetData? Template,Data;
+ internal const string OgProductId="mtou.pet.og_marmolada",OgAssetId="31585a92-139d-4768-a1cc-970c46a9ee30",OgPreviewAssetId="da948b91-3fce-4ce9-a4f8-465fe6d839ca";
+ internal static PetData? Template,Data,OgData;
+ public static bool IsMtouPet(string id)=>id==ProductId||id==OgProductId;
  private static Sprite[]? frames;
  private static Texture2D? sheet;
  private static Sprite[]? walkFrames;
@@ -148,16 +150,21 @@ public static class MiniMarmoladaPet
  public static void Install(ReferenceDataManager manager)
  {
   var pets=manager.Refdata.pets.ToArray();
-  Template=pets.FirstOrDefault(p=>p&&p.ProductId!=ProductId&&!p.IsEmpty&&p.PetPrefabRef!=null&&p.ProductId.Contains("crewmate",StringComparison.OrdinalIgnoreCase))
-   ??pets.FirstOrDefault(p=>p&&p.ProductId!=ProductId&&!p.IsEmpty&&p.PetPrefabRef!=null);
+  Template=pets.FirstOrDefault(p=>p&&!IsMtouPet(p.ProductId)&&!p.IsEmpty&&p.PetPrefabRef!=null&&p.ProductId.Contains("crewmate",StringComparison.OrdinalIgnoreCase))
+   ??pets.FirstOrDefault(p=>p&&!IsMtouPet(p.ProductId)&&!p.IsEmpty&&p.PetPrefabRef!=null);
   if(!Template){Warning("Mini Marmolada cannot load: no native pet prefab is available.");return;}
   Data=pets.FirstOrDefault(p=>p.ProductId==ProductId);
   if(!Data){Data=ScriptableObject.CreateInstance<PetData>();manager.Refdata.pets.Add(Data);}
   Data!.name="Mini Marmolada";Data.StoreName=StringNames.PetLabel;Data.ProductId=ProductId;Data.Free=true;Data.PreviewCrewmateColor=false;
   Data.PetPrefabRef=new AssetReference(AssetId,Il2CppType.Of<PetBehaviour>());
   Data.PreviewData=new AssetReference(PreviewAssetId,Il2CppType.Of<PreviewViewData>());
+  OgData=pets.FirstOrDefault(p=>p.ProductId==OgProductId);
+  if(!OgData){OgData=ScriptableObject.CreateInstance<PetData>();manager.Refdata.pets.Add(OgData);}
+  OgData!.name=OgMarmoladaAssets.Name;OgData.StoreName=StringNames.PetLabel;OgData.ProductId=OgProductId;OgData.Free=true;OgData.PreviewCrewmateColor=false;
+  OgData.PetPrefabRef=new AssetReference(OgAssetId,Il2CppType.Of<PetBehaviour>());
+  OgData.PreviewData=new AssetReference(OgPreviewAssetId,Il2CppType.Of<PreviewViewData>());
  }
- internal static void Customize(PetBehaviour pet)
+ internal static void Customize(PetBehaviour pet,bool og=false)
  {
   var reference=pet.renderers.FirstOrDefault(r=>r);
   foreach(var r in pet.renderers)if(r)r.enabled=false;
@@ -168,7 +175,7 @@ public static class MiniMarmoladaPet
   // only; keep native physics, following distance and the pet root untouched.
   var nativeScale=pet.transform.localScale;
   art.transform.localScale=new Vector3(1f/Mathf.Max(.001f,Mathf.Abs(nativeScale.x)),1f/Mathf.Max(.001f,Mathf.Abs(nativeScale.y)),1);
-  var renderer=art.AddComponent<SpriteRenderer>();renderer.sprite=Frame(0);
+  var renderer=art.AddComponent<SpriteRenderer>();renderer.sprite=og?OgMarmoladaAssets.Standing:Frame(0);
   if(reference)
   {
    renderer.sortingLayerID=reference!.sortingLayerID;renderer.sortingOrder=reference.sortingOrder;
@@ -178,7 +185,8 @@ public static class MiniMarmoladaPet
    art.transform.localPosition=new Vector3(0,groundY,reference.transform.localPosition.z);
   }
   renderer.sharedMaterial=new Material(Shader.Find("Sprites/Default"));renderer.color=Color.white;
-  pet.renderers=new[]{renderer};pet.data=Data;pet.yOffset=0;
+  pet.renderers=new[]{renderer};pet.data=og?OgData:Data;pet.yOffset=0;
+  if(og)pet.name=OgMarmoladaAssets.Name;
   var view=pet.gameObject.AddComponent<MiniMarmoladaView>();view.Pet=pet;view.Art=renderer;
  }
 }
@@ -189,6 +197,8 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
  private MiniMarmoladaWalk? walkState;
  private PlayerControl? previousOwner;
  private MiniMarmoladaNativeModel? nativeModel;
+ private bool IsOg=>Pet&&Pet!.data&&Pet.data.ProductId==MiniMarmoladaPet.OgProductId;
+ private Sprite Standing()=>IsOg?OgMarmoladaAssets.Standing:MiniMarmoladaPet.Frame(0);
  private bool nativeFailed, nativeShown;
  private bool? mourningFacing;
  private MiniMarmoladaHand? hand;
@@ -216,6 +226,28 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
   var x=TryHeadContact(out var point)?point.x:Art?Art!.transform.position.x:transform.position.x;
   return MiniMarmoladaAnatomy.FaceOwner(owner.transform.position.x,x,fallback);
  }
+ private bool presentationHidden;
+ private bool BehindWall()
+ {
+  var viewer=PlayerControl.LocalPlayer;
+  if(!viewer || !viewer!.Data || viewer.Data.IsDead || !Art || !Pet || Pet!.viewOnly) return false;
+  // The dead owner may be spectating elsewhere. Test the actual pet's feet.
+  var feet=Art!.transform.position;
+  // Only test the visible ground anchor. The animated head is elevated
+  // artwork and is not another position on the map. All parts retain the
+  // native pet sorting order so map scenery can naturally occlude them.
+  return PhysicsHelpers.AnythingBetween(viewer.GetTruePosition(),new Vector2(feet.x,feet.y),Constants.ShipAndObjectsMask,false);
+ }
+ private bool HidePresentation() => Pet && !Pet!.viewOnly && (!Pet.visible || BehindWall());
+ private void SetPresentationHidden(bool hide)
+ {
+  // Native pet callbacks can touch renderers between frames. Keep our
+  // occlusion enforced while hidden, restoring only our own hidden state.
+  if(!hide&&!presentationHidden)return;
+  presentationHidden=hide;
+  if(Art&&Art!.forceRenderingOff!=hide)Art.forceRenderingOff=hide;
+  if(Pet)foreach(var shadow in Pet!.shadows)if(shadow&&shadow.forceRenderingOff!=hide)shadow.forceRenderingOff=hide;
+ }
  private void FacePettingOwner()
  {
   if(!Pet)Pet=GetComponent<PetBehaviour>();
@@ -224,8 +256,9 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
   var flip=PettingFacing(owner,Pet.FlipX);
   Pet.FlipX=flip;
   if(Art)Art!.flipX=flip;
-  nativeModel?.Tick(owner,false,flip,Art&&Art!.enabled&&Pet.visible,Art?Art!.color.a:1,
-      reactions.Observe(owner.Data&&owner.Data.IsDead,Time.time),reactions.Elapsed(Time.time));
+  SetPresentationHidden(HidePresentation());
+  var visible=Art&&Art!.enabled&&Pet.visible&&!presentationHidden;
+  nativeModel?.Tick(owner,false,flip,visible,Art?Art!.color.a:1,reactions.Observe(owner.Data&&owner.Data.IsDead,Time.time),reactions.Elapsed(Time.time));
  }
  private void OnEnable()
  {
@@ -283,35 +316,45 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
       flip=PettingFacing(owner!,Pet.FlipX);
   if(Pet.beingPet)Pet.FlipX=flip;
   Art!.flipX=flip;
-  if(!nativeShown)Art.sprite=MiniMarmoladaPet.Frame(0);
+  if(!nativeShown){Art.sprite=Standing();if(IsOg)Art.flipX=!flip;}
   // Keep the forehead planted while the hand is touching it.
   if(!Pet.beingPet&&reaction is not MiniMarmoladaReaction.PettingEnd)
       Art.transform.localPosition=new Vector3(Pet.viewOnly?0:(flip?MiniMarmoladaLayout.TrailingOffset:-MiniMarmoladaLayout.TrailingOffset),groundY,Art.transform.localPosition.z);
-  MiniMarmoladaShadow.Align(Pet,Art);
+  // Hide every presentation of the pet, including the static fallback
+  // during asset loading and the transition out of a reaction.
+  SetPresentationHidden(HidePresentation());
+  MiniMarmoladaShadow.Align(Pet,Art,IsOg?MiniMarmoladaLayout.OgWorldHeight/MiniMarmoladaLayout.WorldHeight:1f);
+  if(!owner && nativeModel!=null)
+  {
+   nativeModel?.Dispose();nativeModel=null;nativeShown=false;
+   Art.sprite=Standing();if(IsOg)Art.flipX=!flip;
+  }
   if(Pet.viewOnly||!owner)hand?.Release();
   if(!Pet.viewOnly&&owner)
   {
    if(nativeModel==null&&!nativeFailed&&MiniMarmoladaNativeModel.CanCreate(owner!))
    {
-    try { nativeModel=new MiniMarmoladaNativeModel(transform,Art,owner!); }
+    try { nativeModel=new MiniMarmoladaNativeModel(transform,Art,owner!,IsOg); }
     catch(Exception error){nativeFailed=true;Warning("Mini Marmolada player model failed: "+error);}
    }
-   nativeShown=nativeModel?.Tick(owner!,motion.Moving,flip,Art.enabled&&Pet.visible,Art.color.a,reaction,reactions.Elapsed(Time.time))??false;
-   if(reaction==MiniMarmoladaReaction.Petting && nativeShown && Pet.visible && Art.enabled &&
+   var visible=Art.enabled&&Pet.visible&&!presentationHidden;
+   nativeShown=nativeModel?.Tick(owner!,motion.Moving,flip,visible,Art.color.a,reaction,reactions.Elapsed(Time.time))??false;
+   Art.flipX=IsOg&&!nativeShown?!flip:flip;
+   if(reaction==MiniMarmoladaReaction.Petting && nativeShown &&
       owner!.cosmetics && owner.cosmetics.PettingHand && TryHeadContact(out var head))
-       (hand??=new()).Draw(owner.cosmetics.PettingHand.HandSprite,Art,head,reactions.Elapsed(Time.time));
+       (hand??=new()).Draw(owner.cosmetics.PettingHand.HandSprite,Art,head,reactions.Elapsed(Time.time),presentationHidden || !Art.enabled,IsOg?0:2);
    else hand?.Release();
    if(nativeModel==null&&!nativeFailed&&!sourceWaitWarning&&Time.time-enabledAt>10f)
    {
     sourceWaitWarning=true;
-    Warning("Mini Marmolada is still showing its static preview: initialized player animation source unavailable.");
+    Warning("MTOU pet is still showing its static preview: initialized player animation source unavailable.");
    }
    // Keep the renderer as the native pet's visibility/alpha sentinel. Clearing
    // its sprite, rather than disabling it, avoids hiding the model next frame.
-   Art.sprite=nativeShown?null:MiniMarmoladaPet.Frame(0);
+   Art.sprite=nativeShown?null:Standing();
   }
  }
- private void OnDisable(){hand?.Dispose();hand=null;nativeModel?.Dispose();nativeModel=null;nativeShown=false;if(MiniMarmoladaPet.Diagnostics)Warning("Mini Marmolada view disabled: "+gameObject.activeInHierarchy);}
+ private void OnDisable(){SetPresentationHidden(false);hand?.Dispose();hand=null;nativeModel?.Dispose();nativeModel=null;nativeShown=false;if(MiniMarmoladaPet.Diagnostics)Warning("Mini Marmolada view disabled: "+gameObject.activeInHierarchy);}
  private void OnDestroy(){hand?.Dispose();hand=null;nativeModel?.Dispose();nativeModel=null;if(MiniMarmoladaPet.Diagnostics)Warning("Mini Marmolada view destroyed");}
 }
 public sealed class MiniMarmoladaProvider:ResourceProviderBase
@@ -325,7 +368,7 @@ public sealed class MiniMarmoladaProvider:ResourceProviderBase
   if(MiniMarmoladaPet.Diagnostics)Warning("Mini Marmolada provide: "+requested?.FullName);
   if(requested!=null&&requested.FullName==Il2CppType.Of<PreviewViewData>().FullName)
   {
-   try{var preview=ScriptableObject.CreateInstance<PreviewViewData>();preview.PreviewSprite=MiniMarmoladaPet.Preview();handle.Complete(preview,true,null);}
+   try{var preview=ScriptableObject.CreateInstance<PreviewViewData>();preview.PreviewSprite=handle.Location.PrimaryKey==MiniMarmoladaPet.OgPreviewAssetId?OgMarmoladaAssets.Preview:MiniMarmoladaPet.Preview();handle.Complete(preview,true,null);}
    catch(Exception e){Warning("Mini Marmolada preview failed: "+e);handle.Complete<Object>(null!,false,new Il2CppSystem.Exception(e.Message));}
    return;
   }
@@ -345,7 +388,7 @@ public sealed class MiniMarmoladaProvider:ResourceProviderBase
    var template=op.Result.GetComponent<PetBehaviour>();
    if(!template)throw new InvalidDataException("Native pet prefab has no PetBehaviour");
    pet=MiniMarmoladaPrefab.Create(template);
-   MiniMarmoladaPet.Customize(pet);
+   MiniMarmoladaPet.Customize(pet,handle.Location.PrimaryKey==MiniMarmoladaPet.OgAssetId);
    if(MiniMarmoladaPet.Diagnostics)Warning($"Mini Marmolada prefab loaded: template={MiniMarmoladaPet.Template!.ProductId}, activeSelf={pet.gameObject.activeSelf}, sprite={pet.renderers[0].sprite}");
    // Keep native animation/physics dependencies alive for the addressable asset.
    templateLeases.Add(pet.gameObject.Pointer,op);retained=true;
@@ -395,5 +438,5 @@ public static class MiniMarmoladaName
 {
  [HarmonyPrefix,HarmonyPriority(Priority.First)]
  public static bool Prefix(CosmeticData __instance,ref string __result)
- {if(__instance.ProductId!=MiniMarmoladaPet.ProductId)return true;__result="Mini Marmolada";return false;}
+ {if(!MiniMarmoladaPet.IsMtouPet(__instance.ProductId))return true;__result=__instance.ProductId==MiniMarmoladaPet.OgProductId?OgMarmoladaAssets.Name:"Mini Marmolada";return false;}
 }

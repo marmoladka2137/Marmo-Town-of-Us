@@ -148,6 +148,7 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
     public string IdPart => "Chef";
     private static string _tabCounter = MiraLocaleManager.Get("TownOfUsMira.Role.ChefTabCounter");
     private bool earnedServingWin;
+    public bool EarnedServingWin => earnedServingWin;
     public bool TargetsServed
     {
         get => earnedServingWin || (Player && Player.Data && !Player.HasDied() &&
@@ -214,11 +215,12 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
         GhostRole = (RoleTypes)RoleId.Get<NeutralGhostRole>()
     };
 
-    public bool MetWinCon => TargetsServed;
+    public bool MetWinCon => TouMarmo.Modules.LoanCompletion.GrantsWin(OptionGroupSingleton<ChefOptions>.Instance.CompletionMode) && TargetsServed;
 
     public bool WinConditionMet()
     {
-        return false;
+        return TouMarmo.Modules.LoanCompletion.EndsGame(OptionGroupSingleton<ChefOptions>.Instance.CompletionMode) &&
+            Player && Player.Data && !Player.Data.Disconnected && TargetsServed;
     }
 
     [HideFromIl2Cpp]
@@ -289,7 +291,8 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
 
     public override bool DidWin(GameOverReason gameOverReason)
     {
-        return TargetsServed;
+        return TouMarmo.Modules.LoanCompletion.GrantsWin(OptionGroupSingleton<ChefOptions>.Instance.CompletionMode) &&
+            Player && Player.Data && !Player.Data.Disconnected && TargetsServed;
     }
 
     [MethodRpc((uint)TownOfUsRpc.CookBody)]

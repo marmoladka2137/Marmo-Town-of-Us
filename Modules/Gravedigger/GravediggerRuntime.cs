@@ -35,9 +35,7 @@ public static class GravediggerRuntime
     private static readonly Dictionary<DeadBody, ArrowBehaviour> arrows = new();
     private static GravediggerRoleMenu? menu;
     public static GravediggerOptions Options => OptionGroupSingleton<GravediggerOptions>.Instance;
-    public static int Required => Options.ScaleRequiredBodies.Value
-        ? TouMarmo.Modules.DynamicRequirements.Effective(Options.RequiredBodies.Value)
-        : Math.Max(1,(int)Options.RequiredBodies.Value);
+    public static int Required => TouMarmo.Modules.DynamicRequirements.Effective(Options.RequiredBodies.Value);
     public static State For(PlayerControl p)
     {
         if (!states.TryGetValue(p.PlayerId, out var s)) states[p.PlayerId] = s = new();
@@ -48,7 +46,8 @@ public static class GravediggerRuntime
     public static bool Choosing(PlayerControl p) => MarmoSession.Alive(p) && p.Data.Role is GravediggerRole &&
         !Bandit.BanditRuntime.IsBorrower(p) && MeetingHud.Instance &&
         MeetingHud.Instance.CurrentState is MeetingHud.MeetingStates.NotVoted or MeetingHud.MeetingStates.Voted &&
-        For(p).Ledger.Count > 0 && !For(p).Ledger.Inherited;
+        For(p).Ledger.Count > 0 && !For(p).Ledger.Inherited &&
+        BurialCompletion.CanChoose(Options.AfterRequiredBodies, ((GravediggerRole)p.Data.Role).HasBurialWin);
     public static DeadBody? Body(byte id) => Object.FindObjectsOfType<DeadBody>()
         .FirstOrDefault(b => b && b.ParentId == id && b.gameObject.activeInHierarchy && !b.Reported && !Papetir.PapetirRuntime.IsPaper(b));
     public static bool CanBury(PlayerControl p, DeadBody? body) => MarmoSession.Alive(p) &&
@@ -84,15 +83,33 @@ public static class GravediggerRuntime
         var state = For(owner);
         if (!state.Ledger.Bury(bodyId, roleId)) return;
         state.Names[bodyId] = deathNames.GetValueOrDefault(bodyId) ?? MarmoSession.Player(bodyId)?.Data?.PlayerName ?? $"Player {bodyId}";
-        if (state.Ledger.Won(!owner.HasDied(), Required))
-            ((GravediggerRole)owner.Data.Role).HasBurialWin = true;
+        CheckCompletion(owner);
         state.ReadyAt = Time.time + Options.BuryCooldown.Value;
         // Remove every local copy, including Time Lord's hidden instance.
         RemoveBodies();
         BigBrainRuntime.Record(owner, MarmoSession.Player(bodyId) ?? owner, false, (ushort)owner.Data.Role.Role);
         if (owner.AmOwner)
-            MarmoSession.Notify($"Bodies buried: {state.Ledger.Count}/{Required}. Choose a buried role at a meeting, or keep burying to win.");
+            MarmoSession.Notify($"Bodies buried: {state.Ledger.Count}/{Required}.");
     }
+    public static void CheckCompletion(PlayerControl player)
+    {
+        if (!MarmoSession.IsHost || !MarmoSession.Alive(player) || player.Data.Role is not GravediggerRole role ||
+            role.HasBurialWin || !For(player).Ledger.Won(true, Required)) return;
+        RpcCompleted(PlayerControl.LocalPlayer, player);
+    }
+
+    [MethodRpc(4205, LocalHandling = RpcLocalHandling.Before)]
+    public static void RpcCompleted(PlayerControl host, PlayerControl player)
+    {
+        if (!host || !host.IsHost() || !player || !player.Data || player.Data.Role is not GravediggerRole role ||
+            role.HasBurialWin) return;
+        role.HasBurialWin = true;
+        if (BurialCompletion.GrantsWin(Options.AfterRequiredBodies) && !player.HasModifier<GravediggerVictoryModifier>())
+            player.AddModifier<GravediggerVictoryModifier>();
+        if (player.AmOwner && Options.AfterRequiredBodies == BurialCompletionMode.ChooseBuriedRoleAndWin)
+            MarmoSession.Notify("You won as Gravedigger. Choose a buried role at a meeting.");
+    }
+
     private static void RemoveBodies()
     {
         if(removed.Count==0) return;
@@ -130,13 +147,14 @@ public static class GravediggerRuntime
     {
         if (!host || !host.IsHost() || !owner || !owner.Data || owner.Data.Role is not GravediggerRole ||
             !For(owner).Ledger.Inherit(roleId, RoleId.Get<GravediggerRole>())) return;
+        bool won = owner.HasModifier<GravediggerVictoryModifier>();
         var previousButtons = GravediggerRoleSetup.CaptureLocal(owner);
         owner.ChangeRole(roleId);
         if (MarmoSession.IsHost) Coroutines.Start(GravediggerRoleSetup.Assign(owner, roleId));
         if (owner.AmOwner)
         {
             GravediggerRoleSetup.ActivateLocal(owner, previousButtons);
-            MarmoSession.Notify($"You are now {owner.Data.Role.GetRoleName()}. Your new role's victory condition applies.");
+            MarmoSession.Notify(won ? $"You are now {owner.Data.Role.GetRoleName()}. Your Gravedigger victory is secured." : $"You are now {owner.Data.Role.GetRoleName()}. Your new role's victory condition applies.");
         }
     }
     public static void OpenMenu()
@@ -181,6 +199,9 @@ public static class GravediggerRuntime
         if (!Options.ShowBodyArrows.Value) ClearArrows();
         if(Time.unscaledTime<nextBodyRefresh) return;
         nextBodyRefresh=Time.unscaledTime+.15f;
+        if (MarmoSession.IsHost)
+            foreach (var player in PlayerControl.AllPlayerControls)
+                if (player && player.Data && player.Data.Role is GravediggerRole) CheckCompletion(player);
         RemoveBodies(); // Also handles corpses that arrived after the burial RPC.
         if (menu != null && !Choosing(local)) CloseMenu();
         UpdateArrows(local);

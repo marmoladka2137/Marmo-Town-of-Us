@@ -11,7 +11,7 @@ namespace TouMarmo.Modules;
 // Only the host completes channels. Clients merely display the synchronized countdown.
 public static class DelayedRoleActions
 {
- public const byte Paper=1,Swallow=2;
+ public const byte Paper=1,Swallow=2,TuneUp=3,Loan=4,StealVote=5;
  private sealed record Pending(int Serial,byte Kind,byte Target,Vector2 Start,float Ends,float Duration);
  private static readonly Dictionary<byte,Pending> pending=new();
  private static int serial;
@@ -25,11 +25,13 @@ public static class DelayedRoleActions
  }
  private static bool Valid(PlayerControl p,byte kind,byte target)=>MarmoSession.InRound&&!MeetingHud.Instance&&MarmoSession.Alive(p)&&
   p.moveable&&!p.inVent&&!p.GetModifiers<TownOfUs.Modifiers.DisabledModifier>().Any(m=>!m.CanUseAbilities)&&
-  (kind==Paper?PapetirRuntime.CanCreate(p):kind==Swallow&&PelicanRuntime.CanSwallow(p,MarmoSession.Player(target)));
+  (kind==Paper?PapetirRuntime.CanCreate(p):kind==Swallow?PelicanRuntime.CanSwallow(p,MarmoSession.Player(target)):
+   kind==StealVote?DictatorRuntime.CanTake(p,MarmoSession.Player(target)):
+   kind is TuneUp or Loan && SupportRoleRuntime.CanTarget(p,MarmoSession.Player(target)));
  [MethodRpc(4601,LocalHandling=RpcLocalHandling.Before)]
  public static void RpcBegin(PlayerControl host,byte owner,int token,byte kind,byte target,Vector2 start,float duration)
  {
-  if(!host||!host.IsHost()||!MarmoSession.InRound||MeetingHud.Instance||kind is not (Paper or Swallow))return;
+  if(!host||!host.IsHost()||!MarmoSession.InRound||MeetingHud.Instance||kind is not (Paper or Swallow or TuneUp or Loan or StealVote))return;
   pending[owner]=new(token,kind,target,start,Time.time+duration,duration);
  }
  [MethodRpc(4602,LocalHandling=RpcLocalHandling.Before)]
@@ -44,21 +46,21 @@ public static class DelayedRoleActions
    {
     var owner=MarmoSession.Player(id);
     if(!MarmoSession.InRound||!MarmoSession.Alive(owner)||
-       x.Kind==Paper&&owner!.Data.Role is not PapetirRole||x.Kind==Swallow&&owner!.Data.Role is not PelicanRole||Time.time>x.Ends+5f)pending.Remove(id);
+       x.Kind==Paper&&owner!.Data.Role is not PapetirRole||x.Kind==Swallow&&owner!.Data.Role is not PelicanRole||x.Kind==TuneUp&&owner!.Data.Role is not MechanicRole||x.Kind==Loan&&owner!.Data.Role is not LoanSharkRole||x.Kind==StealVote&&owner!.Data.Role is not DictatorRole||Time.time>x.Ends+5f)pending.Remove(id);
    }
    return;
   }
   foreach(var (id,x) in pending.ToArray())
   {
    var p=MarmoSession.Player(id);
-   // Both actions commit at activation: Swallow to its target, Paper to its
-   // saved position. Later movement/interaction restrictions cannot undo them.
+   // Actions commit to their target (or Paper's saved position). Later
+   // movement does not cancel activation; meeting, death and role loss do.
    var valid=p&&(x.Kind==Swallow?PelicanRuntime.CanFinishSwallow(p!,MarmoSession.Player(x.Target)):
-    PapetirRuntime.CanFinishCreate(p!));
+    x.Kind==Paper?PapetirRuntime.CanFinishCreate(p!):x.Kind==StealVote?DictatorRuntime.CanFinish(p!,x.Target):SupportRoleRuntime.CanFinish(p!,x.Target,x.Kind==Loan));
    if(!valid||Time.time>=x.Ends)
    {
     RpcEnd(PlayerControl.LocalPlayer,id,x.Serial);
-    if(valid){if(x.Kind==Paper)PapetirRuntime.CompleteCreate(p!,x.Start);else PelicanRuntime.Complete(p!,x.Target);}
+    if(valid){if(x.Kind==Paper)PapetirRuntime.CompleteCreate(p!,x.Start);else if(x.Kind==Swallow)PelicanRuntime.Complete(p!,x.Target);else if(x.Kind==StealVote)DictatorRuntime.Complete(p!,x.Target);else SupportRoleRuntime.Complete(p!,x.Target,x.Kind==Loan);}
    }
   }
  }

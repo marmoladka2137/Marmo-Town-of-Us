@@ -10,7 +10,7 @@ public sealed class UniversalModifierOptions : AbstractOptionGroup
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Options.Groups.UniversalModifiers");
     public override Func<bool> GroupVisible => () => RoleOptions.GetIsClassicRoleAssignment();
     public override MenuCategory ParentMenu => MenuCategory.Modifiers;
-    public override uint GroupPriority => 1;
+    public override uint GroupPriority => TouMarmo.Modules.Settings.ModifierMenuOrder.Universal;
 
     public AmountChanceOption ButtonBarryChance { get; } = new("TouOptionButtonBarryChance", 0, 0, 100f, 10f, "#", "#",
         MiraNumberSuffixes.Percent, color: TownOfUsColors.ButtonBarry, asset: TouModifierIcons.ButtonBarry,

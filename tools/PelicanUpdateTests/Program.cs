@@ -21,8 +21,8 @@ class Tests {
   foreach(var enabled in new[]{false,true})foreach(var population in new[]{3,4,5,10}){
    var pelican=Fresh(new PelicanRole());for(byte i=2;i<=population;i++)Add(i);
    PelicanRuntime.Options.ReduceBelowFive.Value=enabled;
-   var required=enabled&&population<5?population-2:4;
-   Check(PelicanRuntime.Required==required,"Toggle respects the five-player boundary");
+   var required=Math.Max(1,Math.Min(4,population-2));
+   Check(PelicanRuntime.Required==required,"Automatic threshold follows population regardless of old toggle");
    var progress=Math.Min(required,population-1);
    for(byte i=2;i<2+progress;i++)PelicanRuntime.RpcSwallowed(pelican,1,i);
    var timer=PelicanRuntime.Remaining(pelican);
@@ -33,12 +33,12 @@ class Tests {
   var dynamicOwner=Fresh(new PelicanRole());for(byte i=2;i<=5;i++)Add(i);
   PelicanRuntime.Options.ReduceBelowFive.Value=true;
   PelicanRuntime.RpcSwallowed(dynamicOwner,1,2);PelicanRuntime.RpcSwallowed(dynamicOwner,1,3);
-  Check(PelicanRuntime.Required==4,"At five alive requirement stays configured");
+  Check(PelicanRuntime.Required==3,"At five alive reserve one unmarked player");
   PlayerControl.AllPlayerControls.Single(p=>p.PlayerId==5).Dead=true;
   Check(PelicanRuntime.Required==2&&PelicanRuntime.Count(1)==2,"Death dynamically qualifies saved progress");
   MeetingHud.Instance=new();PelicanRuntime.Meeting(new());Check(TownOfUs.Networking.Network.Kills.Count==2,"Saved swallows really execute after requirement drops");
   // Exercise real RPC entry points, host validation, delayed channel and meeting resolver.
-  var owner=Fresh(new PelicanRole());var a=Add(2);PelicanRuntime.RpcRequest(owner,a.PlayerId);
+  var owner=Fresh(new PelicanRole());var a=Add(2);for(byte i=3;i<=6;i++)Add(i);PelicanRuntime.RpcRequest(owner,a.PlayerId);
   Check(DelayedRoleActions.Active(owner)&&PelicanRuntime.Count(1)==0,"Request starts channel without immediate credit");
   Tick(102);Check(PelicanRuntime.Count(1)==0&&Math.Abs(DelayedRoleActions.Remaining(owner)-1)<.01,"Countdown before deadline");
   PelicanRuntime.RpcRequest(owner,a.PlayerId);Tick(103);Check(PelicanRuntime.Count(1)==1&&!DelayedRoleActions.Active(owner),"Repeated request cannot restart or duplicate active channel");
@@ -46,7 +46,7 @@ class Tests {
   PelicanRuntime.RpcRequest(owner,a.PlayerId);Tick(140);Check(PelicanRuntime.Count(1)==1,"Already swallowed target cannot count again");
   PelicanRuntime.Meeting(new());Check(TownOfUs.Networking.Network.Kills.Count==0&&PelicanRuntime.Count(1)==0&&PelicanRuntime.Speed(a)==1,"1/4 meeting saves victim and clears progress/slow");
   foreach(int n in new[]{3,4,5}){
-   owner=Fresh(new PelicanRole());for(byte i=2;i<2+n;i++){var victim=Add(i);PelicanRuntime.RpcSwallowed(owner,1,i);}
+   owner=Fresh(new PelicanRole());for(byte i=2;i<2+n;i++){var victim=Add(i);PelicanRuntime.RpcSwallowed(owner,1,i);}for(byte i=(byte)(n+2);i<=6;i++)Add(i);
    MeetingHud.Instance=new();MarmoSession.InRound=false;PelicanRuntime.Meeting(new());
    Check(TownOfUs.Networking.Network.Kills.Count==(n>=4?n:0),$"Meeting {n}/4 resolves exact batch");
    PelicanRuntime.Meeting(new());Check(TownOfUs.Networking.Network.Kills.Count==(n>=4?n:0),"Duplicate meeting does not repeat kills");
@@ -84,6 +84,22 @@ class Tests {
   foreach(var invalid in new[]{"vent","immobile","disabled"}){
    owner=Fresh(new PapetirRole());switch(invalid){case "vent":owner.inVent=true;break;case "immobile":owner.moveable=false;break;case "disabled":owner.Disabled.Add(new(){CanUseAbilities=false});break;}
    DelayedRoleActions.Request(owner,DelayedRoleActions.Paper,255,3);Check(!DelayedRoleActions.Active(owner),"Initial Paper interaction still rejects "+invalid);
+  }
+  foreach(var kind in new[]{DelayedRoleActions.TuneUp,DelayedRoleActions.Loan,DelayedRoleActions.StealVote})
+  {
+   foreach(var cancel in new[]{false,true})
+   {
+    RoleBehaviour role=kind==DelayedRoleActions.TuneUp?new MechanicRole():kind==DelayedRoleActions.Loan?new LoanSharkRole():new DictatorRole();
+    owner=Fresh(role);a=Add(2);SupportRoleRuntime.Completed=0;DictatorRuntime.Completed=0;
+    DelayedRoleActions.Request(owner,kind,2,3);
+    Check(DelayedRoleActions.Active(owner),"Targeted channel starts");
+    owner.Position=new(50,60);a.Position=new(-50,-60);
+    Tick(102);Check(SupportRoleRuntime.Completed+DictatorRuntime.Completed==0,"Targeted channel waits despite movement");
+    if(cancel)a.Dead=true;
+    Tick(103);Tick(104);
+    Check(SupportRoleRuntime.Completed+DictatorRuntime.Completed==(cancel?0:1),"Targeted action completes once or cancels on target death");
+    Check(!DelayedRoleActions.Active(owner),"Targeted channel ends");
+   }
   }
   owner=Fresh(new PelicanRole());a=Add(2);MarmoSession.IsHost=false;PelicanRuntime.RpcRequest(owner,2);Check(!DelayedRoleActions.Active(owner),"Client cannot complete host request");
   DelayedRoleActions.RpcBegin(a,1,50,DelayedRoleActions.Swallow,2,new(),0);Check(!DelayedRoleActions.Active(owner),"Nonhost cannot forge begin");
@@ -133,7 +149,7 @@ class Tests {
    MtouPetWardrobe.Setup(pagination,new PetsTab(),ref max,ref title);Check(max==originalMax+1,"Append independent MTOU Pets page");
    for(int page=0;page<=max;page++){
     pagination.CurrentTab=page;Check(title().EndsWith($"({page+1} / {max+1})"),"Pet page numbering correct");
-    bool result=false;bool original=MtouPetWardrobe.Filter(MiniMarmoladaPet.ProductId,ref result);Check(!original&&result==(page==max),"Mini Marmolada only on MTOU Pets page");
+    bool result=false;bool original=MtouPetWardrobe.Filter(MiniMarmoladaPet.ProductId,ref result);Check(!original&&result==(page==max),"Mini Marmolada only on MTOU Pets page"); result=false;original=MtouPetWardrobe.Filter("mtou.pet.og_marmolada",ref result);Check(!original&&result==(page==max),"OG Marmolada only on MTOU Pets page");
     result=true;original=MtouPetWardrobe.Filter("native-pet",ref result);Check(page==max?!original&&!result:original,"Native pets stay on native pages");
    }
    max=originalMax;Func<string> again=()=>"Pets";MtouPetWardrobe.Setup(pagination,new PetsTab(),ref max,ref again);Check(max==originalMax+1,"Reopening Pets does not duplicate page");

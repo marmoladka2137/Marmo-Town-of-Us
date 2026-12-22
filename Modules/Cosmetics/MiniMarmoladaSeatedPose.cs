@@ -9,6 +9,8 @@ public sealed class MiniMarmoladaSeatedPose : IDisposable
 {
     private readonly Transform model,headRig;
     private readonly Part[] parts;
+    private readonly float worldHeight;
+    private readonly bool ogOutfit;
     private bool active;
     private float floor,hip,center,width;
     private sealed class Part : IDisposable
@@ -111,9 +113,11 @@ public sealed class MiniMarmoladaSeatedPose : IDisposable
         public void Hide()=>renderer.enabled=false;
         public void Dispose(){if(mesh)Object.Destroy(mesh);if(go)Object.Destroy(go);}
     }
-    public MiniMarmoladaSeatedPose(Transform model,SpriteRenderer body,CosmeticsLayer cosmetics)
+    public MiniMarmoladaSeatedPose(Transform model,SpriteRenderer body,CosmeticsLayer cosmetics,float worldHeight=MiniMarmoladaLayout.WorldHeight,bool ogOutfit=false)
     {
         this.model=model;
+        this.worldHeight=worldHeight;
+        this.ogOutfit=ogOutfit;
         var go=new GameObject("Mini Marmolada head pose");go.layer=model.gameObject.layer;
         headRig=go.transform;headRig.SetParent(cosmetics.transform,false);
         cosmetics.hat.transform.SetParent(headRig,true);cosmetics.visor.transform.SetParent(headRig,true);
@@ -137,9 +141,16 @@ public sealed class MiniMarmoladaSeatedPose : IDisposable
                 boots[i]!.sprite=MiniMarmoladaPet.SeatedLeg();
             }
             var boot=boots[i]!;
-            var height=MiniMarmoladaLayout.WorldHeight/Mathf.Max(.001f,Mathf.Abs(model.lossyScale.y));
+            var height=worldHeight/Mathf.Max(.001f,Mathf.Abs(model.lossyScale.y));
             var pose=MiniMarmoladaAnatomy.BootPose(weight,i==0,left);
             var size=height*(i==0?.29f:.315f);
+            if(ogOutfit)
+            {
+                // Use the rounded Mini shoe silhouette, with short navy boots
+                // proportioned to the actual Police uniform instead of a tall trouser cuff.
+                size*=.78f;
+                pose.x*=.88f;
+            }
             if(i==1)pose.z+=(left?-1:1)*toeLift*weight;
             // The sprite pivots at the middle of its sole. Keep the lower
             // corner above the floor as the toes roll up.
@@ -149,9 +160,11 @@ public sealed class MiniMarmoladaSeatedPose : IDisposable
             boot.transform.localScale=new Vector3(size,size,1);
             boot.flipX=left;
             boot.sortingLayerID=skin.sortingLayerID;
-            boot.sortingOrder=skin.sortingOrder+(i==0?1:2);
+            boot.sortingOrder=skin.sortingOrder+(ogOutfit?0:(i==0?1:2));
             boot.maskInteraction=skin.maskInteraction;
-            var tint=skin.color;tint.a*=Mathf.SmoothStep(0,1,weight);boot.color=tint;
+            var tint=skin.color;
+            if(ogOutfit)tint=new Color(.36f,.46f,.66f,tint.a);
+            tint.a*=Mathf.SmoothStep(0,1,weight);boot.color=tint;
             boot.enabled=true;
         }
     }

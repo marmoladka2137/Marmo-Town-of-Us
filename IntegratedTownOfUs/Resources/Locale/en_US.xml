@@ -2353,7 +2353,7 @@ You will slow down players around you in a radius, as well as being fast and hid
   <string name="TownOfUsMira.Role.Chef.MedDescription">Cook bodies and serve enough portions to meet your quota.</string>
   <string name="TownOfUsMira.Role.Chef.TabDescription">Cook bodies and serve enough portions to meet your quota.</string>
   <string name="TownOfUsMira.Role.ChefTabCounter">Bodies Fed: [bodiesFed] / [bodiesTotal]</string>
-  <string name="TownOfUsMira.Role.Chef.WikiDescription">Cook bodies and serve enough portions to meet your quota.</string>
+  <string name="TownOfUsMira.Role.Chef.WikiDescription">Cook and serve bodies to reach your quota. The completion setting ends the game with your win, grants a shared victory, or gives no victory.</string>
   <!-- Chef Feedback -->
     <string name="TownOfUsMira.Role.ChefMessageTitle">Chef Feedback</string>
   <string name="TownOfUsMira.Role.ChefCustomerMessage">You have been served a dead body by the Chef!</string>
