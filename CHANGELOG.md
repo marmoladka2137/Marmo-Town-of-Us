@@ -2,26 +2,51 @@
 
 ## 1.1.4 BETA-1
 
-### Nowe role
+### Polski
+
+#### Nowe role
 - Analyst
 - Mechanic
 - Loan Shark
 
-### Nowe modyfikatory
+#### Nowe modyfikatory
 - Overtime
 - Heavy Hand
 
-### Nowości i zmiany
+#### Nowości i zmiany
 - Nowy pet **Og marmolada** i cztery nowe maski.
 - Nowe warunki zwycięstwa ról neutralnych.
 - Dynamiczne skalowanie wymagań ról.
 - Ulepszony Troll Lobby i komenda `/trolloff`.
 
-### Poprawki
+#### Poprawki
 - Poprawiona stabilność lobby.
 - Naprawione zadania Enigmy.
 - Poprawki synchronizacji umiejętności i animacji kosmetyków.
 - Optymalizacja wydajności i tekstur.
+
+### English
+
+#### New roles
+- Analyst
+- Mechanic
+- Loan Shark
+
+#### New modifiers
+- Overtime
+- Heavy Hand
+
+#### Additions and changes
+- New pet **Og marmolada** and four new masks.
+- New victory conditions for Neutral roles.
+- Dynamic scaling of role requirements.
+- Improved Troll Lobby and added the `/trolloff` command.
+
+#### Fixes
+- Improved lobby stability.
+- Fixed Enigma missions.
+- Improved ability synchronization and cosmetic animations.
+- Optimized performance and textures.
 
 ## 1.1.3
 
