@@ -56,7 +56,9 @@ public static class EchoRuntime
     internal static void Record(PlayerControl? actor,PlayerControl? target)
     {
         if (!MarmoSession.IsHost || !actor || !actor!.Data || !actor.Data.Role ||
-            !MarmoSession.Alive(target) || actor == target || !target!.HasModifier<EchoModifier>()) return;
+            !MarmoSession.Alive(target) || actor == target) return;
+        EnigmaRuntime.Witness(actor);
+        if (!target!.HasModifier<EchoModifier>()) return;
         var name = actor.Data.Role.GetRoleName().WithoutRichText().Replace("<","").Replace(">","").Replace("\n"," ").Replace("\r"," ");
         For(target!.PlayerId).Record(actor.PlayerId,target.PlayerId,name);
     }
@@ -66,7 +68,10 @@ public static class EchoRuntime
     {
         var actor = PlayerControl.LocalPlayer;
         if (!MarmoSession.InRound || MeetingHud.Instance || !MarmoSession.Alive(actor) ||
-            !MarmoSession.Alive(target) || actor == target || !target!.HasModifier<EchoModifier>()) return;
+            !MarmoSession.Alive(target) || actor == target) return;
+        // These are completed local interactions. Forward them for Witness
+        // even when the target does not have Echo, but only if an Enigma is nearby.
+        if (!target!.HasModifier<EchoModifier>() && !EnigmaRuntime.HasNearbyOwner(actor)) return;
         if (MarmoSession.IsHost) Record(actor,target);
         else Rpc<EchoAction>.Instance.SendTo(actor,AmongUsClient.Instance.HostId,target!.PlayerId);
     }

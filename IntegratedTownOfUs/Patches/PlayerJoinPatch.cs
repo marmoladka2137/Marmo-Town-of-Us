@@ -62,22 +62,21 @@ public static class PlayerJoinPatch
 
     internal static IEnumerator CoSendJoinMsg()
     {
-        while (!AmongUsClient.Instance)
-        {
+        var lobby = LobbyBehaviour.Instance;
+        float deadline = Time.unscaledTime + 30f;
+        // A player object can be destroyed and replaced while joining.
+        // Never keep waiting on the old object or send after leaving this scene.
+        while (lobby && LobbyBehaviour.Instance == lobby &&
+               Time.unscaledTime < deadline &&
+               (!AmongUsClient.Instance || !PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.Data))
             yield return null;
-        }
-
-
-        while (!PlayerControl.LocalPlayer)
-        {
-            yield return new WaitForEndOfFrame();
-        }
 
         var player = PlayerControl.LocalPlayer;
-
-        while (!player || !player.Data)
+        if (!lobby || LobbyBehaviour.Instance != lobby || !AmongUsClient.Instance ||
+            !player || !player.Data)
         {
-            yield return new WaitForEndOfFrame();
+            Warning("[MTOU lobby] Join announcement cancelled before the local player became ready.");
+            yield break;
         }
 
         if (!player.AmOwner)
@@ -90,6 +89,7 @@ public static class PlayerJoinPatch
         byte modByte = 1;
         foreach (var mod in mods)
         {
+            if (modByte >= TouMarmo.Modules.BuildCompatibility.ManifestKey) break;
             modDictionary.Add(modByte, $"{mod.Value.Metadata.Name}: {mod.Value.Metadata.Version}"); 
             modByte++;
         }
@@ -137,6 +137,6 @@ public static class PlayerJoinPatch
         }
 
         yield return new WaitForSeconds(time);
-        SentOnce = true;
+        if (lobby && LobbyBehaviour.Instance == lobby) SentOnce = true;
     }
 }

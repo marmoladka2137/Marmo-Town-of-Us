@@ -67,7 +67,7 @@ namespace TownOfUs.Modules.DraftMode
         private static GameStartManager _cachedGsm;
         private static LobbyInfoPane _cachedLobbyPane;
 
-        private static readonly Color WaitingBgColor = new Color(0f, 0f, 0f, 1f);
+        private static readonly Color WaitingBgColor = new Color(0.015f, 0.025f, 0.035f, .94f);
 
         private static readonly Vector3 CardHudPos = new Vector3(2.0f, 0.3f, -21f);
         private const float CardScale = 0.55f;
@@ -750,6 +750,13 @@ namespace TownOfUs.Modules.DraftMode
         private void Update()
         {
             if (_currentState == OverlayState.Hidden) return;
+            if (!AmongUsClient.Instance ||
+                AmongUsClient.Instance.GameState != InnerNet.InnerNetClient.GameStates.Joined)
+            {
+                DraftScreenController.Hide();
+                SetState(OverlayState.Hidden);
+                return;
+            }
 
             float dt = Time.deltaTime;
 

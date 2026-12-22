@@ -7,7 +7,7 @@ using TouMarmo.Modules.Papetir;
 
 namespace HarmonyLib {
  [AttributeUsage(AttributeTargets.Class|AttributeTargets.Method,AllowMultiple=true)]public class HarmonyPatch(Type type,string name):Attribute {public Type Type=type;public string Name=name;}
- public class HarmonyPrefix:Attribute{}public class HarmonyPostfix:Attribute{}public class HarmonyPriority(int value):Attribute{}public static class Priority{public const int First=800;}
+ public class HarmonyFinalizer:Attribute{}public class HarmonyPrefix:Attribute{}public class HarmonyPostfix:Attribute{}public class HarmonyPriority(int value):Attribute{}public static class Priority{public const int First=800;}
 }
 namespace MiraAPI.Events{public class RegisterEvent(int priority=0):Attribute{}}
 namespace MiraAPI.Events.Vanilla.Meeting{public class StartMeetingEvent(MeetingHud hud){public MeetingHud MeetingHud=hud;}}
@@ -43,13 +43,13 @@ namespace UnityEngine {
  public static class Time{public static float time;}
  public static class Object {
   public static readonly List<DeadBody> Bodies=new();
-  public static T[] FindObjectsOfType<T>()=>Bodies.Where(b=>b).Cast<T>().ToArray();
+  public static int Scans; public static T[] FindObjectsOfType<T>(){Scans++;return Bodies.Where(b=>b).Cast<T>().ToArray();}
   public static DeadBody Instantiate(DeadBody prefab){var b=new DeadBody();Bodies.Add(b);return b;}
   public static void Destroy(GameObject go){go.Gone=true;if(go.Owner is{} o)o.Gone=true;}
  }
 }
 public class NetworkedPlayerInfo:Obj{public byte PlayerId;public object Role=new();public bool IsDead,Disconnected;}
-public class DeadBody:Obj {public DeadBody(){gameObject.Owner=this;}public void OnClick(){if(PaperBodyClickPatch.Prefix(this)){Reported=true;PlayerControl.LocalPlayer.CmdReportDeadBody(new NetworkedPlayerInfo{PlayerId=ParentId});}}public byte ParentId;public bool Reported;public string name="";public GameObject gameObject=new();public Transform transform=new();public Vector2 TruePosition=>transform.position;public Renderer[] bodyRenderers={new()};}
+public class DeadBody:Obj {public DeadBody(){gameObject.Owner=this;}public void OnClick(){byte? state=null;try{if(PaperBodyClickPatch.Prefix(this,out state)){Reported=true;PlayerControl.LocalPlayer.CmdReportDeadBody(new NetworkedPlayerInfo{PlayerId=ParentId});}}finally{PaperBodyClickPatch.Restore(state);}}public byte ParentId;public bool Reported;public string name="";public GameObject gameObject=new();public Transform transform=new();public Vector2 TruePosition=>transform.position;public Renderer[] bodyRenderers={new()};}
 public class ShipStatus:Obj{public static ShipStatus Instance=new();}
 public class MeetingHud:Obj{public static MeetingHud? Instance;public byte reporterId;}
 public class GameManager:Obj{public static GameManager Instance=new();public DeadBody[] deadBodyPrefab={new()};}
@@ -60,7 +60,7 @@ public class PlayerControl:Obj{
  public bool IsHost()=>Host;public bool HasDied()=>Data.IsDead;public int MeetingsStarted;public NetworkedPlayerInfo? LastReported;
  public void SetPlayerMaterialColors(Renderer r){}public Vector2 GetTruePosition()=>Position;
  public void RpcStartMeeting(NetworkedPlayerInfo target){MeetingsStarted++;LastReported=target;}
- public void CmdReportDeadBody(NetworkedPlayerInfo target){}public void ReportDeadBody(NetworkedPlayerInfo target){}
+ public int NativeReports;public void CmdReportDeadBody(NetworkedPlayerInfo target){if(PaperReportPatch.Prefix(this,target))NativeReports++;}public void ReportDeadBody(NetworkedPlayerInfo target){}
 }
 namespace TouMarmo.Roles{public class PapetirRole{}}
 namespace TouMarmo.Options{public class Number(float value){public float Value=value;}public class PapetirOptions{public Number BodyLimit=new(6),CreateDelay=new(0),CreateCooldown=new(0),ReportsRequired=new(2);}}
@@ -77,4 +77,4 @@ namespace TouMarmo.Modules {
 }
 namespace TouMarmo.Modules.Papetir{public static class PaperBodyAppearance{public static void Apply(DeadBody b){}}}
 
-public class MeetingRoomManager{public static MeetingRoomManager Instance=new();public void AssignSelf(PlayerControl source,NetworkedPlayerInfo target){}}public class HudManager{public static HudManager Instance=new();public void OpenMeetingRoom(PlayerControl p){}}
+public class MeetingRoomManager{public static MeetingRoomManager Instance=new();public void AssignSelf(PlayerControl source,NetworkedPlayerInfo target){}}public class HudManager:Obj{public static HudManager Instance=new();public void OpenMeetingRoom(PlayerControl p){}}

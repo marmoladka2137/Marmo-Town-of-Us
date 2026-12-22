@@ -47,7 +47,8 @@ public sealed class FurasControlButton : TownOfUsRoleButton<FurasRole>
         OverrideName(s.Active ? "RETURN" : s.Lost ? "ABILITY LOST" : "CONTROL PET");
         if (!Button) return;
         var remaining = Mathf.Max(0,(s.Active ? s.EndsAt : s.ReadyAt)-Time.time);
-        Button!.SetCooldownFormat(remaining,s.Active ? FurasRuntime.Options.ControlDuration.Value : FurasRuntime.Options.ControlCooldown.Value,CooldownTimerFormatString);
+        var scale=s.Active?1f:CooldownSupport.DisplayScale(p,this);
+        Button!.SetCooldownFormat(remaining*scale,(s.Active ? FurasRuntime.Options.ControlDuration.Value : FurasRuntime.Options.ControlCooldown.Value)*scale,CooldownTimerFormatString);
         var timer = Button!.cooldownTimerText;
         var standard = HudManager.Instance?.KillButton?.cooldownTimerText;
         if (standard) timer.transform.localPosition = standard!.transform.localPosition;
@@ -91,7 +92,10 @@ public sealed class FurasAttackButton : TownOfUsRoleButton<FurasRole>
         SetTimer(state.Active ? Mathf.Max(0, state.KillReadyAt - Time.time) : 0);
         base.FixedUpdateHandler(p);
         if (Button && state.Active)
-            Button!.SetCooldownFormat(Mathf.Max(0, state.KillReadyAt - Time.time), Mathf.Max(0.01f, FurasRuntime.Options.KillCooldown.Value), CooldownTimerFormatString);
+        {
+            var scale=CooldownSupport.DisplayScale(p,this);
+            Button!.SetCooldownFormat(Mathf.Max(0, state.KillReadyAt - Time.time)*scale, Mathf.Max(0.01f, FurasRuntime.Options.KillCooldown.Value)*scale, CooldownTimerFormatString);
+        }
     }
 
     protected override void FixedUpdate(PlayerControl p)

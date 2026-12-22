@@ -16,7 +16,7 @@ using UnityEngine;
 
 namespace TouMarmo.Roles;
 
-public sealed class GamblerRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
+public sealed class GamblerRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole, TownOfUs.Interfaces.IProgressTally
 {
     public string IdPart => "Gambler";
     public string RoleNameLocale => "TouMarmo.Role.Gambler";
@@ -33,9 +33,26 @@ public sealed class GamblerRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsR
     public bool RoundPending { get; set; }
     public bool ReadyToShoot { get; set; }
     public byte LastShotTargetId { get; private set; } = byte.MaxValue;
-    public bool HasWon { get; set; }
-    public bool MetWinCon => HasWon;
-    public bool WinConditionMet() => false; // Personal win is retained by DidWin; it must not end the match.
+    public int SuccessfulKills { get; set; }
+    public int RequiredKills => DynamicRequirements.Effective(OptionGroupSingleton<GamblerOptions>.Instance.RequiredKills.Value);
+    public bool EarnedGoal { get; set; }
+    public bool HasWon => EarnedGoal || SuccessfulKills >= RequiredKills;
+    public void CreditShot(byte target)
+    {
+        if (LastShotTargetId != target) return;
+        LastShotTargetId = byte.MaxValue;
+        SuccessfulKills++;
+    }
+    public bool ProgressOnName(bool localDead, bool inMeeting, bool amOwner, out string progress)
+    {
+        progress = amOwner || localDead ? $"({SuccessfulKills}/{RequiredKills})" : string.Empty;
+        return progress.Length > 0;
+    }
+    public string ProgressOnSummaryNormal => string.Empty;
+    public string ProgressOnSummaryDetailed => string.Empty;
+    public bool MetWinCon => LoanCompletion.GrantsWin(OptionGroupSingleton<GamblerOptions>.Instance.CompletionMode) && HasWon;
+    public bool WinConditionMet() => LoanCompletion.EndsGame(OptionGroupSingleton<GamblerOptions>.Instance.CompletionMode) &&
+        Player && Player.Data && !Player.Data.Disconnected && HasWon;
 
     public CustomRoleConfiguration Configuration => new(this)
     {
@@ -54,7 +71,8 @@ public sealed class GamblerRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsR
         ActiveMarks.Clear();
         ReadyToShoot = false;
         LastShotTargetId = byte.MaxValue;
-        HasWon = false;
+        SuccessfulKills = 0;
+        EarnedGoal = false;
     }
 
     public override void Deinitialize(PlayerControl player)
@@ -74,7 +92,8 @@ public sealed class GamblerRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsR
         RoundPending = true;
     }
 
-    public override bool DidWin(GameOverReason reason) => HasWon;
+    public override bool DidWin(GameOverReason reason) => LoanCompletion.GrantsWin(OptionGroupSingleton<GamblerOptions>.Instance.CompletionMode) &&
+        Player && Player.Data && !Player.Data.Disconnected && HasWon;
 
     public void StartNextRound()
     {

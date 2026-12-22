@@ -27,10 +27,6 @@ public static class FeedbackTests {
   Check(TouMarmo.Modules.FeedbackRules.CorpseKills(0,true,false)==0,"Blocked corpse attack does not consume a kill");
   Check(TouMarmo.Modules.FeedbackRules.CorpseKills(0,true,true)==1,"Successful pending corpse attack consumes one kill");
   Check(TouMarmo.Modules.FeedbackRules.CorpseKills(1,false,true)==1,"Duplicate completion does not consume a second kill");
-  Check(TouMarmo.Modules.FeedbackRules.GamblerSharedWin(true,false),"Gambler shares any confirmed neutral victory without requiring a goal");
-  Check(!TouMarmo.Modules.FeedbackRules.GamblerSharedWin(false,false),"No bonus victory if no neutral won");
-  Check(!TouMarmo.Modules.FeedbackRules.GamblerSharedWin(true,true),"Cancellation does not create a co-winner");
-  Check(!TouMarmo.Modules.FeedbackRules.GamblerSharedWin(false,true),"Cancelled empty result has no co-winner");
   for(int n=1;n<=100;n++)Check(TouMarmo.Modules.AbilityLimits.Count(n)==n,"Finite capacity preserved");
   return count;
  }

@@ -14,18 +14,17 @@ namespace TouMarmo.Modules.Enigma;
 [HarmonyPatch]
 public static partial class EnigmaRuntime
 {
-    private static float NextTick;
+    private static float NextTick, NextRoster;
     [RegisterEvent] public static void End(GameEndEvent e) => Clear();
 
     [RegisterEvent(2000)]
     public static void Round(RoundStartEvent e)
     {
+        if (!MarmoSession.IsHost) return;
         if (e.TriggeredByIntro)
         {
-            Meeting = 0;
-            if (MarmoSession.IsHost) { Cases.Clear(); Warm = null; }
+            Meeting = 0; Cases.Clear(); Warm = null;
         }
-        if (!MarmoSession.IsHost) return;
         EnsurePlayers();
         foreach (var (id,c) in Cases)
         {
@@ -51,7 +50,7 @@ public static partial class EnigmaRuntime
             if (!IsOwner(p)) continue;
             RefreshTarget(c);
             var room = MeetingRoomManager.Instance;
-            if (room != null && room.target && room.target.IsDead && room.reporter == p && e.MeetingHud.reporterId == id)
+            if (room != null && room.target && room.target.IsDead && room.reporter && room.reporter.PlayerId == id && e.MeetingHud.reporterId == id)
                 Record(c,Goal.Discovery);
             c.Meeting = Meeting; c.Ballot = 255; c.VotingEligible = true;
             c.Book.Offer(g=>Possible(p!,c,g),Rng);
@@ -71,8 +70,6 @@ public static partial class EnigmaRuntime
             if (!IsOwner(p)) continue;
             var data = p!.GetVoteData();
             if (!data) continue;
-            if (data.VotesRemaining == 0 && c.Book.RefreshOffers(g=>Possible(p!,c,g),Rng))
-                c.NeedsSync = true;
             if (!c.VotingEligible || c.Book.Active is not (Goal.Participation or Goal.Sacrifice)) continue;
             c.Ballot = 255;
             foreach (var vote in data.Votes)
@@ -92,16 +89,26 @@ public static partial class EnigmaRuntime
         foreach (var (id,c) in Cases)
         {
             c.Book.CloseOffers();
-            if (!IsOwner(MarmoSession.Player(id)) || !c.VotingEligible || c.Ballot == 255) continue;
-            Record(c,Goal.Participation);
-            if (!tie && exiled && exiled.Object && exiled.Object.IsCrewmate() && c.Ballot == exiled.PlayerId)
-                Record(c,Goal.Sacrifice);
+            var p=MarmoSession.Player(id);
+            if (!IsOwner(p)) continue;
+            if (c.VotingEligible && c.Ballot != 255)
+            {
+                Record(c,Goal.Participation);
+                if (!tie && exiled && exiled.Object && exiled.Object.IsCrewmate() && c.Ballot == exiled.PlayerId)
+                    Record(c,Goal.Sacrifice);
+            }
+            c.NeedsSync = true;
+            Sync(p!,c);
         }
     }
 
     [RegisterEvent(1500)]
     public static void Ability(TouAbilityEvent e)
     {
+        if (e.Result?.Contains("fail", StringComparison.OrdinalIgnoreCase)==true ||
+            e.Result?.Contains("block", StringComparison.OrdinalIgnoreCase)==true ||
+            e.Result?.Contains("cancel", StringComparison.OrdinalIgnoreCase)==true) return;
+
         // SeerCompare raises the result only on the Seer's own client.
         // Forward the completed action, never either of the compared players.
         if (e.AbilityType == AbilityType.SeerComparisonResult && !MarmoSession.IsHost)
@@ -125,8 +132,6 @@ public static partial class EnigmaRuntime
             AbilityType.PoliticianCampaign or AbilityType.TimeLordRewind)
         {
             if (e.AbilityType == AbilityType.ClericCleanse && e.Result == "0") return;
-            if (e.Result?.Contains("fail", StringComparison.OrdinalIgnoreCase)==true ||
-                e.Result?.Contains("block", StringComparison.OrdinalIgnoreCase)==true) return;
             Witness(e.Player);
         }
     }
@@ -134,9 +139,16 @@ public static partial class EnigmaRuntime
     {
         if (e.Source && e.Target && e.Source != e.Target && e.Target.Data && e.Target.Data.IsDead) Witness(e.Source);
     }
-    private static void Witness(PlayerControl actor)
+    internal static bool HasNearbyOwner(PlayerControl actor)
     {
-        if (!MarmoSession.IsHost || !actor || MeetingHud.Instance || !MarmoSession.InRound) return;
+        foreach (var owner in PlayerControl.AllPlayerControls)
+            if (IsOwner(owner) && Near(owner,actor)) return true;
+        return false;
+    }
+
+    internal static void Witness(PlayerControl actor)
+    {
+        if (!MarmoSession.IsHost || !MarmoSession.Alive(actor) || MeetingHud.Instance || !MarmoSession.InRound) return;
         foreach (var (id,c) in Cases)
         {
             if (c.Book.Active != Goal.Witness) continue;
@@ -150,9 +162,11 @@ public static partial class EnigmaRuntime
         if (Time.unscaledTime < NextTick || !MarmoSession.GameActive) return;
         NextTick = Time.unscaledTime + .15f;
         UpdateLabels();
-        if (MarmoSession.IsHost && TutorialManager.InstanceExists && IsOwner(PlayerControl.LocalPlayer) &&
-            !Cases.ContainsKey(PlayerControl.LocalPlayer.PlayerId))
+        if (MarmoSession.IsHost && !MeetingHud.Instance && MarmoSession.InRound && Time.unscaledTime >= NextRoster)
+        {
+            NextRoster = Time.unscaledTime + .75f;
             EnsurePlayers();
+        }
         if (MarmoSession.IsHost && Warm != null)
         {
             foreach (var (id,c) in Cases)
@@ -174,7 +188,7 @@ public static partial class EnigmaRuntime
         if (MeetingHud.Instance) FlushReveals();
         if (MeetingHud.Instance && View != null)
         {
-            if (Open && Local && View.Meeting == Meeting) ShowPrivate();
+            if (Open && Local) ShowPrivate();
             foreach (var b in MiraAPI.MeetingAbilities.MeetingButtonManager.UntargetedButtons)
                 if (b is EnigmaMeetingButton && b.Button)
                 {
@@ -208,6 +222,32 @@ public static partial class EnigmaRuntime
                 { Record(c,Goal.Emergency); return; }
         }
     }
+
+    // A sabotage can be repaired between two HUD ticks. Sample both sides of
+    // the actual system update on the host as well as the periodic fallback.
+    private static void SampleRepairs(SystemTypes system)
+    {
+        if (Cases.Count == 0 || !MarmoSession.IsHost || !MarmoSession.InRound) return;
+        if (!Repairs.Any(repair=>repair.system==system)) return;
+        foreach (var (id,c) in Cases)
+        {
+            if (c.Book.Active != Goal.Emergency) continue;
+            var player=MarmoSession.Player(id);
+            if (IsOwner(player)) CheckRepair(player!,c);
+        }
+    }
+
+    [HarmonyPrefix,HarmonyPatch(typeof(ShipStatus),nameof(ShipStatus.UpdateSystem),typeof(SystemTypes),typeof(PlayerControl),typeof(byte))]
+    public static void BeforeSystemUpdate(SystemTypes __0) => SampleRepairs(__0);
+
+    [HarmonyPostfix,HarmonyPatch(typeof(ShipStatus),nameof(ShipStatus.UpdateSystem),typeof(SystemTypes),typeof(PlayerControl),typeof(byte))]
+    public static void AfterSystemUpdate(SystemTypes __0) => SampleRepairs(__0);
+
+    [HarmonyPrefix,HarmonyPatch(typeof(ShipStatus),nameof(ShipStatus.UpdateSystem),typeof(SystemTypes),typeof(PlayerControl),typeof(Hazel.MessageReader))]
+    public static void BeforeSystemMessage(SystemTypes __0) => SampleRepairs(__0);
+
+    [HarmonyPostfix,HarmonyPatch(typeof(ShipStatus),nameof(ShipStatus.UpdateSystem),typeof(SystemTypes),typeof(PlayerControl),typeof(Hazel.MessageReader))]
+    public static void AfterSystemMessage(SystemTypes __0) => SampleRepairs(__0);
 
     [HarmonyPrefix,HarmonyPatch(typeof(NetworkedPlayerInfo),nameof(NetworkedPlayerInfo.RpcSetTasks))]
     public static void Tasks(NetworkedPlayerInfo __instance,ref Il2CppStructArray<byte> __0)

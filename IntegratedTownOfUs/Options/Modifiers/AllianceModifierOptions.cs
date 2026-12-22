@@ -12,7 +12,7 @@ public sealed class AllianceModifierOptions : AbstractOptionGroup
     public override Func<bool> GroupVisible => () => RoleOptions.GetIsClassicRoleAssignment();
     public override Color GroupColor => Color.white;
     public override MenuCategory ParentMenu => MenuCategory.Modifiers;
-    public override uint GroupPriority => 0;
+    public override uint GroupPriority => TouMarmo.Modules.Settings.ModifierMenuOrder.Alliance;
 
     public AmountChanceOption CrewpostorChance { get; } = new("TouOptionCrewpostorChance", 0, 0, 100f, 10f, "#", "#",
         MiraNumberSuffixes.Percent, color: TownOfUsColors.Impostor, asset: TouModifierIcons.Crewpostor,

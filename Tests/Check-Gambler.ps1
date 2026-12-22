@@ -1,80 +1,71 @@
 param([string]$Root=(Join-Path $PSScriptRoot '..'))
 $ErrorActionPreference='Stop'
-# Execute the production postfix against minimal API doubles. This does not emulate Unity or networking.
+# Execute production victory members and the successful-shot handler with API doubles.
+if(Test-Path (Join-Path $Root 'Patches/GamblerSharedVictoryPatch.cs')){throw 'Automatic Neutral victory patch remains'}
+$role=Get-Content (Join-Path $Root 'Roles/GamblerRole.cs') -Raw
+$members=''
+foreach($pattern in @('public bool HasWon\s*=>[^;]+;','public bool MetWinCon\s*=>[^;]+;','public bool WinConditionMet\(\)\s*=>[^;]+;','public override bool DidWin\(GameOverReason reason\)\s*=>[^;]+;')){
+ $m=[regex]::Match($role,$pattern)
+ if(!$m.Success){throw "Missing production member: $pattern"}
+ $members+=$m.Value+[Environment]::NewLine
+}
+$eventSource=Get-Content (Join-Path $Root 'Events/MarmoEvents.cs') -Raw
+$shot=[regex]::Match($eventSource,'(?s)public static void SuccessfulGamblerShot\(AfterMurderEvent @event\)\s*\{.*?\n    \}')
+if(!$shot.Success){throw 'Missing successful Cash Out handler'}
 $code=@'
 #nullable enable annotations
-using System; using System.Linq; using System.Collections.Generic;
-using HarmonyLib; using MiraAPI.GameEnd; using TownOfUs.GameOver;
-using TownOfUs.Modules; using TownOfUs.Roles.Neutral; using TouMarmo.Roles;
-namespace HarmonyLib {
- public class HarmonyPatch:Attribute { public HarmonyPatch(Type t,string n){} }
- public class HarmonyPostfix:Attribute{}
- public class HarmonyPriority:Attribute{public HarmonyPriority(int n){}}
- public static class Priority{public const int Last=0;}
-}
-namespace MiraAPI.GameEnd {public static class CustomGameOver { public static int GameOverReason<T>()=>typeof(T)==typeof(TownOfUs.GameOver.DrawGameOver)?90:91;}}
-namespace TownOfUs.GameOver {public class DrawGameOver{} public class HostGameOver{}}
-namespace TownOfUs.Modules {public static class Extensions {public static Role GetRoleWhenAlive(this PlayerControl p)=>p.Data.Role;}}
-namespace TownOfUs.Roles.Neutral {public class NeutralRole:Role{public NeutralRole(){Neutral=true;}}}
-namespace TouMarmo.Roles {public class GamblerRole:TownOfUs.Roles.Neutral.NeutralRole {public bool HasWon;}}
-namespace TownOfUs.Patches {public static class EndGamePatches{public static int Builds;public static void BuildEndGameData(){Builds++;}}}
-public class UnityObject {public static implicit operator bool(UnityObject o)=>o!=null;}
-public class Role:UnityObject {public bool Neutral;public int TypeId;public bool IsNeutral()=>Neutral;}
-public class RoleManager:UnityObject {
- public static RoleManager Instance=new RoleManager(); public Dictionary<int,Role> Roles=new Dictionary<int,Role>();
- public Role GetRole(int id)=>Roles.TryGetValue(id,out var role)?role:null;
-}
-public class GameData:UnityObject {public static GameData Instance=new GameData();}
-public class Outfit {public int ColorId;}
-public class PlayerData:UnityObject {public string PlayerName;public bool Disconnected,IsDead;public Outfit DefaultOutfit=new Outfit();public Role Role;}
-public class PlayerControl:UnityObject {public static List<PlayerControl> AllPlayerControls=new List<PlayerControl>();public PlayerData Data;}
-public class CachedPlayerData {
- public string PlayerName;public int ColorId,RoleWhenAlive;
- public CachedPlayerData(PlayerData p){PlayerName=p.PlayerName;ColorId=p.DefaultOutfit.ColorId;RoleWhenAlive=p.Role.TypeId;}
-}
-public class EndGameResult {public int GameOverReason;public static List<CachedPlayerData> CachedWinners=new List<CachedPlayerData>();}
-public class AmongUsClient {public void OnGameEnd(){}}
+using System;using MiraAPI.GameOptions;using TouMarmo.Options;using TouMarmo.Modules;using TouMarmo.Roles;
+public enum GameOverReason{End}
+public class Obj{public static implicit operator bool(Obj o)=>o!=null;}
+public class Info:Obj{public BaseRole Role;public bool IsDead,Disconnected;}
+public class PlayerControl:Obj{public byte PlayerId;public Info Data=new Info();public bool HasDied()=>Data.IsDead;}
+public class BaseRole{public virtual bool DidWin(GameOverReason reason)=>false;}
+public class AfterMurderEvent{public PlayerControl Source,Target;}
+namespace MiraAPI.GameOptions{public static class OptionGroupSingleton<T> where T:new(){public static T Instance=new T();}}
+namespace TouMarmo.Options{public class GamblerOptions{public LoanCompletionMode CompletionMode=LoanCompletionMode.WinWithOthers;}}
 '@
-foreach($path in @('Modules/FeedbackRules.cs','Patches/GamblerSharedVictoryPatch.cs')){
- $part=Get-Content (Join-Path $Root $path) -Raw
- $part=[regex]::Replace($part,'(?m)^using [^\r\n]+;\r?\n','')
- $part=[regex]::Replace($part,'namespace ([\w.]+);','namespace $1 {')
- $code+=$part+'}'
-}
+$policy=Get-Content (Join-Path $Root 'Modules/LoanCompletion.cs') -Raw
+$code+=([regex]::Replace($policy,'namespace ([\w.]+);','namespace $1 {'))+'}'
+$credit=[regex]::Match($role,'(?s)public void CreditShot\(byte target\)\s*\{.*?\n    \}')
+if(!$credit.Success){throw 'Missing shot credit'}
+$members+=$credit.Value
+$code+='namespace TouMarmo.Roles { public class GamblerRole:BaseRole { public PlayerControl Player;public bool EarnedGoal;public int SuccessfulKills;public int RequiredKills=2;public byte LastShotTargetId=255;'+$members+'}}'
+$code+='public static class ShotHandler {'+$shot.Value+'}'
 $code+=@'
-public static class GamblerTests {
+public static class GamblerTests{
  static int checks;
- static void Check(bool ok,string message){if(!ok)throw new Exception(message);checks++;}
- static PlayerControl Setup(bool neutral=true,bool goal=false,bool disconnected=false,bool dead=false){
-  RoleManager.Instance=new RoleManager(); GameData.Instance=new GameData();
-  EndGameResult.CachedWinners.Clear();PlayerControl.AllPlayerControls.Clear();TownOfUs.Patches.EndGamePatches.Builds=0;
-  var winner=new Role{Neutral=neutral,TypeId=1};RoleManager.Instance.Roles[1]=winner;
-  EndGameResult.CachedWinners.Add(new CachedPlayerData(new PlayerData{PlayerName="Winner",Role=winner}));
-  var gambler=new TouMarmo.Roles.GamblerRole{TypeId=2,HasWon=goal};RoleManager.Instance.Roles[2]=gambler;
-  var p=new PlayerControl{Data=new PlayerData{PlayerName="Gambler",Role=gambler,Disconnected=disconnected,IsDead=dead}};
-  PlayerControl.AllPlayerControls.Add(p);return p;
- }
- static void End(int reason=1)=>TouMarmo.Patches.GamblerSharedVictoryPatch.Postfix(new EndGameResult{GameOverReason=reason});
+ static void Check(bool ok,string why){checks++;if(!ok)throw new Exception(why);}
  public static int Run(){
-  var p=Setup();End();Check(EndGameResult.CachedWinners.Count==2,"Neutral victory grants unearned co-win");
-  Check(((TouMarmo.Roles.GamblerRole)p.Data.Role).HasWon,"Personal result updated");
-  Check(EndGameResult.CachedWinners[0].PlayerName=="Winner","Original winner retained");
-  Check(TownOfUs.Patches.EndGamePatches.Builds==1,"Summary rebuilt after adding winner");
-  End();Check(EndGameResult.CachedWinners.Count==2,"Repeated end does not duplicate gambler");
-  Check(TownOfUs.Patches.EndGamePatches.Builds==1,"Repeated end does not rebuild unnecessarily");
-  Setup(false);End();Check(EndGameResult.CachedWinners.Count==1,"Crew/impostor victory alone grants no bonus");
-  Setup(true,true);End();Check(EndGameResult.CachedWinners.Count==2,"Completed goal remains compatible");
-  Setup(true,false,true);End();Check(EndGameResult.CachedWinners.Count==1,"Disconnected gambler excluded");
-  Setup(true,false,false,true);End();Check(EndGameResult.CachedWinners.Count==2,"Dead connected gambler can share victory");
-  Setup();End(90);Check(EndGameResult.CachedWinners.Count==1,"Draw grants no bonus");
-  Setup();End(91);Check(EndGameResult.CachedWinners.Count==1,"Host cancellation grants no bonus");
-  p=Setup();EndGameResult.CachedWinners.Clear();EndGameResult.CachedWinners.Add(new CachedPlayerData(p.Data));
-  End();Check(!((TouMarmo.Roles.GamblerRole)p.Data.Role).HasWon,"Gambler alone cannot recursively create bonus win");
-  Setup();EndGameResult.CachedWinners.Clear();End();Check(EndGameResult.CachedWinners.Count==0,"No premature winner from empty result");
-  Setup();RoleManager.Instance=null;End();Check(EndGameResult.CachedWinners.Count==1,"Missing role manager safely ignored");
+  foreach(var mode in new[]{LoanCompletionMode.EndGameAndWin,LoanCompletionMode.WinWithOthers,LoanCompletionMode.Nothing}){
+   var p=new PlayerControl{PlayerId=1};var role=new GamblerRole{Player=p};p.Data.Role=role;
+   var victim=new PlayerControl{PlayerId=2};victim.Data.Role=new BaseRole();
+   OptionGroupSingleton<GamblerOptions>.Instance.CompletionMode=mode;
+   Check(!role.DidWin(GameOverReason.End)&&!role.WinConditionMet()&&!role.MetWinCon,"No unearned victory in any mode");
+   role.LastShotTargetId=2;
+   ShotHandler.SuccessfulGamblerShot(new AfterMurderEvent{Source=p,Target=victim});
+   Check(!role.HasWon,"A shot without confirmed victim death does not complete goal");
+   victim.Data.IsDead=true;role.LastShotTargetId=3;
+   ShotHandler.SuccessfulGamblerShot(new AfterMurderEvent{Source=p,Target=victim});
+   Check(!role.HasWon,"An unrelated kill does not complete Cash Out");
+   role.LastShotTargetId=2;
+   ShotHandler.SuccessfulGamblerShot(new AfterMurderEvent{Source=p,Target=victim});
+   Check(role.SuccessfulKills==1&&!role.HasWon,"First successful shot counts but does not complete quota");
+   ShotHandler.SuccessfulGamblerShot(new AfterMurderEvent{Source=p,Target=victim});
+   Check(role.SuccessfulKills==1,"Duplicate death cannot count again");
+   victim.PlayerId=3;role.LastShotTargetId=3;
+   ShotHandler.SuccessfulGamblerShot(new AfterMurderEvent{Source=p,Target=victim});
+   Check(role.HasWon,"Second confirmed kill completes quota");
+   Check(role.WinConditionMet()==(mode==LoanCompletionMode.EndGameAndWin),"Only selected ending mode ends game");
+   Check(role.DidWin(GameOverReason.End)==(mode!=LoanCompletionMode.Nothing),"Completed goal follows reward mode");
+   Check(role.MetWinCon==(mode!=LoanCompletionMode.Nothing),"Ghost message follows reward mode");
+   p.Data.IsDead=true;
+   Check(role.DidWin(GameOverReason.End)==(mode!=LoanCompletionMode.Nothing),"Earned result survives later death");
+   p.Data.Disconnected=true;
+   Check(!role.DidWin(GameOverReason.End)&&!role.WinConditionMet(),"Disconnected Gambler excluded");
+  }
   return checks;
  }
 }
 '@
 Add-Type -TypeDefinition $code -Language CSharp
-"PASS $([GamblerTests]::Run()) production postfix checks with API doubles; no Unity/multiplayer emulation."
+"PASS $([GamblerTests]::Run()) production Gambler victory and Cash Out checks with API doubles. No live multiplayer."

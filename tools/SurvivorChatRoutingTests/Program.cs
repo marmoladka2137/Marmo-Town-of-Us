@@ -17,6 +17,8 @@ var impB = Add(3, new() { TeamType = RoleTeamTypes.Impostor });
 var vampA = Add(4, new VampireRole()); var vampB = Add(5, new VampireRole());
 var unjoined = Add(6, new SurvivorRole()); var crew = Add(7, new());
 var allySurvivor = Add(10, new SurvivorRole());
+var shark = Add(11, new TouMarmo.Roles.LoanSharkRole());
+Check(SurvivorTeamRuntime.Candidate(shark), "Independent Loan Shark can be selected by Survivor");
 TeamChatPatches.TeamChatManager.RegisterBuiltInChats();
 
 void Reset()

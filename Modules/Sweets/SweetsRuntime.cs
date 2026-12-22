@@ -31,6 +31,7 @@ public static class SweetsRuntime
         if(!cycles.TryGetValue(id,out var cycle)) cycles[id]=cycle=new();
         return cycle;
     }
+    public static bool HasFlower(byte owner,byte target)=>cycles.TryGetValue(owner,out var state)&&state.Flowers.Contains(target);
     public static HashSet<byte> Flowers => For(PlayerControl.LocalPlayer).Flowers;
     public static int FlowersGiven => For(PlayerControl.LocalPlayer).FlowersGiven;
     public static float CooldownRemaining => Mathf.Max(0,For(PlayerControl.LocalPlayer).ReadyAt-Time.time);

@@ -14,6 +14,10 @@ namespace TouMarmo.Modules.Sentry;
 public static class PlayerCameraRuntime
 {
     private static readonly Dictionary<byte,PlayerCameraLedger> ledgers=new();
+    public static void ReduceCooldown(byte player, float seconds)
+    {
+        if (ledgers.TryGetValue(player, out var ledger)) ledger.ReduceCooldown(Time.time, seconds);
+    }
     private static int round;
     private static float nextSweep;
     public static SentryOptions Options=>OptionGroupSingleton<SentryOptions>.Instance;

@@ -9,7 +9,13 @@ namespace TouMarmo.Modules.Cosmetics;
 public sealed class MiniMarmoladaNativeModel : IDisposable
 {
     public const string HatId = "hat_hl_fubuki", SkinId = "skin_hl_pekora", VisorId = "visor_claws_knife";
-    private const int White = 7;
+    public const string OgSkinId = "skin_Police";
+    private const int White = 7, Cyan = 10;
+    private readonly bool og;
+    private readonly string outfitSkin;
+    private readonly SpriteRenderer? ogHead;
+    private Vector3 ogHeadOffset;
+    private readonly float worldHeight;
     private readonly GameObject root;
     private readonly GameObject reactionRig;
     private readonly MiniMarmoladaReactionClips reactions;
@@ -21,6 +27,7 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
     private readonly AnimationClip run, idle;
     private readonly Material bodyMaterial;
     private readonly SpriteRenderer[] renderers;
+    private readonly Sprite?[]? lastOgSprites;
     private readonly SpriteRenderer reference;
     private readonly SpriteAnimNodeSync[] attachmentNodes;
     private readonly MiniMarmoladaGait gait = new();
@@ -42,9 +49,12 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
             (prefab.cosmetics || prefab.GetComponentsInChildren<CosmeticsLayer>(true).Any());
     }
 
-    public MiniMarmoladaNativeModel(Transform parent, SpriteRenderer reference, PlayerControl? owner = null)
+    public MiniMarmoladaNativeModel(Transform parent, SpriteRenderer reference, PlayerControl? owner = null, bool og = false)
     {
         this.reference = reference;
+        this.og = og;
+        outfitSkin = og ? OgSkinId : SkinId;
+        worldHeight = og ? MiniMarmoladaLayout.OgWorldHeight : MiniMarmoladaLayout.WorldHeight;
         // PlayerPrefab is an asset: cached MyPhysics/Animations fields need not
         // be populated. Use the actual player's initialized animation group.
         var source = owner ? owner! : AmongUsClient.Instance.PlayerPrefab;
@@ -124,15 +134,30 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
                 sync.normalOffset = original.normalCosmeticOffset; sync.flipOffset = original.flippedCosmeticOffset;
             }
             cosmetics.SetMaskType(PlayerMaterial.MaskType.None);
-            cosmetics.SetColor(White);
-            cosmetics.SetHat(HatId, White);
-            cosmetics.SetVisor(VisorId, White);
-            cosmetics.SetSkin(SkinId, White, null);
+            int color = og ? Cyan : White;
+            cosmetics.SetColor(color);
+            // The original hat/visor provide native attachment nodes. OG
+            // draws its own illustrated head on the same animated hat node.
+            cosmetics.SetHat(HatId, color);
+            cosmetics.SetVisor(VisorId, color);
+            cosmetics.SetSkin(outfitSkin, color, null);
             cosmetics.ToggleName(false); cosmetics.TogglePet(false);
             if (cosmetics.colorBlindText) cosmetics.colorBlindText.gameObject.SetActive(false);
             if (cosmetics.nameText) cosmetics.nameText.gameObject.SetActive(false);
-            PlayerMaterial.SetColors(White, body);
-            renderers = new[] { body, cosmetics.skin.layer, cosmetics.hat.FrontLayer, cosmetics.hat.BackLayer, cosmetics.visor.Image };
+            PlayerMaterial.SetColors(color, body);
+            if (og)
+            {
+                var art = new GameObject("OG Marmolada native head");
+                art.layer = root.layer;
+                art.transform.SetParent(cosmetics.hat.FrontLayer.transform, false);
+                ogHead = art.AddComponent<SpriteRenderer>();
+                ogHead.sprite = OgMarmoladaAssets.Head;
+                ogHead.sharedMaterial = cosmetics.hat.FrontLayer.sharedMaterial;
+                ogHead.color = Color.white;
+                renderers = new[] { body, cosmetics.skin.layer, ogHead };
+                lastOgSprites = new Sprite?[renderers.Length];
+            }
+            else renderers = new[] { body, cosmetics.skin.layer, cosmetics.hat.FrontLayer, cosmetics.hat.BackLayer, cosmetics.visor.Image };
             // A player visual subtree may also contain its own shadow or other
             // body variants. The pet already has a native shadow; never draw both.
             foreach (var renderer in root.GetComponentsInChildren<SpriteRenderer>(true))
@@ -150,11 +175,13 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
                 renderer.maskInteraction = reference.maskInteraction;
                 renderer.enabled = false;
             }
+            // All OG parts stay in the native pet sorting order. Raising the
+            // custom head above that order also raises it above map obstacles.
             PrepareAnimator(animator);
             PrepareAnimator(cosmetics.skin.animator);
             animator.Play(idle);
-            tears=new MiniMarmoladaTears(root.transform,reference);
-            seated=new MiniMarmoladaSeatedPose(root.transform,body,cosmetics);
+            tears=new MiniMarmoladaTears(root.transform,reference,og?0:1);
+            seated=new MiniMarmoladaSeatedPose(root.transform,body,cosmetics,worldHeight,og);
         }
         catch
         {
@@ -222,17 +249,20 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
         if (!ready)
         {
             ready = cosmetics.skin.IsLoaded && cosmetics.hat.IsLoaded && cosmetics.visor.IsLoaded &&
-                cosmetics.skin.data && cosmetics.skin.data.ProdId == SkinId && cosmetics.hat.Hat && cosmetics.hat.Hat.ProdId == HatId &&
+                cosmetics.skin.data && cosmetics.skin.data.ProdId == outfitSkin && cosmetics.hat.Hat && cosmetics.hat.Hat.ProdId == HatId &&
                 cosmetics.visor.visorData && cosmetics.visor.visorData.ProdId == VisorId;
             ready = ready && body.sprite && cosmetics.skin.layer.sprite && cosmetics.hat.FrontLayer.sprite && cosmetics.visor.Image.sprite;
             if (ready)
             {
+                if (ogHead) FitOgHead();
+                if (lastOgSprites != null)
+                    for (int i = 0; i < renderers.Length; i++) lastOgSprites[i] = renderers[i].sprite;
                 // Fit the WHOLE outfit (including ears) to the established pet size,
                 // once, using idle. Run poses must retain that same scale/baseline.
                 var min = float.MaxValue; var max = float.MinValue;
                 foreach (var renderer in renderers)
                     if (renderer && renderer.sprite) { min = Mathf.Min(min, renderer.bounds.min.y); max = Mathf.Max(max, renderer.bounds.max.y); }
-                var scale = MiniMarmoladaLayout.WorldHeight / Mathf.Max(.01f, max - min);
+                var scale = worldHeight / Mathf.Max(.01f, max - min);
                 var parentScale = Mathf.Max(.001f, Mathf.Abs(root.transform.parent.lossyScale.y));
                 root.transform.localScale = Vector3.one * scale;
                 // Bounds were measured in world space with local scale one.
@@ -247,13 +277,25 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
         var alignment = reference.transform.localPosition;
         root.transform.localPosition = new Vector3(alignment.x, baseline + alignment.y, alignment.z - .001f);
         var turn = facing != flip;
-        if (turn) { cosmetics.SetFlipXWithoutPet(flip); body.flipX = flip; facing = flip; }
+        if (turn)
+        {
+            cosmetics.SetFlipXWithoutPet(flip); body.flipX = flip; facing = flip;
+            if (ogHead)
+            {
+                ogHead!.flipX = !flip;
+                ogHead.transform.localPosition = new Vector3(flip ? -ogHeadOffset.x : ogHeadOffset.x, ogHeadOffset.y, ogHeadOffset.z);
+            }
+        }
         var source = owner.MyPhysics ? owner.MyPhysics.Animations : null;
         var sourceAnimatorReady = source && source!.group != null && source.group.SpriteAnimator;
         var ownerSkin = owner.cosmetics ? owner.cosmetics.skin : null;
-        var matchingSkinRun = ownerSkin && ownerSkin!.IsLoaded && ownerSkin.data &&
-            ownerSkin.data.ProdId == SkinId && ownerSkin.IsPlayingRunAnim();
-        var sourceRunning = (sourceAnimatorReady && source!.IsPlayingRunAnimation()) || matchingSkinRun;
+        var ownerSkinAnimator = ownerSkin && ownerSkin!.IsLoaded && ownerSkin.data ? ownerSkin.animator : null;
+        var ownerSkinClip = ownerSkinAnimator ? ownerSkinAnimator!.GetCurrentAnimation() : null;
+        // A visible native outfit may run while the underlying body animator
+        // is culled. OG copies the phase of any running outfit, including left clips.
+        var outfitRunning = ownerSkinAnimator && (og || ownerSkin!.data.ProdId == outfitSkin) &&
+            (ownerSkin!.IsPlayingRunAnim() || ownerSkin.skin && ownerSkin.skin.RunLeftAnim && ownerSkinClip == ownerSkin.skin.RunLeftAnim);
+        var sourceRunning = (sourceAnimatorReady && source!.IsPlayingRunAnimation()) || outfitRunning;
         var walk = reaction==MiniMarmoladaReaction.None && (moving || sourceRunning);
         var clip = walk ? run : idle;
         if (animator.GetCurrentAnimation() != clip) animator.Play(clip);
@@ -270,12 +312,11 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
                     : (flip && skin.IdleLeftAnim ? skin.IdleLeftAnim : skin.IdleAnim))
             : null;
         var sourcePhase = sourceAnimatorReady ? source!.group.SpriteAnimator.GetNormalisedTime() : 0f;
-        // A full-body outfit can animate while the owner's hidden base body is
-        // culled. Use that outfit's actual run phase when it matches Marmolada.
-        if (matchingSkinRun)
+        // A visible outfit gives a reliable advancing phase even if the body is culled.
+        if (outfitRunning)
         {
             sourceRunning = true;
-            sourcePhase = ownerSkin!.animator.GetNormalisedTime();
+            sourcePhase = ownerSkinAnimator!.GetNormalisedTime();
         }
         var phase = gait.Sample(Time.time, walk, skinClip ? skinClip!.length : clip.length, sourceRunning, sourcePhase);
         SampleAnimator(animator, clip, phase);
@@ -283,21 +324,81 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
         // Body curves include the hat/visor attachment nodes. Apply them after
         // sampling, independent of Unity's order of LateUpdate callbacks.
         foreach (var sync in attachmentNodes) if (sync) sync.LateUpdate();
-        foreach (var renderer in renderers)
-            if (renderer) { var color = renderer.color; color.a = alpha; renderer.color = color; }
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            var renderer = renderers[i];
+            if (!renderer) continue;
+            if (lastOgSprites != null)
+            {
+                // Native idle/run sampling can touch renderer flags. OG's
+                // body, Police outfit and head are three required visual
+                // parts: retain the last valid sprite on a missing frame.
+                if (renderer.sprite) lastOgSprites[i] = renderer.sprite;
+                else if (lastOgSprites[i]) renderer.sprite = lastOgSprites[i];
+                if (visible && !renderer.gameObject.activeInHierarchy)
+                    for (var item = renderer.transform; item && item != root.transform; item = item.parent)
+                        if (!item.gameObject.activeSelf) item.gameObject.SetActive(true);
+                renderer.enabled = visible;
+                renderer.forceRenderingOff = !visible;
+            }
+            else if (!visible) renderer.enabled = false;
+            var color = renderer.color; color.a = alpha; renderer.color = color;
+        }
+        if (og)
+        {
+            // Keep the native attachment nodes alive but draw only OG's head.
+            // Do this after sampling/reactivation so the hidden hat cannot flash.
+            cosmetics.hat.FrontLayer.enabled = false;
+            cosmetics.hat.BackLayer.enabled = false;
+            cosmetics.visor.Image.enabled = false;
+        }
         var pose=reactions.Sample(reaction,reactionTime);
         seated?.Apply(pose.x,visible,flip,reactions.ToeLift);
-        seated?.AnimateHead(flip?-pose.y:pose.y,cosmetics.hat.FrontLayer);
+        var head = ogHead ? ogHead! : cosmetics.hat.FrontLayer;
+        seated?.AnimateHead(flip?-pose.y:pose.y,head);
 
-        tears?.Tick(MiniMarmoladaAnatomy.Eye(cosmetics.hat.FrontLayer),flip,visible&&reaction==MiniMarmoladaReaction.Sad,reactionTime,alpha);
+        var eye = og ? MiniMarmoladaAnatomy.OgEye(head) : MiniMarmoladaAnatomy.Eye(head);
+        tears?.Tick(eye,flip,visible&&reaction==MiniMarmoladaReaction.Sad,reactionTime,alpha);
         return true;
+    }
+
+    private void FitOgHead()
+    {
+        // Align the head once in the neutral, right-facing native idle pose.
+        // Subsequent movement comes entirely from its native hat attachment.
+        cosmetics.SetFlipXWithoutPet(false);
+        body.flipX = false;
+        SampleAnimator(animator, idle, 0);
+        foreach (var sync in attachmentNodes) if (sync) sync.LateUpdate();
+        var art = ogHead!;
+        // Use the loaded native hat material rather than the unlit preview shader.
+        art.sharedMaterial = cosmetics.hat.FrontLayer.sharedMaterial;
+        art.sortingOrder = reference.sortingOrder;
+        art.flipX = true; // the transparent reference faces left
+        var bodyBounds = body.bounds;
+        var hatBounds = cosmetics.hat.FrontLayer.bounds;
+        float bottom = bodyBounds.min.y + bodyBounds.size.y * .55f;
+        float top = Math.Clamp(hatBounds.max.y, bottom + bodyBounds.size.y * .78f, bottom + bodyBounds.size.y * .85f);
+        float height = Mathf.Max(.01f, top - bottom);
+        var parent = art.transform.parent;
+        var parentScale = parent.lossyScale;
+        float scale = height / Mathf.Max(.001f, art.sprite.bounds.size.y);
+        art.transform.localScale = new Vector3(scale / Mathf.Max(.001f, Mathf.Abs(parentScale.x)),
+            scale / Mathf.Max(.001f, Mathf.Abs(parentScale.y)), 1);
+        var center = new Vector3(bodyBounds.center.x + bodyBounds.size.x * .07f,
+            bottom + height * .5f, hatBounds.center.z - .01f);
+        ogHeadOffset = parent.InverseTransformPoint(center);
+        art.transform.localPosition = ogHeadOffset;
     }
 
     public bool TryHeadContact(out Vector3 world)
     {
         world=Vector3.zero;
-        if(disposed||!ready||!cosmetics.hat.FrontLayer||!cosmetics.hat.FrontLayer.sprite)return false;
-        world=MiniMarmoladaAnatomy.Forehead(cosmetics.hat.FrontLayer);return true;
+        if (disposed || !ready) return false;
+        var head = ogHead ? ogHead! : cosmetics.hat.FrontLayer;
+        if (!head || !head.sprite) return false;
+        world = og ? MiniMarmoladaAnatomy.OgForehead(head) : MiniMarmoladaAnatomy.Forehead(head);
+        return true;
     }
 
     public void Dispose()

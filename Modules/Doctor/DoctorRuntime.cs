@@ -1,4 +1,3 @@
-using HarmonyLib;
 using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Meeting;
@@ -75,7 +74,6 @@ public static class DoctorRuntime
         if (For(p).Locked) return false;
         return CanRevealConditions(p);
     }
-    public static bool ExileProtected(PlayerControl p) => p && p.Data?.Role is DoctorRole && For(p).Revealed && !Options.CanBeExiled.Value;
     [MethodRpc(1060, LocalHandling = RpcLocalHandling.Before)]
     public static void RpcMarkRequest(PlayerControl p, PlayerControl target)
     {
@@ -223,7 +221,6 @@ public static class DoctorRuntime
         vigilante.MaxKills = Math.Max(0, vigilante.MaxKills - 1);
         if (source.AmOwner) vigilante.OnBallisticShieldBlock();
     }
-    [RegisterEvent(2000)] public static void Vote(ProcessVotesEvent e) { if (e.ExiledPlayer?.Object is { } p && ExileProtected(p)) e.ExiledPlayer = null; }
     [RegisterEvent] public static void Round(RoundStartEvent e) { foreach(var s in States.Values) s.MarksThisRound = 0; }
     private static void TryEndGameIfDoctorAloneWithEvil()
     {
@@ -258,22 +255,6 @@ public static class DoctorRuntime
         }
     }
 }
-[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Exiled))]
-public static class DoctorExilePatch
-{
-    [HarmonyPrefix] public static bool Prefix(PlayerControl __instance) => ProtectionRuntime.BondDeaths.Contains(__instance.PlayerId) || !DoctorRuntime.ExileProtected(__instance);
-}
 
 
-[HarmonyPatch(typeof(PlayerRoleTextExtensions), nameof(PlayerRoleTextExtensions.UpdateStatusSymbols),
-    typeof(string), typeof(PlayerControl), typeof(DataVisibility))]
-public static class DoctorNameSymbols
-{
-    [HarmonyPostfix] public static void Postfix(PlayerControl player, DataVisibility visibility, ref string __result)
-    {
-        if (!player || visibility == DataVisibility.Hidden) return;
-        var local = PlayerControl.LocalPlayer;
-        if (MarmoSession.Alive(local) && local.Data.Role is DoctorRole && DoctorRuntime.For(local).Marks.Contains(player.PlayerId))
-            __result += " <color=#46CADC>+</color>";
-    }
-}
+

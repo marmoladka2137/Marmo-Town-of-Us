@@ -14,8 +14,9 @@ public sealed class MtouHatProvider : ResourceProviderBase
         try
         {
             var entry = HeadHatCollection.Heads.First(h => h.AssetId == handle.Location.PrimaryKey);
-            sprite = HeadHatCollection.LoadSprite(entry);
-            if (handle.Type.FullName == Il2CppType.Of<PreviewViewData>().FullName)
+            bool preview = handle.Type.FullName == Il2CppType.Of<PreviewViewData>().FullName;
+            sprite = HeadHatCollection.LoadSprite(entry, preview);
+            if (preview)
             {
                 var view = ScriptableObject.CreateInstance<PreviewViewData>(); view.PreviewSprite = sprite;
                 handle.Complete(view,true,null);

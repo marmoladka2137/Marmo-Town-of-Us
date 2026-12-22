@@ -10,6 +10,9 @@ public sealed class ChefOptions : AbstractRoleOptionGroup<ChefRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Chef", "Chef");
 
+    [ModdedEnumOption("After Required Servings", typeof(TouMarmo.Modules.LoanCompletionMode), ["End Game And Win", "Win With Others", "Nothing"])]
+    public TouMarmo.Modules.LoanCompletionMode CompletionMode { get; set; } = TouMarmo.Modules.LoanCompletionMode.WinWithOthers;
+
     [ModdedNumberOption("TouOptionChefCookCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]
     public float CookCooldown { get; set; } = 25f;
 

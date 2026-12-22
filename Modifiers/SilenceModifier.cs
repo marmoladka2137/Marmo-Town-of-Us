@@ -24,8 +24,7 @@ public sealed class SilenceModifier : TouGameModifier
     public override ModifierUiConfiguration Configuration => new(Color.gray,
         TmpSpriteUtils.CreateSpriteAsset(SilenceAssets.Icon.LoadAsset(), "TouMarmo.Modifier.Silence", 1.45f));
     public override string GetDescription() => "Kill without lunging.";
-    public override int GetAssignmentChance() => OptionGroupSingleton<SilenceOptions>.Instance.Enabled
-        ? (int)OptionGroupSingleton<SilenceOptions>.Instance.Chance.Value : 0;
+    public override int GetAssignmentChance() => (int)OptionGroupSingleton<SilenceOptions>.Instance.Chance.Value;
     public override int GetAmountPerGame() => (int)OptionGroupSingleton<SilenceOptions>.Instance.Amount.Value;
     public override bool IsModifierValidOn(RoleBehaviour role) => CanReceive(role) && base.IsModifierValidOn(role);
 

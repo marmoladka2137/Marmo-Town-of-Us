@@ -101,7 +101,7 @@ public static class GhostRolePatches
     [HarmonyPrefix]
     public static void VisibleOverridePatch(PlayerControl __instance, [HarmonyArgument(0)] ref bool value)
     {
-        if (__instance.Data.Role is IGhostRole { GhostActive: true })
+        if (__instance && __instance.Data && __instance.Data.Role is IGhostRole { GhostActive: true })
         {
             value = !__instance.inVent;
         }

@@ -9,6 +9,10 @@ public sealed class PlayerCameraLedger
     public IReadOnlyList<Camera> Cameras=>cameras;
     public int Used {get;private set;}
     public float ReadyAt {get;private set;}
+    public void ReduceCooldown(float now, float seconds)
+    {
+        if (ReadyAt > now) ReadyAt = Math.Max(now, ReadyAt - Math.Max(0, seconds));
+    }
     public bool Contains(byte target)=>cameras.Any(c=>c.Target==target);
     public bool Mount(byte target,float now,int limit,float cooldown)
     {

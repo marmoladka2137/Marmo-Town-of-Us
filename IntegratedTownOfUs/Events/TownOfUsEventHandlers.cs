@@ -601,12 +601,16 @@ public static class TownOfUsEventHandlers
     [RegisterEvent]
     public static void ClearBodiesAndResetPlayersEventHandler(StartMeetingEvent _)
     {
-        Object.FindObjectsOfType<DeadBody>().ToList().ForEach(x => x.gameObject.DeepDestroy());
+        foreach (var body in Object.FindObjectsOfType<DeadBody>())
+            if (body) body.gameObject.DeepDestroy();
 
         foreach (var player in PlayerControl.AllPlayerControls)
         {
-            player.MyPhysics.ResetAnimState();
-            player.MyPhysics.ResetMoveState();
+            if (!player) continue;
+            var physics = player.MyPhysics;
+            if (!physics) continue;
+            physics.ResetAnimState();
+            physics.ResetMoveState();
         }
 
         FakePlayer.ClearAll();

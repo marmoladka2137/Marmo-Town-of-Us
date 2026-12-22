@@ -10,6 +10,7 @@ namespace TouMarmo.Modules.TrollLobby;
 public static class TrollRuntime
 {
     public static bool Enabled { get; private set; }
+    public static bool DisabledForRoom { get; private set; }
     public static bool CreationEnabled;
     public static readonly TrollPolicy Policy = new();
     private static readonly Dictionary<int, ushort> Proposals = new();
@@ -23,15 +24,51 @@ public static class TrollRuntime
     public static string RoleName(RoleBehaviour r) => r.GetRoleName().WithoutRichText();
     public static string ModName(GameModifier m) => m.ModifierName.WithoutRichText();
     public static string Faction(RoleBehaviour r) => r.IsImpostor ? "Impostor" : r.IsNeutral() ? "Neutral" : "Crewmate";
-    public static void NewLobby(bool enabled) { Enabled = enabled; Policy.Reset(); Proposals.Clear(); committedRoles.Clear(); collecting = false; modifiersAssigned = false; }
-    public static void Clear() => NewLobby(false);
+    public static void NewLobby(bool enabled)
+    {
+        // A new HostGame call while the existing lobby is still present
+        // must never clear its one-way disable lock.
+        if (DisabledForRoom && (LobbyBehaviour.Instance || MarmoSession.GameActive)) return;
+        DisabledForRoom=false;
+        Enabled=enabled;
+        ResetPolicy();
+        TrollAnnouncements.Reset();
+    }
+    private static void ResetPolicy()
+    {
+        Policy.Reset(); Proposals.Clear(); committedRoles.Clear(); collecting=false; modifiersAssigned=false;
+    }
+    public static void Disable()
+    {
+        if (!Host) return;
+        DisabledForRoom=true;
+        Enabled=false;
+        CreationEnabled=false;
+        ResetPolicy();
+        TrollAnnouncements.Publish(false,"/trolloff");
+    }
+    internal static void ObserveDisabled()
+    {
+        DisabledForRoom=true;
+        Enabled=false;
+        CreationEnabled=false;
+        ResetPolicy();
+    }
+    public static void Clear()
+    {
+        DisabledForRoom=false;
+        Enabled=false;
+        CreationEnabled=false;
+        ResetPolicy();
+        TrollAnnouncements.Reset();
+    }
     public static void EndGame() { Policy.EndGame(); Proposals.Clear(); committedRoles.Clear(); collecting = false; modifiersAssigned = false; }
     public static bool Allowed(PlayerControl p, ushort role)
     {
         if (!Host) return true;
         var r = Roles.FirstOrDefault(r => (ushort)r.Role == role);
         if (Policy.Modifiers.TryGetValue(p.OwnerId, out var modifierId) &&
-            Modifiers.Any(m => m.TypeId == modifierId && m is SilenceModifier) && !SilenceModifier.CanReceive(r)) return false;
+            Modifiers.Any(m => m.TypeId == modifierId && m is (SilenceModifier or HeavyHandModifier)) && !SilenceModifier.CanReceive(r)) return false;
         if (Policy.Roles.TryGetValue(p.OwnerId, out var manual)) return role == manual;
         return r && !Policy.Blocked(p.Data.PlayerName, "role", role.ToString()) &&
             !Policy.Blocked(p.Data.PlayerName, "faction", Faction(r!));
@@ -125,7 +162,7 @@ public static class TrollRuntime
             if (TownOfUs.Roles.Other.SpectatorRole.TrackedSpectators.Contains(p.Data.PlayerName))
             { error = "Leave spectator mode before reserving a role."; return false; }
             if (Policy.Roles.TryGetValue(p.OwnerId, out var manualRole) && !Allowed(p, manualRole))
-            { error = "Silence requires a killing role. Change the role or clear that modifier reservation."; return false; }
+            { error = "Silence and Heavy Hand require a killing role. Change the role or clear that modifier reservation."; return false; }
         }
         foreach (var group in Policy.Roles.Where(x => Players.Any(p => p.OwnerId == x.Key)).GroupBy(x => x.Value))
             if (group.Count() > Capacity(group.Key))

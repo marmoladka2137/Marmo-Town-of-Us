@@ -21,10 +21,10 @@ public static class KickOnJoinWhileLockedPatch
 
         Error($"Client {client.Id} ({client.PlayerName}) was kicked due to joining mid-draft.");
 
-        Coroutines.Start(KickWithReason(__instance, client.Id, reason));
+        Coroutines.Start(KickWithReason(__instance, client.Id, __instance.GameId, reason));
     }
 
-    private static IEnumerator KickWithReason(InnerNetClient innerNetClient, int targetClientId, string reason)
+    private static IEnumerator KickWithReason(InnerNetClient innerNetClient, int targetClientId, int lobbyId, string reason)
     {
         var writer = MessageWriter.Get(SendOption.Reliable);
         writer.StartMessage(Tags.GameDataTo);
@@ -41,6 +41,21 @@ public static class KickOnJoinWhileLockedPatch
         yield return null;
         yield return new UnityEngine.WaitForSeconds(0.5f);
 
-        innerNetClient.KickPlayer(targetClientId, false);
+        // The draft can be cancelled or the host can leave while this delay
+        // is running. Do not kick a client from a different/unlocked lobby.
+        if (innerNetClient && innerNetClient.AmHost && innerNetClient.GameId==lobbyId &&
+            (DraftManager.IsDraftActive || DraftApplier.PendingDraftStates.Count!=0))
+            innerNetClient.KickPlayer(targetClientId, false);
+    }
+}
+// Keep the native Mira UI and clear the assignment state after its cleanup.
+[HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnDisconnected))]
+public static class DraftDisconnectCleanupPatch
+{
+    [HarmonyPostfix,HarmonyPriority(Priority.Last)]
+    public static void Postfix()
+    {
+        if (DraftManager.IsDraftActive || DraftApplier.PendingDraftStates.Count!=0)
+            DraftManager.Reset(cancelledBeforeCompletion:true);
     }
 }

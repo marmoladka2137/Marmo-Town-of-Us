@@ -22,11 +22,11 @@ public sealed class PapetirRole(IntPtr ptr) : NeutralRole(ptr), ITownOfUsRole
     public CustomRoleConfiguration Configuration=>new(this){Icon=PapetirAssets.Paper,
         IconTmp=TmpSpriteUtils.CreateSpriteAsset(PapetirAssets.Paper.LoadAsset(),"TouMarmo.Role.Papetir",1.45f),
         GhostRole=(RoleTypes)RoleId.Get<NeutralGhostRole>(),UseVanillaKillButton=false,CanUseVent=false,MaxRoleCount=1};
-    public override void Initialize(PlayerControl p)=>RoleBehaviourStubs.Initialize(this,p);
-    public bool WinConditionMet()=>Player && Player.Data && !Player.Data.Disconnected &&
-        PapetirRuntime.Ledger.Victims(Player.PlayerId)>=(PapetirRuntime.Options.ScaleVictimsRequired.Value
-            ? TouMarmo.Modules.DynamicRequirements.Effective(PapetirRuntime.Options.VictimsRequired.Value)
-            : Math.Max(1,(int)PapetirRuntime.Options.VictimsRequired.Value));
-    public bool MetWinCon=>WinConditionMet();
-    public override bool DidWin(GameOverReason reason)=>WinConditionMet();
+    public bool EarnedGoal { get; set; }
+    public override void Initialize(PlayerControl p) { RoleBehaviourStubs.Initialize(this,p); EarnedGoal=false; }
+    private bool GoalReached=>Player && Player.Data && !Player.Data.Disconnected &&
+        (EarnedGoal || PapetirRuntime.Ledger.Victims(Player.PlayerId)>=DynamicRequirements.Effective(PapetirRuntime.Options.VictimsRequired.Value));
+    public bool WinConditionMet()=>LoanCompletion.EndsGame(PapetirRuntime.Options.CompletionMode) && GoalReached;
+    public bool MetWinCon=>LoanCompletion.GrantsWin(PapetirRuntime.Options.CompletionMode) && GoalReached;
+    public override bool DidWin(GameOverReason reason)=>LoanCompletion.GrantsWin(PapetirRuntime.Options.CompletionMode) && GoalReached;
 }

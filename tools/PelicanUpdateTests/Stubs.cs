@@ -56,7 +56,7 @@ namespace TouMarmo.Roles {
 }
 namespace TownOfUs.Roles.Crewmate {public class PlumberRole:RoleBehaviour{}}
 namespace TouMarmo.Modules {
- public static class DynamicRequirements {public static int AliveNow()=>PlayerControl.AllPlayerControls.Count(MarmoSession.Alive);} public static class MarmoSession {
+ public static class DynamicRequirements {public static int AliveNow()=>PlayerControl.AllPlayerControls.Count(MarmoSession.Alive);public static int Effective(float n)=>RequirementRules.Effective((int)n,AliveNow());} public static class MarmoSession {
   public static bool IsHost=true,InRound=true;
   public static PlayerControl? Player(byte id)=>PlayerControl.AllPlayerControls.Find(p=>p.PlayerId==id);
   public static bool Alive(PlayerControl? p)=>p!=null&&!p.Dead&&!p.Data.Disconnected;
@@ -97,4 +97,19 @@ namespace TouMarmo.Modules.Cosmetics {public static class HeadHatCollection{publ
 
 
 
-namespace TouMarmo.Modules.Cosmetics {public static class MiniMarmoladaPet { public const string ProductId="mtou.pet.mini_marmolada";} }
+namespace TouMarmo.Modules.Cosmetics {public static class MiniMarmoladaPet { public const string ProductId="mtou.pet.mini_marmolada"; public static bool IsMtouPet(string id)=>id==ProductId||id=="mtou.pet.og_marmolada";} }
+
+namespace TouMarmo.Roles{public class MechanicRole:RoleBehaviour{}public class LoanSharkRole:RoleBehaviour{}}
+namespace TouMarmo.Modules{public static class SupportRoleRuntime{
+ public static int Completed;public static byte Target;
+ public static bool CanTarget(PlayerControl p,PlayerControl? t)=>MarmoSession.Alive(p)&&MarmoSession.Alive(t);
+ public static bool CanFinish(PlayerControl p,byte t,bool loan)=>MarmoSession.Alive(p)&&MarmoSession.Alive(MarmoSession.Player(t))&&(loan?p.Data.Role is LoanSharkRole:p.Data.Role is MechanicRole);
+ public static void Complete(PlayerControl p,byte t,bool loan){Completed++;Target=t;}
+}}
+
+namespace TouMarmo.Roles{public class DictatorRole:RoleBehaviour{}}
+namespace TouMarmo.Modules{public static class DictatorRuntime{
+ public static int Completed;public static bool CanTake(PlayerControl p,PlayerControl? t)=>MarmoSession.Alive(p)&&MarmoSession.Alive(t);
+ public static bool CanFinish(PlayerControl p,byte t)=>MarmoSession.Alive(p)&&MarmoSession.Alive(MarmoSession.Player(t))&&p.Data.Role is DictatorRole;
+ public static void Complete(PlayerControl p,byte t){Completed++;}
+}}

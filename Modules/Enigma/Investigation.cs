@@ -18,6 +18,13 @@ internal sealed class Investigation
         var ids = players.Distinct().OrderBy(_ => rng.Next()).ToArray();
         return ids.Take((ids.Length + rng.Next(2))/2).ToHashSet();
     }
+    public IReadOnlyCollection<int> EvidenceFor(Goal goal)
+    {
+        if (goal == Goal.None) return Array.Empty<int>();
+        if (goal == Active) return Seen;
+        return goal == previous ? previousEvidence : Array.Empty<int>();
+    }
+
     public void Offer(Func<Goal,bool> possible, Random rng)
     {
         previous = Active;
