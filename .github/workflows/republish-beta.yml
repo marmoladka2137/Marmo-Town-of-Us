@@ -1,0 +1,31 @@
+name: Publish corrected MTOU 1.1.4 BETA-1
+on:
+  push:
+    branches: [republish-1.1.4-beta-1-symbols]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: staging
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2dab39e862413e518a81259514cc4dde373bdc74
+          path: previous
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: cbcd3d5dc317fd139db3310b2189d90a5d51a259
+          path: target
+          fetch-depth: 5
+      - name: Verify and republish corrected beta
+        working-directory: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 ../staging/publish114_symbols.py
