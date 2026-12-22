@@ -33,12 +33,7 @@ static class NativeTests{
    var draw=testPet.transform.Find("Mini Marmolada petting glove")!.GetComponent<SpriteRenderer>()!;
    Check(hand.forceRenderingOff&&draw.enabled&&draw.sortingOrder>testPet.sortingOrder,"A single visible native glove draws over the pet");
    Check(Math.Abs(draw.bounds.min.y+draw.bounds.size.y*.16f-.3f)<.001f,"Palm meets head in world space");
-   glove.Draw(hand,testPet,new(.1f,.3f,0),.1f,true);
-   Check(hand.forceRenderingOff&&!draw.enabled,"Both copies of hand hidden behind wall");
-   glove.Draw(hand,testPet,new(.1f,.3f,0),.2f);
-   Check(hand.forceRenderingOff&&draw.enabled&&!draw.forceRenderingOff,"Glove returns when leaving cover");
-   glove.Draw(hand,testPet,new(.1f,.3f,0),.3f,true);
-   glove.Release();Check(!hand.forceRenderingOff&&!draw.enabled,"Original hand restored when contact ends behind a wall");
+   glove.Release();Check(!hand.forceRenderingOff&&!draw.enabled,"Original hand restored when contact ends");
   }
   var partial=clips.Sample(MiniMarmoladaReaction.Petting,.25f);
   Check(partial.x>0&&partial.x<1&&partial.y>0,"Pet looks up while sitting down");
@@ -96,14 +91,6 @@ static class NativeTests{
   native.Tick(owner,false,true,false,1);Check(root.GetComponentsInChildren<SpriteRenderer>(true).All(r=>!r.enabled),"Native pet respects game's hidden state");
   owner.MyPhysics.Animations.Animator.Play(owner.MyPhysics.Animations.group.IdleAnim);native.Tick(owner,false,false,true,1);Check(animator.GetCurrentAnimation()==source.MyPhysics.Animations.group.IdleAnim,"Stopping restores native idle");
   Check(root.GetComponentsInChildren<SpriteRenderer>(true).All(r=>r.sortingLayerID==9&&r.sortingOrder==17&&r.maskInteraction==2),"Native renderer inherits pet sorting and mask");
-  native.Tick(owner,false,false,true,1,MiniMarmoladaReaction.Sad,2);
-  foreach(var hiddenPose in new[]{MiniMarmoladaReaction.Petting,MiniMarmoladaReaction.PettingEnd,MiniMarmoladaReaction.Death,MiniMarmoladaReaction.Sad})
-  {
-   native.Tick(owner,false,false,false,1,hiddenPose,.25f);
-   Check(root.GetComponentsInChildren<SpriteRenderer>(true).All(s=>!s.enabled) &&
-         root.GetComponentsInChildren<MeshRenderer>(true).All(s=>!s.enabled) &&
-         root.GetComponentsInChildren<LineRenderer>(true).All(s=>!s.enabled),"No visible parts behind wall: "+hiddenPose);
-  }
   native.Tick(owner,false,false,true,1,MiniMarmoladaReaction.Sad,2);
   var boots=root.GetComponentsInChildren<SpriteRenderer>(true).Where(s=>s.gameObject.name.StartsWith("Mini Marmolada seated boot")).ToArray();
   Check(boots.Length==2&&boots.All(s=>s.enabled&&s.sprite!=null&&s.color.a>0&&s.sortingOrder>cosmetics.skin.layer.sortingOrder),"Two visible boots render in front of the skirt");

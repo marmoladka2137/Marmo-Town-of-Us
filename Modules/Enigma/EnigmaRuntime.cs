@@ -12,7 +12,7 @@ internal sealed class Case
     internal byte Target = 255;
     internal string[] Clues = [];
     internal readonly List<string> History = new();
-    internal int Meeting;
+    internal int Meeting, Revision;
     internal float Ready;
     internal int Systems;
     internal byte Ballot = 255;
@@ -25,19 +25,11 @@ internal sealed record Snapshot(byte Owner, int Revision, int Meeting, byte[] Wa
 
 public static partial class EnigmaRuntime
 {
-    private static readonly BepInEx.Logging.ManualLogSource Log = BepInEx.Logging.Logger.CreateLogSource("MTOU.Enigma");
     internal static readonly Dictionary<byte, Case> Cases = new();
     internal static HashSet<byte>? Warm;
     internal static Snapshot? View;
     internal static int Meeting;
     internal static float Ready;
-    public static void ReduceCooldown(PlayerControl player, float seconds)
-    {
-        if (Cases.TryGetValue(player.PlayerId, out var active) && active.Ready > Time.time)
-            active.Ready = Math.Max(Time.time, active.Ready - Math.Max(0, seconds));
-        if (PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.PlayerId == player.PlayerId && Ready > Time.time)
-            Ready = Math.Max(Time.time, Ready - Math.Max(0, seconds));
-    }
     internal static bool Polish;
     internal static EnigmaOptions Options => OptionGroupSingleton<EnigmaOptions>.Instance;
     private static readonly System.Random Rng = new();
@@ -52,14 +44,15 @@ public static partial class EnigmaRuntime
     internal static void Clear()
     {
         ClearLabels(); Cases.Clear(); Warm = null; View = null; Meeting = 0; Ready = 0;
-        LastChat = ""; Inbox = new(); RevealSerial = 0; LastOptions = 0; NextTick = NextRoster = 0; OfferText = "";
+        LastChat = ""; Inbox = new(); RevealSerial = 0; LastOptions = 0; NextTick = 0; OfferText = "";
     }
 
     internal static void EnsurePlayers()
     {
-        Warm ??= Investigation.Groups(Players().Select(p => p.PlayerId), Rng);
-        foreach (var p in PlayerControl.AllPlayerControls)
-            if (IsOwner(p) && !Cases.ContainsKey(p.PlayerId))
+        var all = Players().ToArray();
+        Warm ??= Investigation.Groups(all.Select(p => p.PlayerId), Rng);
+        foreach (var p in all.Where(IsOwner))
+            if (!Cases.ContainsKey(p.PlayerId))
                 Cases.Add(p.PlayerId, new Case { NeedsSync = true, Meeting = Meeting });
     }
 
@@ -103,9 +96,8 @@ public static partial class EnigmaRuntime
     internal static bool Possible(PlayerControl owner, Case c, Goal g)
     {
         var others = Players().Where(p => p != owner && MarmoSession.Alive(p)).ToArray();
-        var evidence = c.Book.EvidenceFor(g);
-        bool New(int key) => !evidence.Contains(key);
-        int left = Investigation.Need(g) - evidence.Count;
+        bool New(int key) => c.Book.Active != g || !c.Book.Seen.Contains(key);
+        int left = Investigation.Need(g) - (c.Book.Active == g ? c.Book.Seen.Count : 0);
         bool hasVotes = owner.GetVoteData() && owner.GetVoteData().VotesRemaining > 0;
         return g switch
         {
@@ -125,21 +117,14 @@ public static partial class EnigmaRuntime
 
     internal static void Record(Case c, Goal goal, int key = 0)
     {
-        if (c.Book.Record(goal,key)) EvidenceChanged(c,goal,key);
-    }
-
-    private static void EvidenceChanged(Case c,Goal goal,int key)
-    {
+        if (!c.Book.Record(goal,key)) return;
         c.NeedsSync = true;
         RefreshTarget(c);
-        Log.LogInfo($"Enigma evidence: objective={goal}, progress={(c.Book.Done.Contains(goal) ? Investigation.Need(goal) : c.Book.Seen.Count)}/{Investigation.Need(goal)}, stage={c.Book.Stage}, key={key}.");
     }
 
     internal static bool Near(PlayerControl p, PlayerControl other) => p != other && MarmoSession.Alive(other) && !other.inVent &&
         Vector2.Distance(p.GetTruePosition(),other.GetTruePosition()) <= p.Data.Role.GetAbilityDistance() &&
-        !PhysicsHelpers.AnyNonTriggersBetween(p.GetTruePosition(),
-            (other.GetTruePosition()-p.GetTruePosition()).normalized,
-            Vector2.Distance(p.GetTruePosition(),other.GetTruePosition()),Constants.ShipAndObjectsMask);
+        FurasRuntime.ClearPath(p.GetTruePosition(),other.GetTruePosition());
 
     internal static void Inspect(PlayerControl p, Case c, byte id)
     {
@@ -149,9 +134,7 @@ public static partial class EnigmaRuntime
             c.Book.Published || c.Book.Stage >= 4) return;
         c.Ready = Time.time + Options.Cooldown.Value;
         c.NeedsSync = true;
-        // Use the same evidence path as every other objective.
-        var goal=c.Book.Active;
-        if (c.Book.Inspect(id,other!.IsCrewmate(),Enemy(other!))) EvidenceChanged(c,goal,id);
+        if (c.Book.Inspect(id,other!.IsCrewmate(),Enemy(other!))) RefreshTarget(c);
         EchoRuntime.Record(p,other);
     }
 }

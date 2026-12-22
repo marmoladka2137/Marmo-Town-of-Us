@@ -71,7 +71,6 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
 
         foreach (var client in AmongUsClient.Instance.allClients)
         {
-            if (client == null || client.PlatformData == null) continue;
             var platform = client.PlatformData.Platform;
             var icon = platform switch
             {
@@ -82,7 +81,7 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
                 Platforms.StandaloneWin10 or Platforms.Xbox => "<sprite name=\"Platform.Windows\">",
                 _ => "<sprite name=\"Platform.Unknown\">"
             };
-            PlatformAssociations[client.Id] = icon;
+            PlatformAssociations.Add(client.Id, icon);
         }
     }
 

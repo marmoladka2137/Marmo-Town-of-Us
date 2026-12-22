@@ -13,15 +13,10 @@ public static class PelicanRuntime
 {
  private static readonly Dictionary<byte,SwallowLedger> ledgers=new();
  private static readonly Dictionary<byte,float> ready=new();
-    public static void ReduceCooldown(byte player, float seconds)
-    {
-        if (ready.TryGetValue(player, out var end) && end > Time.time)
-            ready[player] = Math.Max(Time.time, end - Math.Max(0, seconds));
-    }
  public static PelicanOptions Options=>OptionGroupSingleton<PelicanOptions>.Instance;
- public static int Required=>DynamicRequirements.Effective(Options.RequiredSwallows.Value);
+ public static int Required=>RequirementRules.BelowFive((int)Options.RequiredSwallows.Value,
+     DynamicRequirements.AliveNow(),Options.ReduceBelowFive.Value);
  private static SwallowLedger For(byte owner){if(!ledgers.TryGetValue(owner,out var l))ledgers[owner]=l=new();return l;}
- public static bool Marked(byte owner,byte target)=>ledgers.TryGetValue(owner,out var ledger)&&ledger.Contains(target);
  public static int Count(byte owner)=>ledgers.TryGetValue(owner,out var l)?l.Count:0;
  public static float Remaining(PlayerControl p)=>Mathf.Max(0,ready.GetValueOrDefault(p.PlayerId)-Time.time);
  // Target acquisition uses the ordinary game kill distance, not a role setting.

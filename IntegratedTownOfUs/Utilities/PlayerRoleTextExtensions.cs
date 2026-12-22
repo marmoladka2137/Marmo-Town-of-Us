@@ -128,7 +128,7 @@ public static class PlayerRoleTextExtensions
         var hidden = visibility == DataVisibility.Hidden;
         var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
         var isDead = visibility is DataVisibility.Show ||
-                     PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow;
+                     PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow && !hidden;
 
         if (player.HasModifier(MercenaryBribedPredicate) &&
             (PlayerControl.LocalPlayer.IsRole<MercenaryRole>() ||
@@ -183,11 +183,11 @@ public static class PlayerRoleTextExtensions
     {
         var hidden = visibility == DataVisibility.Hidden;
         var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
-        var isDead = visibility is DataVisibility.Show || PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow;
+        var isDead = visibility is DataVisibility.Show || PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow && !hidden;
 
         // Normal living players have Hidden role visibility outside meetings.
         // This is the guard's own target. Sight and comms still hide the name.
-        if (DirtekChat.ShowMarker(player) || isDead && TouMarmo.Modules.DirtekBondRuntime.Bonds.Any(pair => pair.Value == player.PlayerId && TouMarmo.Modules.MarmoSession.Alive(TouMarmo.Modules.MarmoSession.Player(pair.Key))))
+        if (DirtekChat.ShowMarker(player))
         {
             name += "<color=#65E6B3> ★</color>";
         }
@@ -274,7 +274,7 @@ public static class PlayerRoleTextExtensions
     {
         var hidden = visibility == DataVisibility.Hidden;
         var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
-        var isDead = visibility is DataVisibility.Show || PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow;
+        var isDead = visibility is DataVisibility.Show || PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow && !hidden;
 
         if (player.HasModifier<LoverModifier>() && (PlayerControl.LocalPlayer.HasModifier<LoverModifier>() || isDead))
         {
@@ -306,7 +306,7 @@ public static class PlayerRoleTextExtensions
         var hidden = visibility == DataVisibility.Hidden;
         var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
         var isImp = visibility is DataVisibility.Show || PlayerControl.LocalPlayer.IsImpostor() && genOpt.ImpsKnowRoles && !genOpt.FFAImpostorMode;
-        var isDead = visibility is DataVisibility.Show || PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow;
+        var isDead = visibility is DataVisibility.Show || PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow && !hidden;
 
         if ((player.HasModifier(PbPredicate1) && PlayerControl.LocalPlayer.IsRole<PlaguebearerRole>())
             || (player.HasModifier(PbPredicate2) && isDead))
@@ -348,10 +348,8 @@ public static class PlayerRoleTextExtensions
         {
             name += $" {TownOfUsColors.Impostor.ToTextColor()}乂</color>";
         }
-        if (player.HasModifier<KnightedModifier>() && (PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow || PlayerControl.LocalPlayer.IsRole<MonarchRole>()))
+        if (player.HasModifier<KnightedModifier>() && (PlayerControl.LocalPlayer.HasDied() && genOpt.TheDeadKnow && !hidden || PlayerControl.LocalPlayer.IsRole<MonarchRole>()))
             name += $" {TownOfUsColors.Monarch.ToTextColor()}♠</color>";
-
-        name = TouMarmo.Modules.SpecialTargetSymbols.Append(name, player, isDead);
 
         if (player.protectedByGuardianId != -1 && isDead)
         {

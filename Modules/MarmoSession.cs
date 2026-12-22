@@ -33,11 +33,8 @@ public static class MarmoSession
         TouMarmo.Modules.Gravedigger.GravediggerRuntime.Clear();
         DoctorWardrobe.Clear();
         EchoRuntime.Clear();
-        SupportRoleRuntime.Clear();
-        TownOfUs.Modules.SoulCollectorSync.Clear();
         EnigmaRuntime.Clear();
         DictatorRuntime.Clear();
-        AnalystRuntime.Clear(); HeavyHandRuntime.Clear();
         ChanceMisfireRuntime.Clear(); OneMoreChanceModifier.ClearHistory(); ProtectionRuntime.Clear(); DirtekBondRuntime.Clear(); NecromancerRuntime.Clear(); BanditRuntime.Clear(); DoctorRuntime.States.Clear(); ExecutionerChoice.Reset(); SweetsRuntime.Clear(); ExorcistRuntime.Clear();
     }
     [RegisterEvent] public static void End(GameEndEvent e) { FurasRuntime.Clear(); ChanceMisfireRuntime.Clear(); ProtectionRuntime.Clear(); DirtekBondRuntime.Clear(); NecromancerRuntime.Clear(); BanditRuntime.RestoreAll(); SweetsRuntime.Clear(); ExorcistRuntime.Clear(); }
@@ -46,15 +43,11 @@ public static class MarmoSession
         TownOfUs.Modules.Plumber.PlumberVentSense.Tick();
         TouMarmo.Modules.LobbyMimic.MimicRuntime.Tick();
         TouMarmo.Modules.Profile.CosmeticSelectionRuntime.Tick();
-        TouMarmo.Modules.TrollLobby.TrollAnnouncements.Tick();
         var lobby=LobbyBehaviour.Instance || !ShipStatus.Instance;
         if(lobby){if(!inLobby) Clear(); inLobby=true; return;}
         inLobby=false;
-        SupportRoleRuntime.Tick();
-        ScaledGoalCompletion.Check();
         EchoRuntime.Tick();
         EnigmaRuntime.Tick();
-        AnalystRuntime.Tick();
         // Practice dummies can spawn after TOU initializes its death history.
         // Its confirmed kill and revive handlers both index PlayerStats by player ID.
         if (TutorialManager.InstanceExists || TownOfUs.Modules.MultiplayerFreeplayMode.Enabled)

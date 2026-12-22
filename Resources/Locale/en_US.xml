@@ -4,7 +4,7 @@
   <string name="TouMarmo.Role.Papetir.IntroBlurb">Trick players with paper bodies</string>
   <string name="TouMarmo.Role.Papetir.MedDescription">Create paper bodies. Repeated reporters become cursed.</string>
   <string name="TouMarmo.Role.Papetir.TabDescription">Create paper bodies. Players who report enough are cursed to die at the next meeting; your death lifts the curse.</string>
-  <string name="TouMarmo.Role.Papetir.WikiDescription">Create paper bodies. Repeated reporters die at the next meeting; your death lifts the curse. At your victim quota, settings end the game with your win, grant a shared win, or give no win.</string>
+  <string name="TouMarmo.Role.Papetir.WikiDescription">Create paper bodies. Players who report enough are cursed to die at the next meeting; your death lifts the curse.</string>
   <string name="TouMarmo.Modifier.Hunger">Hunger</string>
   <string name="TouMarmo.Modifier.Hunger.MedDescription">Report bodies to move faster.</string>
   <string name="TouMarmo.Modifier.Hunger.TabDescription">Report bodies to move faster.</string>
@@ -39,9 +39,9 @@
   <string name="DiedToSoulguardBond">Dirtek bond</string>
   <string name="TouMarmo.Role.Gambler">Gambler</string>
   <string name="TouMarmo.Role.Gambler.IntroBlurb">Bet on a death to earn your winning shot</string>
-  <string name="TouMarmo.Role.Gambler.MedDescription">Mark players at meetings. A marked death earns a Cash Out shot; land the required number to win.</string>
-  <string name="TouMarmo.Role.Gambler.TabDescription">Mark players at meetings. Their deaths earn a Cash Out shot; land the required number to earn your victory.</string>
-  <string name="TouMarmo.Role.Gambler.WikiDescription">Mark players at meetings. Their deaths unlock Cash Out. Land the required number of Cash Out kills to complete your goal.</string>
+  <string name="TouMarmo.Role.Gambler.MedDescription">Mark players at meetings. A marked death earns a Cash Out shot; land it to win. You also share any Neutral victory, even without your goal.</string>
+  <string name="TouMarmo.Role.Gambler.TabDescription">Mark players at meetings. Their deaths earn a Cash Out shot to win; you also share Neutral victories.</string>
+  <string name="TouMarmo.Role.Gambler.WikiDescription">Mark players at meetings. Their deaths earn a Cash Out shot to win; you also share Neutral victories.</string>
   <string name="TouMarmo.Role.Gambler.MarkNotice">Marked &lt;player&gt; for the next round.</string>
   <string name="TouMarmo.Role.Gambler.ReadyNotice">Your Cash Out shot is ready.</string>
   <string name="TouMarmo.Ability.Mark">Mark</string>
@@ -204,8 +204,8 @@
   <string name="TouMarmo.Role.Gravedigger">Gravedigger</string>
   <string name="TouMarmo.Role.Gravedigger.IntroBlurb">Bury bodies to win, or inherit a buried role at a meeting.</string>
   <string name="TouMarmo.Role.Gravedigger.MedDescription">Bury bodies to win alone, or permanently inherit a buried role during a meeting.</string>
-  <string name="TouMarmo.Role.Gravedigger.TabDescription">Bury bodies. The configured reward can grant a win, end the game, do nothing, or unlock a buried role with your Gravedigger win secured.</string>
-  <string name="TouMarmo.Role.Gravedigger.WikiDescription">Bury bodies. The configured reward can grant a win, end the game, do nothing, or unlock a buried role with your Gravedigger win secured.</string>
+  <string name="TouMarmo.Role.Gravedigger.TabDescription">Bury bodies to win alone, or inherit one buried role during a meeting.</string>
+  <string name="TouMarmo.Role.Gravedigger.WikiDescription">Bury bodies to win alone, or inherit one buried role during a meeting.</string>
   <string name="TouMarmo.Role.Pelican">Pelican</string>
   <string name="TouMarmo.Role.Pelican.IntroBlurb">Reach your swallow target before the next meeting.</string>
   <string name="TouMarmo.Role.Pelican.MedDescription">Swallow enough players in one round to eliminate them when a meeting starts.</string>
@@ -240,128 +240,6 @@
   <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
   <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
   <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
-  <string name="TouMarmo.Role.Mechanic">Mechanic</string>
-  <string name="TouMarmo.Role.Mechanic.IntroBlurb">Tune up other players.</string>
-  <string name="TouMarmo.Role.Mechanic.MedDescription">Reduce a player's ability cooldowns.</string>
-  <string name="TouMarmo.Role.Mechanic.TabDescription">Reduce a player's current ability cooldowns.</string>
-  <string name="TouMarmo.Role.Mechanic.WikiDescription">Use Tune Up on a nearby player. After a delay, reduce their current ability cooldowns.</string>
-  <string name="TouMarmo.Role.LoanShark">Loan Shark</string>
-  <string name="TouMarmo.Role.LoanShark.IntroBlurb">Make loans and get repaid.</string>
-  <string name="TouMarmo.Role.LoanShark.MedDescription">Give speed loans and collect them at meetings.</string>
-  <string name="TouMarmo.Role.LoanShark.TabDescription">Boost players' speed. Earn a point when a recipient survives to the meeting.</string>
-  <string name="TouMarmo.Role.LoanShark.WikiDescription">Give speed loans after a delay, lasting until the meeting. Each unique recipient who survives repays one point. At your quota, settings end the game with your win, grant a shared win, or give no win.</string>
-  <string name="TouMarmo.Modifier.Overtime">Overtime</string>
-  <string name="TouMarmo.Modifier.Overtime.MedDescription">Shorter cooldowns after each meeting.</string>
-  <string name="TouMarmo.Modifier.Overtime.TabDescription">Shorter cooldowns after each meeting.</string>
-  <string name="TouMarmo.Modifier.Overtime.WikiDescription">Ability cooldowns recover faster after each meeting, up to the configured reduction.</string>
-<string name="DiedToSoulCollector">Reaped</string>
-  
-<string name="TownOfUsMira.Role.SoulCollector">Soul Collector</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.IntroBlurb">Collect souls to become [color=#4C4C54FF]Death[/color]</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.MedDescription">Reap and collect souls to become Death itself.</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.TabDescription">Reap and collect souls of Crewmates to become [color=#4C4C54FF]Death[/color]</string>
-    
-<string name="TownOfUsMira.Role.SoulCollectorTabSoulCounter">Collected Souls: [count]/[total]</string>
-    
-<string name="TownOfUsMira.Role.SoulCollectorTabReapInfo">Players Reaped This Round:</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.WikiDescription">The Soul Collector is a Neutral Evil role that reaps players to eventually collect their souls and become Death. Passive Souls (if enabled) are handed out with living players being reaped. Upon getting all the required souls, Death is announced and must survive the meeting to win.</string>
-    
-<string name="TownOfUsMira.Role.SoulCollectorReap">Reap</string>
-    
-<string name="TownOfUsMira.Role.SoulCollectorReap.WikiDescription">Reap multiple players close to you to retrieve their souls later. If a certain amount of reaped players are alive, a passive soul is granted.</string>
-    
-<string name="TownOfUsMira.Role.SoulCollectorCollect">Collect</string>
-    
-<string name="TownOfUsMira.Role.SoulCollectorCollect.WikiDescription">Collect the soul out of a dead body if they were previously reaped.</string>
-    
-<string name="TownOfUsMira.Role.Death.Condemn">Condemn</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.ReapCooldown">Reap Cooldown</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.ReapUses">Reap Uses per Round</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.ReapRadius">Reap Radius</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.LivingReapsToGainPassiveSoul">Living Reaps to Gain Passive Soul</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.SoulsNeededToWin">Souls Needed to Win</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.CollectCooldown">Collect Cooldown</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.CollectUses">Collect Uses per Round</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.AfterWin">After Win</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.WinEnumEndsGame">Ends Game</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.WinEnumCondemns">Condemns Player</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.WinEnumNothing">Nothing</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.RoundsNeededForArmageddon">Extra Rounds Needed for End Game</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.CanVent">Can Vent</string>
-    
-<string name="TownOfUsMira.Role.SoulCollector.Options.ImpVision">Has Impostor Vision</string>
-    
-    
-    
-<string name="TownOfUsMira.Role.Death">Death</string>
-    
-<string name="TownOfUsMira.Role.Death.IntroBlurb">Horseman of the Apocalypse!</string>
-    
-<string name="TownOfUsMira.Role.Death.TabDescription">Survive long enough to collect the souls of the living.</string>
-    
-<string name="TownOfUsMira.Role.DeathYouAreText">You Are</string>
-    
-<string name="TownOfUsMira.Role.Death.WikiDescription">The Death is a Neutral Evil role that must survive one single meeting after transforming in order to win.</string>
-    
-<string name="TownOfUsMira.Role.DeathMessageTitle">Death Warning</string>
-    
-<string name="TownOfUsMira.Role.DeathAnnounceMessage">The dead have been strained of their souls.
-&lt;role&gt;, Horseman of the Apocalypse, has transformed!</string>
-    
-<string name="TownOfUsMira.Role.DeathAnnounceMessage.Nothing">If they survive this meeting, they will simply leave in victory.</string>
-    
-<string name="TownOfUsMira.Role.DeathAnnounceMessage.DrainSoul">If they survive this meeting, they will leave in victory and condemn a player of their choice.</string>
-    
-<string name="TownOfUsMira.Role.DeathAnnounceMessage.InstaWin">If they survive this meeting, everyone will suffer the consequences and perish.</string>
-    
-<string name="TownOfUsMira.Role.DeathAnnounceMessage.OneRoundWin">If they survive this meeting, they will leave in victory, and end the game following the next meeting.</string>
-    
-<string name="TownOfUsMira.Role.DeathAnnounceMessage.MultiRoundWin">If they survive this meeting, they will leave in victory, and end the game following the next [amount] meetings.</string>
-    
-<string name="TownOfUsMira.Role.DeathVictoryMessage">As &lt;role&gt;, &lt;player&gt;, has successfully won, as they've collected enough souls!</string>
-    
-<string name="TownOfUsMira.Role.DeathVictoryMessageSelf">You have successfully won as &lt;role&gt;, as you've collected enough souls!</string>
-    
-<string name="TownOfUsMira.Role.DeathDrainFeedback">You have one round to condemn a player of your choice to death, choose wisely.</string>
-    
-<string name="TownOfUsMira.Role.DeathDrainNotif">&lt;victim&gt; was condemned by Death!</string>
-  
-    
-  
-<string name="TownOfUsMira.Achievement.DeathByDemocracy.Name">Death by Democracy</string>
-  
-<string name="TownOfUsMira.Achievement.DeathByDemocracy.Description">Reveal in a 1v1.</string>
-  
-<string name="TownOfUsMira.Achievement.DeathWish.Name">Death Wish</string>
-    
-<string name="TownOfUsMira.Achievement.DeathWish.Description">Reap at least 3 players at once in the first round.</string>
-    
-  <string name="TouMarmo.Role.Analyst">Analyst</string>
-  <string name="TouMarmo.Role.Analyst.IntroBlurb">Count the living factions.</string>
-  <string name="TouMarmo.Role.Analyst.MedDescription">Learn how many players of each faction remain alive.</string>
-  <string name="TouMarmo.Role.Analyst.TabDescription">Learn the number of living players in each faction after every meeting.</string>
-  <string name="TouMarmo.Role.Analyst.WikiDescription">After each meeting, privately learn how many Crewmates, Impostors and Neutrals are alive.</string>
-  <string name="TouMarmo.Modifier.HeavyHand">Heavy Hand</string>
-  <string name="TouMarmo.Modifier.HeavyHand.MedDescription">Knock bodies away when killing.</string>
-  <string name="TouMarmo.Modifier.HeavyHand.TabDescription">Knock bodies away when killing.</string>
-  <string name="TouMarmo.Modifier.HeavyHand.WikiDescription">Successful kills push the victim's body a short distance away, stopping before walls.</string>
 </resources>
 
 

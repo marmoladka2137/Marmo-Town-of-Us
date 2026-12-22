@@ -18,8 +18,7 @@ Spis modyfikatorów dostępnych do przydzielenia. Niektóre zależą od konkretn
 | [Double Shot](IntegratedTownOfUs/Modifiers/Game/Assailant/DoubleShotModifier.cs) | Przeżyj pierwszą pomyłkę przy odgadywaniu roli. Kolejna cię zabija. | ToU |
 | [Overclocker](IntegratedTownOfUs/Modifiers/Game/Assailant/OverclockerModifier.cs) | Tymczasowo skróć cooldowny, potem przez pewien czas są wydłużone. | ToU |
 | [Triple Shot](Modifiers/TripleShotModifier.cs) | Przeżyj dwie pomyłki podczas odgadywania. Trzecia cię zabija. Wymaga odgadywania i wyklucza Double Shot. | MTOU |
-| [Silence](Modifiers/SilenceModifier.cs) | Zabijaj bez doskoku do ofiary. Dla ról zabijających; host ustawia szansę i maksymalną liczbę graczy. Szansa 0% wyłącza losowe przydzielanie. | MTOU |
-| [Heavy Hand](Modifiers/HeavyHandModifier.cs) | Odrzucaj ciała zabitych graczy na krótki dystans, zatrzymując je przed ścianami. Dla ról zabijających. | MTOU |
+| [Silence](Modifiers/SilenceModifier.cs) | Zabijaj bez doskoku do ofiary. Dla ról zabijających. | MTOU |
 
 ## Crewmate — sojusze
 
@@ -133,7 +132,6 @@ Spis modyfikatorów dostępnych do przydzielenia. Niektóre zależą od konkretn
 | [Sleuth](IntegratedTownOfUs/Modifiers/Game/Universal/SleuthModifier.cs) | Poznajesz role graczy, których ciała zgłaszasz. | ToU |
 | [Tiebreaker](IntegratedTownOfUs/Modifiers/Game/Universal/TiebreakerModifier.cs) | Twój głos rozstrzyga remis. | ToU |
 | [Hunger](Modifiers/HungerModifier.cs) | Każde zgłoszone ciało zwiększa twoją prędkość do końca gry. | MTOU |
-| [Overtime](Modifiers/OvertimeModifier.cs) | Cooldowny umiejętności odnawiają się szybciej po każdym meetingu, aż do ustawionego limitu skrócenia. | MTOU |
 
 ## Uniwersalne — użytkowe
 

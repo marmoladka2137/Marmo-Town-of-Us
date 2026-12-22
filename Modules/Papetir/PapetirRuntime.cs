@@ -22,11 +22,6 @@ public static class PapetirRuntime
     private static readonly Dictionary<int,Paper> papers=new();
     private static readonly Dictionary<byte,int> created=new();
     private static readonly Dictionary<byte,float> ready=new();
-    public static void ReduceCooldown(byte player, float seconds)
-    {
-        if (ready.TryGetValue(player, out var end) && end > Time.time)
-            ready[player] = Math.Max(Time.time, end - Math.Max(0, seconds));
-    }
     private static readonly Dictionary<byte,byte> executing=new();
     private static int serial,meeting;
     private static (int id,byte owner,byte reporter)? pendingReport;
@@ -87,20 +82,7 @@ public static class PapetirRuntime
     public static bool InterceptReport(PlayerControl reporter,NetworkedPlayerInfo? target)
     {
         if(!reporter || !reporter.AmOwner || target==null) return true;
-        // Only a matching paper body can intercept this report. Keep the
-        // nearest-body check for real and paper bodies sharing a player ID.
-        if(papers.Count==0 || PaperBodyClickPatch.RealTarget==target.PlayerId) return true;
-        var id=target.PlayerId;
-        var candidate=false;
-        foreach(var entry in papers.Values)
-        {
-            if(entry.Appearance!=id || !entry.Body || entry.Body.Reported) continue;
-            candidate=true;
-            break;
-        }
-        if(!candidate) return true;
         var closest=Closest(reporter);
-        if(!closest) return true;
         var paper=papers.Values.FirstOrDefault(p=>p.Body==closest && p.Appearance==target.PlayerId);
         if(paper==null) return true;
         RpcReport(reporter,paper.Id);return false;
@@ -125,8 +107,6 @@ public static class PapetirRuntime
             MeetingHud.Instance || (pendingReport!=null && Time.time-pendingAt<5f) || !papers.TryGetValue(id,out var paper) || !paper.Body || paper.Body.Reported || !CanReach(reporter,paper.Body)) return;
         var owner=MarmoSession.Player(paper.Owner);var target=MarmoSession.Player(paper.Appearance);
         if(!MarmoSession.Alive(owner) || owner!.Data.Role is not PapetirRole || !target || !target!.Data) return;
-        // Scene teardown or a delayed remote request can precede MeetingHud creation.
-        if(MeetingRoomManager.Instance == null || !HudManager.Instance || !PlayerControl.LocalPlayer) return;
         paper.Body.Reported=true;
         pendingReport=(id,paper.Owner,reporter.PlayerId);pendingAt=Time.time;
         // Native body-report meeting presentation, without killing the imitated player.
@@ -159,8 +139,7 @@ public static class PapetirRuntime
         if(pendingReport is { } report)
         {
             pendingReport=null;
-            if(report.reporter==e.MeetingHud.reporterId && MarmoSession.Alive(MarmoSession.Player(report.reporter)) &&
-                MarmoSession.Alive(MarmoSession.Player(report.owner)) && MarmoSession.Player(report.owner)!.Data.Role is PapetirRole)
+            if(report.reporter==e.MeetingHud.reporterId && MarmoSession.Alive(MarmoSession.Player(report.owner)))
                 RpcReported(PlayerControl.LocalPlayer,report.id,report.owner,report.reporter,meeting);
         }
         foreach(var (ownerId,victimId) in Ledger.Due(meeting))
@@ -199,18 +178,8 @@ public static class PapetirRuntime
 [HarmonyPatch(typeof(DeadBody),nameof(DeadBody.OnClick))]
 public static class PaperBodyClickPatch
 {
-    // Native OnClick marks a real body reported before issuing the command.
-    // Do not substitute nearby paper with the same ID during that call.
-    [ThreadStatic] internal static byte? RealTarget;
     [HarmonyPrefix,HarmonyPriority(Priority.First)]
-    public static bool Prefix(DeadBody __instance,out byte? __state)
-    {
-        __state=RealTarget;
-        if(!__instance || !PapetirRuntime.InterceptBodyClick(__instance)) return false;
-        RealTarget=__instance.ParentId;
-        return true;
-    }
-    [HarmonyFinalizer] public static void Restore(byte? __state)=>RealTarget=__state;
+    public static bool Prefix(DeadBody __instance)=>PapetirRuntime.InterceptBodyClick(__instance);
 }
 
 // CmdReportDeadBody runs on the reporting client. ReportDeadBody is the native

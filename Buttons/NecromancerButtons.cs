@@ -37,8 +37,7 @@ public sealed class NecromancerControlButton : TownOfUsRoleButton<NecromancerRol
         }
         else
         {
-            var scale=CooldownSupport.DisplayScale(p,this);
-            Button.SetCooldownFormat(Mathf.Max(0,state.ReadyAt-Time.time)*scale,Mathf.Max(.01f,Cooldown)*scale,CooldownTimerFormatString);
+            Button.SetCooldownFormat(Mathf.Max(0,state.ReadyAt-Time.time),Mathf.Max(.01f,Cooldown),CooldownTimerFormatString);
             Button.SetUsesRemaining(Math.Max(0,AbilityLimits.Count(NecromancerRuntime.Options.ControlUses.Value)-state.Controls));
             if(NecromancerRuntime.Options.ControlUses.Value==0 && Button.usesRemainingText)Button.usesRemainingText.text="∞";
         }
@@ -85,8 +84,7 @@ public sealed class NecromancerCorpseKillButton : TownOfUsRoleButton<Necromancer
         base.FixedUpdateHandler(p);
         if (Button && state.Active)
         {
-            var scale=CooldownSupport.DisplayScale(p,this);
-            Button!.SetCooldownFormat(state.Killed ? 0 : Mathf.Max(0, state.KillAt - Time.time)*scale, Mathf.Max(0.01f, NecromancerRuntime.Options.KillCooldown.Value)*scale, CooldownTimerFormatString);
+            Button!.SetCooldownFormat(state.Killed ? 0 : Mathf.Max(0, state.KillAt - Time.time), Mathf.Max(0.01f, NecromancerRuntime.Options.KillCooldown.Value), CooldownTimerFormatString);
             Button!.SetUsesRemaining(Math.Max(0, AbilityLimits.Count(NecromancerRuntime.Options.KillsPerControl.Value)-state.Kills));
             if (NecromancerRuntime.Options.KillsPerControl.Value == 0 && Button.usesRemainingText) Button.usesRemainingText.text="∞";
         }

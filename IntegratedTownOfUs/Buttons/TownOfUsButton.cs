@@ -1,4 +1,4 @@
-using HarmonyLib;
+﻿using HarmonyLib;
 using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Modifiers;
@@ -32,7 +32,7 @@ public abstract class TownOfUsButton : CustomActionButton
     public override ButtonLocation Location => ButtonLocation.BottomRight;
 
     public override string CooldownTimerFormatString =>
-        Timer * TouMarmo.Modules.CooldownSupport.DisplayScale(PlayerControl.LocalPlayer, this) <= 10f && LocalSettingsTabSingleton<TouLocalTabButtons>.Instance.PreciseCooldownsToggle.Value
+        Timer <= 10f && LocalSettingsTabSingleton<TouLocalTabButtons>.Instance.PreciseCooldownsToggle.Value
             ? "0.0"
             : "0";
 
@@ -129,8 +129,7 @@ public abstract class TownOfUsButton : CustomActionButton
             }
             else
             {
-                var scale = TouMarmo.Modules.CooldownSupport.DisplayScale(playerControl, this);
-                Button.SetCooldownFormat(Timer * scale, Cooldown * scale, CooldownTimerFormatString);
+                Button.SetCooldownFormat(Timer, Cooldown, CooldownTimerFormatString);
             }
         }
 
@@ -281,7 +280,7 @@ public abstract class TownOfUsTargetButton<T> : CustomActionButton<T> where T : 
     public override ButtonLocation Location => ButtonLocation.BottomRight;
 
     public override string CooldownTimerFormatString =>
-        Timer * TouMarmo.Modules.CooldownSupport.DisplayScale(PlayerControl.LocalPlayer, this) <= 10f && LocalSettingsTabSingleton<TouLocalTabButtons>.Instance.PreciseCooldownsToggle.Value
+        Timer <= 10f && LocalSettingsTabSingleton<TouLocalTabButtons>.Instance.PreciseCooldownsToggle.Value
             ? "0.0"
             : "0";
 
@@ -378,8 +377,7 @@ public abstract class TownOfUsTargetButton<T> : CustomActionButton<T> where T : 
             }
             else
             {
-                var scale = TouMarmo.Modules.CooldownSupport.DisplayScale(playerControl, this);
-                Button.SetCooldownFormat(Timer * scale, Cooldown * scale, CooldownTimerFormatString);
+                Button.SetCooldownFormat(Timer, Cooldown, CooldownTimerFormatString);
             }
         }
 

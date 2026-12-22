@@ -10,7 +10,7 @@ public sealed class MiniMarmoladaHand : IDisposable
     private readonly MaterialPropertyBlock properties=new();
     private bool previousHidden;
 
-    public void Draw(SpriteRenderer? hand, SpriteRenderer pet, Vector3 contact, float time, bool hidden=false,int sortingOffset=2)
+    public void Draw(SpriteRenderer? hand, SpriteRenderer pet, Vector3 contact, float time)
     {
         if(!hand || !hand!.enabled || !hand.gameObject.activeInHierarchy || !hand.sprite)
         { Release(); return; }
@@ -21,14 +21,6 @@ public sealed class MiniMarmoladaHand : IDisposable
             previousHidden=hand.forceRenderingOff;
         }
         if(previousHidden)return;
-        // Keep the original hand suppressed while the pet is occluded.
-        // Skip pose calculations entirely until it is visible again.
-        if(hidden)
-        {
-            hand.forceRenderingOff=true;
-            if(glove)glove!.enabled=false;
-            return;
-        }
         if(!glove)
         {
             var obj=new GameObject("Mini Marmolada petting glove");
@@ -46,7 +38,7 @@ public sealed class MiniMarmoladaHand : IDisposable
         copy.flipY=hand.flipY;
         copy.maskInteraction=pet.maskInteraction;
         copy.sortingLayerID=pet.sortingLayerID;
-        copy.sortingOrder=pet.sortingOrder+sortingOffset;
+        copy.sortingOrder=pet.sortingOrder+2;
         var stroke=MiniMarmoladaReactionClips.Stroke(time);
         var direction=pet.flipX?-1f:1f;
         copy.transform.rotation=hand.transform.rotation;
@@ -54,7 +46,6 @@ public sealed class MiniMarmoladaHand : IDisposable
         var scale=hand.transform.lossyScale;
         if(Mathf.Abs(parent.x)<.001f || Mathf.Abs(parent.y)<.001f){Release();return;}
         copy.transform.localScale=new Vector3(scale.x/parent.x,scale.y/parent.y,1);
-        copy.forceRenderingOff=false;
         copy.enabled=true;
         var bounds=copy.bounds;
         var palm=new Vector3(bounds.center.x,bounds.min.y+bounds.size.y*.16f,bounds.center.z);

@@ -1,9 +1,5 @@
 # Dependencies and development baseline
 
-## 1.1.4 BETA-1 distribution
-
-The standalone beta ZIP reuses the 1.1.3 published loader and companion plugin binaries, updates TOU-Marmo.dll and adds the default modded-region configuration. The game itself is separate. The bundled plugin versions and their source links are enumerated in CREDITS.md. The following installer and development notes are historical.
-
 The current launcher supplies a verified mod supplement and obtains a pinned loader/dependency baseline. It does not distribute game files or a separate TownOfUsMira plugin. Dependency versions and independent license/source obligations are retained below.
 
 ## Installation baseline

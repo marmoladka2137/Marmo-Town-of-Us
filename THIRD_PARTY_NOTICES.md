@@ -4,10 +4,6 @@ Combined TOU Mira/MTOU C# is GPLv3. Preserve copyright, modification notices and
 
 Static TOU Mira sprites keep AU-Avengers/AtonyGit/other original credits under the official credited-sprite permission. Native Mira presentation resources retain independent rights; see ASSET_CREDITS.md and LICENSE_AUDIT.md for unresolved permissions.
 
-## 1.1.4 BETA-1 distribution
-
-The beta ZIP contains the same loader and companion DLLs as public 1.1.3, with the updated MTOU binary and region template. See CREDITS.md for component versions and source links. MiraAPI 0.6.0 matches the inspected AllOfUs.MiraAPI NuGet package (source commit 94affd8bf3b7b2959f12a9f00c1c95e76f069227, LGPL-2.1-or-later). Its license and companion licenses are included. Historical statements about thin-plugin and installer distributions below describe those earlier packages. No new source-match certification is claimed for the unchanged runtime binaries.
-
 ## External dependencies â€” no DLL payload included
 
 The [35-file runtime table](docs/audit/recheck-2026-11-17/COMPONENTS.md) lists current hashes, version-specific primary license evidence, package matches and limitations for each inspected core/direct runtime binary. **None of those DLLs is embedded in MTOU or redistributed in the thin plugin ZIP.**

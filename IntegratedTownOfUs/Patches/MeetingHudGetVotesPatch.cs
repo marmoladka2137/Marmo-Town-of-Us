@@ -34,12 +34,14 @@ public static class MeetingHudGetVotesPatch
     public static void StartPostfix()
     {
         States = [];
+        Warning($"Finished running meeting patches!");
     }
 
     [HarmonyPrefix]
     [HarmonyPatch(nameof(MeetingHud.Start))]
     public static bool StartPrefix(MeetingHud __instance)
     {
+        Warning($"Running regular meeting code");
         __instance.BlackBackground.sprite = ShipStatus.Instance.MeetingBackground;
         __instance.SetMasksEnabled(false);
         foreach (var playerMaterialColors in __instance.PlayerColoredParts)
@@ -70,6 +72,7 @@ public static class MeetingHudGetVotesPatch
             }
         }
         AchievementManager.Instance.OnMeetingCalled();
+        Warning($"About to run patches!");
         return false;
     }
 }

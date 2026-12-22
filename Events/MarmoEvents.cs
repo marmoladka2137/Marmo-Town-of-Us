@@ -78,7 +78,7 @@ public static class MarmoEvents
         if (@event.Source.Data.Role is GamblerRole gambler &&
             gambler.LastShotTargetId == @event.Target.PlayerId && @event.Target.HasDied())
         {
-            gambler.CreditShot(@event.Target.PlayerId);
+            gambler.HasWon = true;
         }
     }
 }

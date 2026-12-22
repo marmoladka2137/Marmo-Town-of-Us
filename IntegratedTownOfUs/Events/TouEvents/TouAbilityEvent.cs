@@ -260,5 +260,4 @@ public enum AbilityType
     AssassinMisguess,
 
     MedusaGazing,
-    DeathWin,
 }

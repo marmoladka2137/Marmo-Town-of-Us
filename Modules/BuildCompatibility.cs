@@ -17,29 +17,19 @@ public static class BuildCompatibility
         !string.IsNullOrWhiteSpace(expected) && string.Equals(expected,actual,StringComparison.Ordinal);
     public static void Record(PlayerControl player,Dictionary<byte,string> info)
     {
-        if (player && info.TryGetValue(ManifestKey,out var manifest)) Seen[player.NetId]=manifest;
+        if(player) Seen[player.NetId]=info.GetValueOrDefault(ManifestKey);
     }
     public static string[] IncompatiblePlayers() => PlayerControl.AllPlayerControls.ToArray()
         .Where(p=>p && p.Data && !p.Data.Disconnected && !p.AmOwner &&
             (!Seen.TryGetValue(p.NetId,out var version)||!Matches(Manifest,version)))
         .Select(p=>p.Data.PlayerName).ToArray();
-    public static bool HasManifest(PlayerControl player) => player && Seen.ContainsKey(player.NetId);
     public static void Clear()=>Seen.Clear();
 }
 
-// Authentication belongs to the connection, not the lobby scene. Returning
-// to the same lobby after a match must retain verified peers.
-[HarmonyPatch]
-public static class BuildCompatibilityConnectionPatch
+[HarmonyPatch(typeof(LobbyBehaviour),nameof(LobbyBehaviour.Start))]
+public static class BuildCompatibilityLobbyPatch
 {
-    [HarmonyPrefix]
-    [HarmonyPatch(typeof(InnerNet.InnerNetClient),nameof(InnerNet.InnerNetClient.HostGame))]
-    [HarmonyPatch(typeof(InnerNet.InnerNetClient),nameof(InnerNet.InnerNetClient.JoinGame))]
-    public static void Prefix()
-    {
-        BuildCompatibility.Clear();
-        ClientBuildGate.Reset();
-    }
+    [HarmonyPrefix] public static void Prefix()=>BuildCompatibility.Clear();
 }
 
 [HarmonyPatch(typeof(GameStartManager),nameof(GameStartManager.BeginGame))]

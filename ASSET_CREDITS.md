@@ -35,10 +35,6 @@ Game bodies, clothing, Unity shaders, optional remote cosmetics and service artw
 
 `Resources/HeadHats/Head06.png`–`Head09.png` are four more original PNG attachments supplied on 2026-11-22. Display names for all nine cosmetics were provided by the user and are cosmetic labels, not an independent identification or biographical claim. Author/photographer and redistribution terms remain unverified; no change to the original MTOU artwork license is implied. Checksums and attachment filenames are in `Resources/HeadHats/manifest.json`.
 
-### Four additional MTOU masks
-
-`Resources/HeadHats/Head10.png`–`Head13.png` contain four additional PNG cutouts supplied by the user. Their display names are user-provided cosmetic labels. Original PNG bytes and transparency are preserved. Source attachment names and SHA-256 checksums are recorded in `Resources/HeadHats/manifest.json`. Authorship and redistribution terms have not been independently established.
-
 ## Role/UI artwork update, 2026-11-22
 
 `Resources/Gravedigger/Role.png` and `Bury.png` are new MTOU role and shovel sprites with black outlines, independent of the previous Janitor assets. `Resources/Icons/SweetsFlower.png` and `SweetsPollinate.png` are revised MTOU ability artwork with transparent padding. Existing MTOU artwork terms apply; local original output files are retained with the implementation work.
@@ -76,14 +72,3 @@ The current `Resources/Pelican/Swallow.png` is a new compact pelican head/short-
 ## Doctor reveal sound, 2026-12-05
 
 `Resources/Audio/DoctorRevealChime.wav` now contains the user-supplied `521639__fupicat__winbrass.wav` unchanged: **WinBrass.wav by Fupicat**, [Freesound #521639](https://freesound.org/people/Fupicat/sounds/521639/), CC0 1.0. This audio is not original Marmo artwork and is not relicensed under the MTOU artwork terms. The existing reveal trigger and playback volume remain unchanged.
-## Soul Collector from the user-supplied TownOfUsMira DLL
-
-Soul Collector and Death code, sprites, soul prefabs and animated scythe/lantern come from the supplied TownOfUsMira 1.8.0.0 DLL. Original Town of Us Mira authors retain authorship and credit. The imported asset bundle is stored separately and its Unity bundle name is changed to avoid a collision with the existing MTOU bundle. The local port adapts APIs, reserves MTOU RPC IDs and uses the existing MTOU system chat with the original portrait for the Death announcement. See `SoulImport/PROVENANCE.json` for the input checksum. Existing upstream license notices remain in place.
-
-## Analyst and Heavy Hand
-
-New original transparent icons depict a chart with magnifier and a punching fist. Both are included under the existing MTOU artwork attribution and license.
-
-## OG Marmolada pet
-
-The two transparent sprites under Resources/OgMarmolada are newly generated from the reference supplied by Marmo. The head follows the native animated hat attachment, and the standing sprite supplies the inventory preview. OG reuses the established original Mini Marmolada seated shoe artwork with a navy tint and smaller proportions. The standard Police skin and its original animations are loaded from the installed game at runtime. Existing MTOU artwork attribution applies to the new contribution. Rights in the supplied reference remain with its original owner.

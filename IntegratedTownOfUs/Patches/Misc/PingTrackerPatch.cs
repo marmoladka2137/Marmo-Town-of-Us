@@ -17,7 +17,5 @@ internal static class PingTrackerPatch
             $"<align=center><size=60%><space=3em>{regionText}: <color=#C96DFF>{MiscUtils.GetRegionName()}</color></size></align>";
 
         __instance.text.text += $"\r\n{extraText}";
-        if (LobbyBehaviour.Instance && TouMarmo.Modules.TrollLobby.TrollAnnouncements.IsActive)
-            __instance.text.text += "\r\n<align=center><size=70%><color=#FF6666>TROLL LOBBY</color> · /trolloff (host)</size></align>";
     }
 }

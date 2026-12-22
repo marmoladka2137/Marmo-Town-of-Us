@@ -219,8 +219,6 @@ public static class LogicGameFlowPatches
             return false;
         }
 
-        TouMarmo.Modules.ScaledGoalCompletion.Check();
-
         // A confirmed ballot victory must not lose to tasks/sabotage processed on the first frame after exile.
         // No other role's ordering is changed when no qualifying Jester result exists.
         if (WinConditions.NeutralRoleWinCondition.TryEndingJester()) return false;

@@ -7,8 +7,6 @@ public static class MiniMarmoladaAnatomy
     // them, not the top/centre of the complete outfit or the hidden base body.
     public static Vector3 Forehead(SpriteRenderer head)=>Point(head,.53f,.58f);
     public static Vector3 Eye(SpriteRenderer head)=>Point(head,.68f,.25f);
-    public static Vector3 OgForehead(SpriteRenderer head)=>Point(head,.42f,.61f);
-    public static Vector3 OgEye(SpriteRenderer head)=>Point(head,.32f,.25f);
     private static Vector3 Point(SpriteRenderer head,float u,float v)
     {
         var bounds=head.sprite.bounds;

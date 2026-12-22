@@ -17,19 +17,3 @@ public sealed class BurialLedger
     }
     public bool Won(bool alive, int required) => alive && !Inherited && required > 0 && Count >= required;
 }
-
-public enum BurialCompletionMode
-{
-    WinWithoutEndingGame,
-    EndGameAndWin,
-    Nothing,
-    ChooseBuriedRoleAndWin
-}
-
-public static class BurialCompletion
-{
-    public static bool GrantsWin(BurialCompletionMode mode) => mode != BurialCompletionMode.Nothing;
-    public static bool EndsGame(BurialCompletionMode mode) => mode == BurialCompletionMode.EndGameAndWin;
-    public static bool CanChoose(BurialCompletionMode mode,bool completed) =>
-        mode != BurialCompletionMode.ChooseBuriedRoleAndWin || completed;
-}

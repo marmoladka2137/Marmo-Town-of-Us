@@ -102,7 +102,7 @@ public static class RoleSettingFilterPatches
     private static readonly HashSet<IModdedOption> SettingsWrapped = new();
     private static void UpdateSettingsFilter(MenuState state)
     {
-        if(state.CurrentModIdx <= 0 || state.CurrentModIdx > MenuState.ModCount || state.CurrentMod == null) return;
+        if(state.CurrentMod == null) return;
         foreach(var group in state.CurrentMod.OptionGroups)
             foreach(var option in group.Children)
                 if(SettingsWrapped.Add(option))

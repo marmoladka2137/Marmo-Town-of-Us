@@ -98,7 +98,6 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
     public int NumberOfGuesses { get; set; }
     public int IncorrectGuesses { get; set; }
     private bool earnedGuessWin;
-    public bool EarnedGuessWin => earnedGuessWin;
     public bool AllGuessesCorrect
     {
         get => earnedGuessWin || (Player && Player.Data && !Player.HasDied() &&

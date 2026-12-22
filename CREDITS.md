@@ -28,16 +28,3 @@ Among Us and underlying game materials/trademarks belong to Innersloth and the r
 ## Bundled companion mods
 
 AleLuduMod belongs to its original AleLuduMod authors and contributors; AUnlocker belongs to its original authors; Mini.RegionInstall belongs to its original authors. Their code, names, copyright and licenses remain theirs. MTOU does not claim authorship or ownership of these mods. Dependency-specific copyright and license texts are preserved in LICENSES/ and THIRD_PARTY_NOTICES.md.
-
-## Companion and imported content in 1.1.4 BETA-1
-
-- AleLuduMod 1.2.3 — [townofus-pl and contributors](https://github.com/townofus-pl/AleLuduMod/tree/v1.2.3), MIT.
-- AUnlocker 1.3.2 — [AstralKitsune and contributors](https://github.com/AstralKitsune/AUnlocker/tree/v1.3.2), GPLv3.
-- Mini.RegionInstall 1.2.0 — [miniduikboot and contributors](https://github.com/miniduikboot/Mini.RegionInstall/tree/v1.2.0), GPLv3.
-- MiraAPI 0.6.0 — [All Of Us and contributors](https://github.com/All-Of-Us-Mods/MiraAPI/tree/94affd8bf3b7b2959f12a9f00c1c95e76f069227), LGPL-2.1-or-later.
-- CorsacCosmetics 4.0.0 — [Filip Kiraa Opálený and contributors](https://github.com/XtraCube/CorsacCosmetics/tree/9ddf4833e47104f58889fd6b275c32c838b1b7d5), MIT.
-- Reactor 2.5.1 — [Reactor contributors](https://github.com/nuclearpowered/Reactor/tree/2.5.1), LGPLv3.
-- BepInEx be.753 — [BepInEx contributors](https://github.com/BepInEx/BepInEx/tree/0d275a4df3b6bbcb990a9715d0f037789624c377), LGPL 2.1; bundled dependencies retain their individual terms.
-- Soul Collector / Death — Town of Us: Mira contributors. Imported from the user-supplied 1.8.0.0 assembly; see SoulImport/PROVENANCE.json and SoulImport source. The integrated game baseline remains 1.7.9 Beta 1.
-
-All third-party authors retain their respective copyrights and licenses. Historical credits and unresolved source-match/asset provenance notes remain applicable. See LICENSES, THIRD_PARTY_NOTICES.md and SOURCE_PROVENANCE.md.

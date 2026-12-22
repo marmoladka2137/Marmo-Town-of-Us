@@ -8,7 +8,7 @@ public static class MiniMarmoladaBinding
  public static void Postfix(CosmeticsLayer __instance)
  {
   var pet=__instance.currentPet;
-  if(__instance.uiPet||!pet||!pet.data||!MiniMarmoladaPet.IsMtouPet(pet.data.ProductId))return;
+  if(__instance.uiPet||!pet||!pet.data||pet.data.ProductId!=MiniMarmoladaPet.ProductId)return;
   // A custom asynchronous load can finish after SetPetSource ran on an empty
   // cosmetics layer. Bind the finished world instance through the native path.
   var owner=__instance.GetComponentInParent<PlayerControl>();
@@ -18,7 +18,6 @@ public static class MiniMarmoladaBinding
   pet.ToggleViewOnly(false);
   if(pet.targetPlayer==owner)return;
   __instance.SetPetSource(owner);
-  if(MiniMarmoladaPet.Diagnostics)Warning("MTOU world pet bound to player "+owner.PlayerId);
+  if(MiniMarmoladaPet.Diagnostics)Warning("Mini Marmolada world pet bound to player "+owner.PlayerId);
  }
 }
-

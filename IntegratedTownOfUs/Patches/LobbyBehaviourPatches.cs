@@ -61,7 +61,7 @@ public static class LobbyBehaviourPatches
         {
             HudManagerHelper.RefreshPlatformData();
         }
-        if (!DraftManager.IsDraftActive && DraftApplier.PendingDraftStates.Count==0) return;
+        if (!DraftManager.IsDraftActive) return;
         DraftManager.Reset(cancelledBeforeCompletion: true);
         DraftCancelButton.Hide();
         DraftShuffleButton.HideAndReset();

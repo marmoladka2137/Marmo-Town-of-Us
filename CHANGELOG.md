@@ -1,30 +1,5 @@
 # Changelog
 
-## 1.1.4 BETA-1
-
-### Nowe role
-- Analyst
-- Mechanic
-- Loan Shark
-- Soul Collector + Death
-
-### Nowe modyfikatory
-- Overtime
-- Heavy Hand
-
-### Nowości i zmiany
-- Nowy pet **Og marmolada** i cztery nowe maski.
-- Nowe warunki zwycięstwa ról neutralnych.
-- Dynamiczne skalowanie wymagań ról.
-- Ulepszony Troll Lobby i komenda `/trolloff`.
-- Nowe oznaczenia graczy objętych umiejętnościami.
-
-### Poprawki
-- Poprawiona stabilność lobby.
-- Naprawione zadania Enigmy.
-- Poprawki synchronizacji umiejętności i animacji kosmetyków.
-- Optymalizacja wydajności i tekstur.
-
 ## 1.1.3
 
 - New roles: **Cowboy**, **Dictator** and **Enigma**.

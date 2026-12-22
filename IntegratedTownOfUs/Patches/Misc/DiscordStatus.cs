@@ -32,12 +32,10 @@ public static class DiscordStatus
         // Set timestamps (time since launch)
         activity.Timestamps = new ActivityTimestamps { Start = ToUnixTime(LaunchTime) };
         
-        // A bare asset key is scoped to the native Among Us application.
-        // Keep the small badge and party data, changing only the large artwork.
-        var assets = activity.Assets ?? new ActivityAssets();
-        assets.LargeImage = "https://cdn.discordapp.com/app-assets/1571528434805510255/1571542621472423986.png";
-        assets.LargeText = ModName;
-        activity.Assets = assets;
+        // Set large image (custom MTOU logo - must be uploaded to Discord Developer Portal)
+        // Asset keys belong to a Discord application. Keep the native game's
+        // assets when using its SDK identity; mtou_logo exists only in the
+        // retired custom application. MTOU details/state remain customized.
     }
 
     private static string GetState()

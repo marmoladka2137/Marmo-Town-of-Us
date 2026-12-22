@@ -18,8 +18,8 @@ public sealed class GravediggerRole(IntPtr ptr) : NeutralRole(ptr), ITownOfUsRol
     public static Color Color => new Color32(139, 119, 91, 255);
     public Color RoleColor => Color;
     public ModdedRoleTeams Team => ModdedRoleTeams.Custom;
-    public RoleAlignment RoleAlignment => RoleAlignment.NeutralOutlier;
-    public RoleOptionsGroup RoleOptionsGroup => TouRoleGroups.NeutralOutlier;
+    public RoleAlignment RoleAlignment => RoleAlignment.NeutralBenign;
+    public RoleOptionsGroup RoleOptionsGroup => TouRoleGroups.NeutralBenign;
     public bool HasBurialWin { get; set; }
     public bool ProgressOnName(bool localDead,bool inMeeting,bool amOwner,out string progress)
     {
@@ -46,10 +46,8 @@ public sealed class GravediggerRole(IntPtr ptr) : NeutralRole(ptr), ITownOfUsRol
         GravediggerRuntime.CloseViews(player);
         base.Deinitialize(player);
     }
-    public bool WinConditionMet() => BurialCompletion.EndsGame(GravediggerRuntime.Options.AfterRequiredBodies) &&
-        Player && Player.Data && !Player.Data.Disconnected && !Player.HasDied() && HasBurialWin;
-    public bool MetWinCon => BurialCompletion.GrantsWin(GravediggerRuntime.Options.AfterRequiredBodies) &&
-        Player && Player.Data && !Player.Data.Disconnected && HasBurialWin;
-    public override bool DidWin(GameOverReason reason) => Player && Player.Data && !Player.Data.Disconnected &&
-        BurialCompletion.GrantsWin(GravediggerRuntime.Options.AfterRequiredBodies) && HasBurialWin;
+    public bool WinConditionMet() => Player && Player.Data && !Player.Data.Disconnected &&
+        !Player.HasDied() && (HasBurialWin || GravediggerRuntime.For(Player).Ledger.Won(true, GravediggerRuntime.Required));
+    public bool MetWinCon => WinConditionMet();
+    public override bool DidWin(GameOverReason reason) => WinConditionMet();
 }

@@ -5,7 +5,7 @@ namespace TouMarmo.Modules.Cosmetics;
 public static class MiniMarmoladaShadow
 {
     public const float Width = .32f, Height = .075f;
-    public static void Align(PetBehaviour pet, SpriteRenderer artwork, float size=1f)
+    public static void Align(PetBehaviour pet, SpriteRenderer artwork)
     {
         var primary = true;
         foreach (var shadow in pet.shadows)
@@ -20,8 +20,8 @@ public static class MiniMarmoladaShadow
             var scale = parent.lossyScale;
             var bounds = shadow.sprite.bounds;
             shadow.transform.localScale = new Vector3(
-                Width * size / Mathf.Max(.001f, bounds.size.x * Mathf.Abs(scale.x)),
-                Height * size / Mathf.Max(.001f, bounds.size.y * Mathf.Abs(scale.y)), 1f);
+                Width / Mathf.Max(.001f, bounds.size.x * Mathf.Abs(scale.x)),
+                Height / Mathf.Max(.001f, bounds.size.y * Mathf.Abs(scale.y)), 1f);
             // Artwork/model use a trailing offset; the original pet shadow did
             // not, leaving it beside the feet (and far too large for this model).
             var position = parent.InverseTransformPoint(artwork.transform.position);

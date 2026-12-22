@@ -11,7 +11,7 @@ public sealed class HnsCrewmateModifierOptions : AbstractOptionGroup
     public override Func<bool> GroupVisible => () => OptionGroupSingleton<RoleOptions>.Instance.CurrentRoleDistribution() is RoleDistribution.HideAndSeek;
     public override Color GroupColor => Palette.CrewmateRoleHeaderBlue;
     public override MenuCategory ParentMenu => MenuCategory.Modifiers;
-    public override uint GroupPriority => TouMarmo.Modules.Settings.ModifierMenuOrder.Hiders;
+    public override uint GroupPriority => 0;
 
     public ModdedNumberOption FrostyAmount { get; } =
         new("TownOfUsMira.HideAndSeek.Modifier.Option.FrostyAmount", 1f, 0f, 15f, 1f, MiraNumberSuffixes.None);

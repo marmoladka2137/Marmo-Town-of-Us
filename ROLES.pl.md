@@ -20,7 +20,6 @@ Krótkie opisy standardowych ról. Kategorie odpowiadają frakcjom i typom w grz
 
 | Rola | Umiejętność | Cel | Pochodzenie |
 |---|---|---|---|
-| [Analyst](Roles/AnalystRole.cs) | Po każdym meetingu poznajesz prywatnie liczbę żywych graczy z każdej frakcji. | Wygrana Crewmate'ów. | MTOU |
 | [Aurial](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/AurialRole.cs) | Wykrywaj użycie umiejętności w pobliżu. Zielona strzałka oznacza Crewmate, czerwona Impostora lub Neutrala. | Wygrana Crewmate'ów. | TOU Mira |
 | [Exorcist](Roles/ExorcistRole.cs) | Zbierz trzy ciała lub wszystkie dostępne, jeśli jest ich mniej. Modlitwa ujawnia na meetingu dwóch podejrzanych (zabójcę i przynętę) oraz rolę zabójcy. | Wygrana Crewmate'ów. | MTOU |
 | [Forensic](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/ForensicRole.cs) | Badaj miejsca zbrodni i sprawdzaj graczy pod kątem śladów ich obecności. | Wygrana Crewmate'ów. | TOU Mira |
@@ -33,7 +32,7 @@ Krótkie opisy standardowych ról. Kategorie odpowiadają frakcjom i typom w grz
 | [Sonar](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/SonarRole.cs) | Śledź graczy za pomocą strzałek. | Wygrana Crewmate'ów. | TOU Mira |
 | [Spy](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/SpyRole.cs) | W Admin widzisz kolory graczy zamiast samej ich liczby w pomieszczeniach. | Wygrana Crewmate'ów. | TOU Mira |
 | [Trapper](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/TrapperRole.cs) | Stawiaj pułapki, aby na meetingu poznać role graczy, którzy przez nie przeszli. | Wygrana Crewmate'ów. | TOU Mira |
-| [Enigma](Roles/EnigmaRole.cs) | Wykonuj wybrane misje śledcze, badaj podejrzanych i zachowuj postęp między spotkaniami, aby ujawnić ukrytego zabójcę. | Wygrana Crewmate'ów. | MTOU |
+| [Enigma](Roles/EnigmaRole.cs) | Wykonuj misje śledcze, badaj podejrzanych i zbieraj wskazówki, aby ujawnić ukrytego zabójcę. | Wygrana Crewmate'ów. | MTOU |
 
 ## Crewmate — zabijające
 
@@ -68,7 +67,7 @@ Krótkie opisy standardowych ról. Kategorie odpowiadają frakcjom i typom w grz
 |---|---|---|---|
 | [Altruist](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateProtective/AltruistRole.cs) | Wskrześ martwych Crewmate'ów. Ty i wskrzeszeni nie możecie zwoływać meetingów awaryjnych. | Wygrana Crewmate'ów. | TOU Mira |
 | [Cleric](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateProtective/ClericRole.cs) | Usuwaj szkodliwe efekty lub stawiaj bariery blokujące interakcje. | Wygrana Crewmate'ów. | ToU, przerobiona rola |
-| [Doctor](Roles/DoctorRole.cs) | Osłaniaj graczy i oznaczaj żywych Crewmate'ów, aby odblokować Reveal. Zbyt wczesne ujawnienie blokuje oznaczanie na rundę. Doktora można zawsze wyrzucić przez głosowanie. | Wygrana Crewmate'ów. | MTOU |
+| [Doctor](Roles/DoctorRole.cs) | Osłaniaj graczy i oznaczaj żywych Crewmate'ów, aby odblokować Reveal. Zbyt wczesne ujawnienie blokuje oznaczanie na rundę. | Wygrana Crewmate'ów. | MTOU |
 | [Medic](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateProtective/MedicRole.cs) | Daj graczowi tarczę ochronną. | Wygrana Crewmate'ów. | ToU, przerobiona rola |
 | [Mirrorcaster](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateProtective/MirrorcasterRole.cs) | Chroń gracza lustrem. Zablokowany bezpośredni atak pozwala użyć Unleash przeciw innej osobie. | Wygrana Crewmate'ów. | ToU, przerobiona rola |
 | [Oracle](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateProtective/OracleRole.cs) | Uzyskuj wyznania lub chroń graczy przed umiejętnościami na meetingu. Twoja śmierć może ujawnić wyznanie. | Wygrana Crewmate'ów. | TOU Mira |
@@ -85,7 +84,6 @@ Krótkie opisy standardowych ról. Kategorie odpowiadają frakcjom i typom w grz
 | [Sentry](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/SentryRole.cs) | Stawiaj klasyczne kamery lub montuj je na graczach. Oglądaj obraz na przenośnym monitorze. Kamery na graczach okresowo tracą sygnał. | Wygrana Crewmate'ów. | TOU Mira |
 | [Transporter](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/TransporterRole.cs) | Zamień pozycje dwóch graczy, żywych lub martwych. | Wygrana Crewmate'ów. | TOU Mira |
 | [Wladca](Roles/WladcaRole.cs) | Empower zwiększa czasowo widzenie i odporność na Lights oraz Comms zgodnie z ustawieniami. | Wygrana Crewmate'ów. | MTOU |
-| [Mechanic](Roles/MechanicRole.cs) | Użyj Tune Up na graczu w standardowym zasięgu, aby skrócić jego aktualne cooldowny umiejętności. | Wygrana Crewmate'ów. Umiejętność aktywuje się po konfigurowalnym opóźnieniu. | MTOU |
 
 ## Pozostałe role
 
@@ -158,9 +156,10 @@ Krótkie opisy standardowych ról. Kategorie odpowiadają frakcjom i typom w grz
 | [Amnesiac](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/AmnesiacRole.cs) | Przejmij rolę martwego gracza. Opcjonalnie wygraj z Crewmate'ami, jeśli nie przejmiesz żadnej roli. | Warunek przejętej roli lub wygrana Crewmate'ów zgodnie z ustawieniami. | TOU Mira |
 | [Dirtek](Roles/SoulguardRole.cs) | Chroń przydzielony cel podczas swojego życia. Twoja śmierć zabija cel. Widzisz jego oznaczenie i możesz pisać do niego prywatnie. | Przeżyj razem ze swoim celem. | MTOU |
 | [Fairy](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/FairyRole.cs) | Chroń przydzielony cel i podziel jego zwycięstwo. | Twój cel wygrywa. | ToU, przerobiona rola |
+| [Gravedigger](Roles/GravediggerRole.cs) | Zakopuj pobliskie ciała. Na meetingu możesz zamiast tego na stałe przejąć jedną z zakopanych ról. | Zakop wymaganą liczbę ciał lub spełnij warunek przejętej roli. | MTOU |
 | [Mercenary](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/MercenaryRole.cs) | Przekupuj graczy, aby zyskać dostęp do ich warunków zwycięstwa. | Wygrana przez przekupionego gracza. | TOU Mira |
 | [Survivor](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/SurvivorRole.cs) | Sprawdzaj graczy, poznając ich kategorię roli na meetingu. Dołącz do drużyny Impostorów lub uprawnionego Neutrala. | Przeżyj lub wygraj z drużyną, do której dołączysz. | TOU Mira |
-| [Dictator](Roles/DictatorRole.cs) | Kradnij głosy i przekierowuj je na swój wybór podczas meetingów aż do śmierci.  Kradzież aktywuje się po konfigurowalnym opóźnieniu. | Wygrywa gracz, któremu skradłeś głos. | MTOU |
+| [Dictator](Roles/DictatorRole.cs) | Kradnij głosy i przekierowuj je na swój wybór podczas meetingów aż do śmierci. | Wygrywa gracz, któremu skradłeś głos. | MTOU |
 
 ## Neutral — złe
 
@@ -168,17 +167,15 @@ Krótkie opisy standardowych ról. Kategorie odpowiadają frakcjom i typom w grz
 |---|---|---|---|
 | [Doomsayer](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralEvil/DoomsayerRole.cs) | Odgadnij wystarczającą liczbę ról. | Odgadnij wymaganą liczbę ról. | TOU Mira |
 | [Executioner](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralEvil/ExecutionerRole.cs) | Doprowadź do wyrzucenia celu. Zależnie od ustawień możesz otrzymać nowy cel lub zostać Amnesiaciem w pierwszej rundzie. | Doprowadź do wyrzucenia celu. | ToU, przerobiona rola |
-| [Gambler](Roles/GamblerRole.cs) | Oznaczaj graczy na meetingach. Pierwsza śmierć aktywnego celu w kolejnej rundzie daje strzał Cash Out. | Po wymaganej liczbie zabójstw Cash Out wybierz zakończenie gry z wygraną, wygraną z innymi albo brak wygranej. Wymaganie automatycznie maleje wraz z liczbą żywych graczy. | MTOU |
+| [Gambler](Roles/GamblerRole.cs) | Oznaczaj graczy na meetingach. Pierwsza śmierć aktywnego celu w kolejnej rundzie daje strzał Cash Out. | Traf Cash Out i przeżyj. | MTOU |
 | [Jester](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralEvil/JesterRole.cs) | Doprowadź do swojego wyrzucenia podczas głosowania. | Doprowadź do własnego wyrzucenia. | ToU, przerobiona rola |
-| [Papetir](Roles/PapetirRole.cs) | Twórz papierowe ciała. Gracze zgłaszający ich wystarczająco dużo zostają przeklęci. Twoja śmierć zdejmuje klątwę. | Po wymaganej liczbie ofiar wybierz zakończenie gry z wygraną, wygraną z innymi albo brak wygranej. Wymaganie automatycznie maleje wraz z liczbą żywych graczy. | MTOU |
-| [Soul Collector](SoulImport/Roles/SoulCollectorRole.cs) | Oznaczaj pobliskich graczy i zbieraj ich dusze po śmierci. Host synchronizuje zebrane dusze oraz dodatkową duszę za żywych oznaczonych na spotkaniu. | Zbierz wymaganą liczbę dusz i przemień się w Death. Wymaganie automatycznie maleje wraz z liczbą żywych graczy. | TOU Mira 1.8.0, dostarczona DLL |
-| [Death](SoulImport/Roles/DeathRole.cs) | Przemień się z Soul Collectora. Przeżyj spotkanie, aby wygrać zgodnie z ustawionymi następstwami. | Przeżyj spotkanie po przemianie. | TOU Mira 1.8.0, dostarczona DLL |
+| [Papetir](Roles/PapetirRole.cs) | Twórz papierowe ciała. Gracze zgłaszający ich wystarczająco dużo zostają przeklęci. Twoja śmierć zdejmuje klątwę. | Zdobądź wymaganą liczbę ofiar klątwy. | MTOU |
 
 ## Neutral — zabijające
 
 | Rola | Umiejętność | Cel | Pochodzenie |
 |---|---|---|---|
-| [Pelican](Roles/PelicanRole.cs) | Wybierz pobliski cel, po czym możesz odejść. Połknięci gracze zostają spowolnieni. Osiągnięcie wymaganej liczby w rundzie zabija ich na meetingu. Twoja śmierć ich uwalnia. | Standardowy warunek Neutral Killing. Wymaganie automatycznie maleje wraz z liczbą żywych graczy. | MTOU |
+| [Pelican](Roles/PelicanRole.cs) | Wybierz pobliski cel, po czym możesz odejść. Połknięci gracze zostają spowolnieni. Osiągnięcie wymaganej liczby w rundzie zabija ich na meetingu. Twoja śmierć ich uwalnia. | Standardowy warunek Neutral Killing. | MTOU |
 | [Arsonist](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralKilling/ArsonistRole.cs) | Oblewaj graczy łatwopalną substancją, a potem podpal oznaczone cele. | Podpal wymaganą liczbę ocalałych. | TOU Mira |
 | [Barszcz](Roles/BarszczRole.cs) | Po zabójstwie zamień się z najdalszym żywym graczem i ujawnij ciało strzałką wszystkim. | Pozostań ostatnim żywym zabójcą. | MTOU |
 | [Glitch](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralKilling/GlitchRole.cs) | Hakuj graczy, aby blokować umiejętności, lub naśladuj ich wygląd. | Pozostań ostatnim żywym zabójcą. | TOU Mira |
@@ -193,7 +190,5 @@ Krótkie opisy standardowych ról. Kategorie odpowiadają frakcjom i typom w grz
 
 | Rola | Umiejętność | Cel | Pochodzenie |
 |---|---|---|---|
-| [Chef](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralOutlier/ChefRole.cs) | Gotuj ciała i podawaj wystarczającą liczbę porcji. | Po wymaganej liczbie porcji wybierz zakończenie gry z wygraną, wygraną z innymi albo brak wygranej. | TOU Mira |
+| [Chef](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralOutlier/ChefRole.cs) | Gotuj ciała i podawaj wystarczającą liczbę porcji. | Podaj wymaganą liczbę porcji. | TOU Mira |
 | [Inquisitor](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralOutlier/InquisitorRole.cs) | Zlokalizuj graczy mających wyznaczone role i zabij ich. Zabicie niewłaściwego celu odbiera Vanquish. | Wszyscy heretycy giną. | ToU, przerobiona rola |
-| [Gravedigger](Roles/GravediggerRole.cs) | Zakopuj pobliskie ciała. Na meetingu możesz zamiast tego na stałe przejąć jedną z zakopanych ról. | Po wymaganej liczbie pochówków ustawienie pozwala wygrać, zakończyć grę i wygrać, nic nie robić lub przejąć zakopaną rolę z zachowaną wygraną Gravediggera. Wymaganie automatycznie maleje wraz z liczbą żywych graczy. | MTOU |
-| [Loan Shark](Roles/LoanSharkRole.cs) | Daj pobliskim graczom po jednej pożyczce prędkości do meetingu. Każdy odbiorca, który przeżyje do meetingu, spłaca pożyczkę. | Po wymaganej liczbie spłat ustawienie pozwala zakończyć grę i wygrać, dołączyć do końcowych zwycięzców bez kończenia gry lub nie otrzymać wygranej. Umiejętność aktywuje się po konfigurowalnym opóźnieniu. Wymaganie automatycznie maleje wraz z liczbą żywych graczy. | MTOU |

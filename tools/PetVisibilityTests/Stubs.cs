@@ -27,7 +27,7 @@ namespace UnityEngine {
  public partial struct Vector3(float x,float y,float z){public float x=x,y=y,z=z;public static Vector3 one=>new(1,1,1);public static Vector3 zero=>new(0,0,0);public static Vector3 up=>new(0,1,0);public static Vector3 operator+(Vector3 a,Vector3 b)=>new(a.x+b.x,a.y+b.y,a.z+b.z);public static Vector3 operator*(Vector3 a,float b)=>new(a.x*b,a.y*b,a.z*b);public static Vector3 operator-(Vector3 a,Vector3 b)=>new(a.x-b.x,a.y-b.y,a.z-b.z);public float sqrMagnitude=>x*x+y*y+z*z;}
  public struct Rect(float x,float y,float w,float h){public float x=x,y=y,width=w,height=h;}
  public partial struct Bounds {public Vector3 center,extents;public Vector3 size=>extents*2;public Vector3 min=>new(center.x-extents.x,center.y-extents.y,0);public Vector3 max=>new(center.x+extents.x,center.y+extents.y,0);}
- public partial struct Color {public Color(float r,float g,float b,float a){this.r=r;this.g=g;this.b=b;this.a=a;}public float r,g,b,a;public static Color white=>new(1,1,1,1);}
+ public partial struct Color {public Color(float r,float g,float b,float a){this.a=a;}public float a;public static Color white=>new(){a=1};}
  public struct Color32{public byte a;}
  [Flags] public enum HideFlags {None=0,DontUnloadUnusedAsset=32}
  public enum TextureFormat {RGBA32}public enum FilterMode {Bilinear}public enum TextureWrapMode{Clamp}
@@ -91,8 +91,6 @@ namespace UnityEngine.AddressableAssets {
 }
 namespace Reactor.Utilities {public static class Coroutines {public static void Start(IEnumerator e){while(e.MoveNext()){if(e.Current is IEnumerator nested)Start(nested);}}}}
 
-public static class Constants {public const int ShipAndObjectsMask=17;}
-public static class PhysicsHelpers {public static bool Blocked;public static Func<UnityEngine.Vector2,bool>? BlockAt;public static UnityEngine.Vector2 End;public static bool AnythingBetween(UnityEngine.Vector2 from,UnityEngine.Vector2 to,int mask,bool triggers){End=to;return Blocked||(BlockAt?.Invoke(to)??false);}}
-public class PlayerControl:UnityEngine.Component{public static PlayerControl? LocalPlayer;public UnityEngine.Vector2 GetTruePosition()=>new(0,0);public PlayerInfo Data=new();public byte PlayerId;public CosmeticsLayer? cosmetics;public PlayerPhysics? MyPhysics;}
+public class PlayerControl:UnityEngine.Component{public PlayerInfo Data=new();public byte PlayerId;public CosmeticsLayer? cosmetics;public PlayerPhysics? MyPhysics;}
 public class PlayerBodySprite {public UnityEngine.SpriteRenderer? BodySprite;public PlayerBodyTypes Type;public UnityEngine.SpriteRenderer[] LongModeParts=Array.Empty<UnityEngine.SpriteRenderer>();public UnityEngine.Vector3 normalCosmeticOffset,flippedCosmeticOffset;}
 public partial class CosmeticsLayer:UnityEngine.Component{public PlayerBodySprite? currentBodySprite;public PetBehaviour? currentPet;public bool uiPet;public int Bindings;public void InstantiatePetCopy(){}public void SetPetSource(PlayerControl player){Bindings++;currentPet!.targetPlayer=player;}}

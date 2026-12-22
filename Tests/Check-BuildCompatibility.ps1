@@ -6,7 +6,7 @@ $part=$part.Replace('namespace TouMarmo.Modules;','namespace TouMarmo.Modules {'
 $code=@'
 #nullable enable annotations
 using System; using System.Linq; using System.Collections.Generic; using HarmonyLib; using MiraAPI; using static FakeLog;
-namespace HarmonyLib {[AttributeUsage(AttributeTargets.All,AllowMultiple=true)]public class HarmonyPatch:Attribute{public HarmonyPatch(){}public HarmonyPatch(Type type,string method){}}public class HarmonyPrefix:Attribute{}public class HarmonyPriority:Attribute{public HarmonyPriority(int v){}}public static class Priority{public const int First=800;}}
+namespace HarmonyLib {public class HarmonyPatch:Attribute{public HarmonyPatch(Type type,string method){}}public class HarmonyPrefix:Attribute{}public class HarmonyPriority:Attribute{public HarmonyPriority(int v){}}public static class Priority{public const int First=800;}}
 namespace MiraAPI {public class MiraApiPlugin{}}
 namespace TouMarmo {public class TouMarmoPlugin{}}
 public class Obj{public static implicit operator bool(Obj o)=>o!=null;}
@@ -16,8 +16,6 @@ public class AmongUsClient:Obj {public static AmongUsClient Instance=new();publi
 public static class TutorialManager {public static bool InstanceExists;}
 public class GameStartManager {public void BeginGame(){}}
 public class LobbyBehaviour {public void Start(){}}
-namespace InnerNet {public class InnerNetClient{public void HostGame(){}public void JoinGame(){}}}
-namespace TouMarmo.Modules {public static class ClientBuildGate{public static void Reset(){}}}
 public static class FakeLog {public static void Warning(string s){}}
 namespace TouMarmo.Modules {public static class MarmoSession {public static string Message="";public static void Notify(string s){Message=s;}}}
 '@
@@ -37,10 +35,8 @@ public static class BuildTests {
   Check(!TouMarmo.Modules.BuildCompatibilityStartPatch.Prefix(),"Same visible version is insufficient");
   TouMarmo.Modules.BuildCompatibility.Record(peer,new Dictionary<byte,string>{{250,TouMarmo.Modules.BuildCompatibility.Manifest}});
   Check(TouMarmo.Modules.BuildCompatibilityStartPatch.Prefix(),"Verified identical peer allowed");
-  TouMarmo.Modules.BuildCompatibility.Record(peer,new Dictionary<byte,string>());
-  Check(TouMarmo.Modules.BuildCompatibility.Verified(peer),"Partial metadata cannot erase verification");
-  TouMarmo.Modules.BuildCompatibilityConnectionPatch.Prefix();
-  Check(!TouMarmo.Modules.BuildCompatibilityStartPatch.Prefix(),"New connection clears stale verification");
+  TouMarmo.Modules.BuildCompatibility.Clear();
+  Check(!TouMarmo.Modules.BuildCompatibilityStartPatch.Prefix(),"New lobby clears stale verification");
   peer.Data.Disconnected=true;Check(TouMarmo.Modules.BuildCompatibilityStartPatch.Prefix(),"Disconnected player does not block");
   peer.Data.Disconnected=false;AmongUsClient.Instance.AmHost=false;
   Check(TouMarmo.Modules.BuildCompatibilityStartPatch.Prefix(),"Only host enforces start");

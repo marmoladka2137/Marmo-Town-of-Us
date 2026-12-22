@@ -14,7 +14,7 @@ public abstract class EnigmaMeetingButton : MeetingActionButton
     public override LoadableAsset<Sprite> Sprite => Index < 0 ? TouAssets.RevealButtonSprite : MarmoAssets.Enigma;
     public override Color TextOutlineColor => new Color32(182,125,255,255);
     public override bool Enabled(RoleBehaviour? role) => role is EnigmaRole && EnigmaRuntime.Local &&
-        EnigmaRuntime.View is {Published:false} s && EnigmaRuntime.Open &&
+        EnigmaRuntime.View is {Published:false} s && s.Meeting==EnigmaRuntime.Meeting &&
         (Index<0 ? s.Clues.Length==4 : Index<s.Offers.Length);
     public override bool CanUse() => EnigmaRuntime.Open && Enabled(PlayerControl.LocalPlayer.Data.Role);
     protected override void FixedUpdate(MeetingHud hud)

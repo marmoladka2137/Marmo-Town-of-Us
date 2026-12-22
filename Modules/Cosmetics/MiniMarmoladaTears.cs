@@ -8,7 +8,7 @@ public sealed class MiniMarmoladaTears : IDisposable
     private readonly Material material;
     private readonly Transform model;
 
-    public MiniMarmoladaTears(Transform model,SpriteRenderer reference,int sortingOffset=1)
+    public MiniMarmoladaTears(Transform model,SpriteRenderer reference)
     {
         this.model=model;
         material=new Material(Shader.Find("Sprites/Default"));
@@ -23,7 +23,7 @@ public sealed class MiniMarmoladaTears : IDisposable
         tear.endWidth=.023f;
         tear.numCapVertices=6;
         tear.sortingLayerID=reference.sortingLayerID;
-        tear.sortingOrder=reference.sortingOrder+sortingOffset;
+        tear.sortingOrder=reference.sortingOrder+1;
         tear.enabled=false;
     }
 

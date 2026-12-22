@@ -20,17 +20,14 @@ public static class KillButtonCooldownPatch
             return;
         }
 
-        if (!__instance.isCoolingDown) return;
-        var scale = TouMarmo.Modules.CooldownSupport.DisplayScale(PlayerControl.LocalPlayer);
-        var display = timer * scale;
-        bool precise = LocalSettingsTabSingleton<TouLocalTabButtons>.Instance.PreciseCooldownsToggle.Value;
-        if (precise && display <= 10f)
+        if (!LocalSettingsTabSingleton<TouLocalTabButtons>.Instance.PreciseCooldownsToggle.Value)
         {
-            __instance.cooldownTimerText.text = display.ToString("0.0", NumberFormatInfo.InvariantInfo);
+            return;
         }
-        else if (scale < 1f)
+
+        if (__instance.isCoolingDown && timer <= 10f)
         {
-            __instance.cooldownTimerText.text = Math.Ceiling(display).ToString("0", NumberFormatInfo.InvariantInfo);
+            __instance.cooldownTimerText.text = timer.ToString("0.0", NumberFormatInfo.InvariantInfo);
         }
     }
 }

@@ -20,7 +20,6 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 
 | Role | Ability | Goal | Origin |
 |---|---|---|---|
-| [Analyst](Roles/AnalystRole.cs) | Privately learn the number of living players in each faction after every meeting. | Crew victory. | MTOU |
 | [Aurial](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/AurialRole.cs) | Sense nearby ability use at its location: green for Crew, red for Impostors and Neutrals. | Crew victory. | TOU Mira |
 | [Exorcist](Roles/ExorcistRole.cs) | Gather three bodies, or all available if fewer. Prayer reveals two living suspects (one real killer and one decoy) and the killer's role at the next meeting. | Crew victory. | MTOU |
 | [Forensic](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/ForensicRole.cs) | Inspect crime scenes and check players for evidence they were there. | Crew victory. | TOU Mira |
@@ -33,7 +32,7 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 | [Sonar](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/SonarRole.cs) | Track players with directional arrows. | Crew victory. | TOU Mira |
 | [Spy](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/SpyRole.cs) | See player colors on Admin instead of only room counts. | Crew victory. | TOU Mira |
 | [Trapper](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/TrapperRole.cs) | Place traps to learn the roles of players who passed through at the next meeting. | Crew victory. | TOU Mira |
-| [Enigma](Roles/EnigmaRole.cs) | Complete selected investigation missions, inspect suspects, and keep progress across meetings to reveal a hidden killer. | Crew victory. | MTOU |
+| [Enigma](Roles/EnigmaRole.cs) | Complete investigation missions, inspect suspects and gather clues to reveal a hidden killer. | Crew victory. | MTOU |
 
 ## Crewmate Killing
 
@@ -68,7 +67,7 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 |---|---|---|---|
 | [Altruist](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateProtective/AltruistRole.cs) | Revive dead Crewmates. You and revived players cannot call emergency meetings. | Crew victory. | TOU Mira |
 | [Cleric](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateProtective/ClericRole.cs) | Cleanse harmful effects or place barriers that block interactions. | Crew victory. | ToU, reworked |
-| [Doctor](Roles/DoctorRole.cs) | Shield players and mark living Crewmates to unlock Reveal. Revealing too early disables marking for one round. The Doctor can always be voted out. | Crew victory. | MTOU |
+| [Doctor](Roles/DoctorRole.cs) | Shield players and mark living Crewmates to unlock Reveal. Revealing too early disables marking for one round. | Crew victory. | MTOU |
 | [Medic](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateProtective/MedicRole.cs) | Give a player a protective shield. | Crew victory. | ToU, reworked |
 | [Mirrorcaster](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateProtective/MirrorcasterRole.cs) | Protect a player with a mirror. A blocked direct attack lets you unleash against another player. | Crew victory. | ToU, reworked |
 | [Oracle](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateProtective/OracleRole.cs) | Ask players to confess or protect them from meeting abilities. Your death can reveal a confession. | Crew victory. | TOU Mira |
@@ -85,7 +84,6 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 | [Sentry](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/SentryRole.cs) | Place stationary cameras or attach cameras to players. Watch both from the portable monitor; attached cameras periodically lose signal. | Crew victory. | TOU Mira |
 | [Transporter](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/TransporterRole.cs) | Swap the positions of two players, alive or dead. | Crew victory. | TOU Mira |
 | [Wladca](Roles/WladcaRole.cs) | Empower temporarily improves vision and resistance to Lights and Comms, as enabled in lobby settings. | Crew victory. | MTOU |
-| [Mechanic](Roles/MechanicRole.cs) | Use Tune Up within normal interaction range to reduce a player's current ability cooldowns. | Crew victory. The ability activates after a configurable delay. | MTOU |
 
 ## Game Outlier
 
@@ -158,9 +156,10 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 | [Amnesiac](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/AmnesiacRole.cs) | Remember a dead player to take their role. Optionally win with Crew if you never remember. | Follow your new role, or the configured Crew victory. | TOU Mira |
 | [Dirtek](Roles/SoulguardRole.cs) | Protect an assigned player while alive. Your death kills them. See your target's marker and send private messages to them. | You and your target survive. | MTOU |
 | [Fairy](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/FairyRole.cs) | Protect your assigned target and share their victory. | Your target wins. | ToU, reworked |
+| [Gravedigger](Roles/GravediggerRole.cs) | Bury nearby bodies. At a meeting, permanently inherit one buried role instead. | Bury the required bodies to win alone, or adopt the inherited role's victory condition. | MTOU |
 | [Mercenary](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/MercenaryRole.cs) | Bribe players to gain access to their win conditions. | Win through a bribed player. | TOU Mira |
 | [Survivor](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralBenign/SurvivorRole.cs) | Inspect players to learn their role category at meetings. Join an eligible Impostor or independent Neutral team. | Survive, or follow your joined team's win condition. | TOU Mira |
-| [Dictator](Roles/DictatorRole.cs) | Steal votes and redirect them to your own meeting choice until you die.  The theft activates after a configurable delay. | A player whose vote you stole wins. | MTOU |
+| [Dictator](Roles/DictatorRole.cs) | Steal votes and redirect them to your own meeting choice until you die. | A player whose vote you stole wins. | MTOU |
 
 ## Neutral Evil
 
@@ -168,17 +167,15 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 |---|---|---|---|
 | [Doomsayer](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralEvil/DoomsayerRole.cs) | Guess enough player roles correctly to win. | Reach the correct-guess quota. | TOU Mira |
 | [Executioner](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralEvil/ExecutionerRole.cs) | Get your target voted out. If enabled, change to a random Crewmate target or become Amnesiac once in the first round. | Have your target voted out. | ToU, reworked |
-| [Gambler](Roles/GamblerRole.cs) | Mark players at meetings. The first active marked death next round earns a Cash Out shot. Land it to earn your victory. | After the configured number of successful Cash Out kills, choose to end the game and win, win with others, or receive no victory. Requirement scales automatically with living players. | MTOU |
+| [Gambler](Roles/GamblerRole.cs) | Mark players at meetings. The first active marked death next round earns a Cash Out shot. Land it and survive to win. | Land Cash Out and survive. | MTOU |
 | [Jester](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralEvil/JesterRole.cs) | Get voted out to win. A normal kill does not count. | Get voted out. | ToU, reworked |
-| [Papetir](Roles/PapetirRole.cs) | Create paper bodies. Repeated reporters become cursed; killing Papetir removes their curse. | After the required curse victims, choose to end the game and win, win with others, or receive no victory. Requirement scales automatically with living players. | MTOU |
-| [Soul Collector](SoulImport/Roles/SoulCollectorRole.cs) | Reap nearby players and collect their souls after death. The host synchronizes collected souls and the passive soul from living reaped players at meetings. | Collect enough souls to become Death. Requirement scales automatically with living players. | TOU Mira 1.8.0, supplied DLL |
-| [Death](SoulImport/Roles/DeathRole.cs) | Transform from Soul Collector. Survive the meeting to claim victory, with the configured aftermath. | Survive the meeting after transforming. | TOU Mira 1.8.0, supplied DLL |
+| [Papetir](Roles/PapetirRole.cs) | Create paper bodies. Repeated reporters become cursed; killing Papetir removes their curse. | Reach the required number of curse victims. | MTOU |
 
 ## Neutral Killing
 
 | Role | Ability | Goal | Origin |
 |---|---|---|---|
-| [Pelican](Roles/PelicanRole.cs) | Select a nearby player, then move freely while Swallow activates. They stay playable but slow down. Reach the round target to eliminate them at the next meeting; dying frees them. | Standard Neutral Killing victory. Requirement scales automatically with living players. | MTOU |
+| [Pelican](Roles/PelicanRole.cs) | Select a nearby player, then move freely while Swallow activates. They stay playable but slow down. Reach the round target to eliminate them at the next meeting; dying frees them. | Standard Neutral Killing victory. | MTOU |
 | [Arsonist](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralKilling/ArsonistRole.cs) | Douse players, then ignite your marked targets. | Ignite the required survivors. | TOU Mira |
 | [Barszcz](Roles/BarszczRole.cs) | After a kill, swap with the farthest living player and reveal the body with an arrow to everyone. | Be the last killer alive. | MTOU |
 | [Glitch](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralKilling/GlitchRole.cs) | Hack players to block abilities, or mimic their appearance. | Be the last killer alive. | TOU Mira |
@@ -193,7 +190,5 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 
 | Role | Ability | Goal | Origin |
 |---|---|---|---|
-| [Chef](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralOutlier/ChefRole.cs) | Cook bodies and serve enough portions to meet your quota. | After the serving quota, choose to end the game and win, win with others, or receive no victory. | TOU Mira |
+| [Chef](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralOutlier/ChefRole.cs) | Cook bodies and serve enough portions to meet your quota. | Meet the serving quota. | TOU Mira |
 | [Inquisitor](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralOutlier/InquisitorRole.cs) | Find the players holding your target roles and kill them. Killing a non-target removes Vanquish. | All Heretics die. | ToU, reworked |
-| [Gravedigger](Roles/GravediggerRole.cs) | Bury nearby bodies. At a meeting, permanently inherit one buried role instead. | After the required burials, settings determine whether to win, end the game and win, do nothing, or inherit a buried role while keeping the Gravedigger win. Requirement scales automatically with living players. | MTOU |
-| [Loan Shark](Roles/LoanSharkRole.cs) | Give nearby players one speed loan each until the meeting. Every recipient who survives to the meeting repays their loan. | After the configured repayments, settings determine whether to end the game and win, win with the eventual winners without ending the game, or receive no victory. The ability activates after a configurable delay. Requirement scales automatically with living players. | MTOU |

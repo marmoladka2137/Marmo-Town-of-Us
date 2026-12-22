@@ -12,7 +12,7 @@ public sealed class ImpostorModifierOptions : AbstractOptionGroup
     public override Func<bool> GroupVisible => () => RoleOptions.GetIsClassicRoleAssignment();
     public override Color GroupColor => Palette.ImpostorRoleHeaderRed;
     public override MenuCategory ParentMenu => MenuCategory.Modifiers;
-    public override uint GroupPriority => TouMarmo.Modules.Settings.ModifierMenuOrder.Impostor;
+    public override uint GroupPriority => 3;
 
     public AmountChanceOption CircumventAmount { get; } = new("TouOptionCircumventAmount", 0, 0, 5, 1,
         color: TownOfUsColors.Impostor, asset: TouModifierIcons.Circumvent,

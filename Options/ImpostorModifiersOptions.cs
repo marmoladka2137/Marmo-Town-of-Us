@@ -6,10 +6,9 @@ using UnityEngine;
 namespace TouMarmo.Options;
 public sealed class ImpostorModifiersOptions : AbstractOptionGroup
 {
-    public override string GroupName => "Impostor Modifiers — MTOU";
-    public override Func<bool> GroupVisible => () => TownOfUs.Options.RoleOptions.GetIsClassicRoleAssignment();
+    public override string GroupName => "Impostor Modifiers";
     public override MenuCategory ParentMenu => MenuCategory.Modifiers;
-    public override uint GroupPriority => TouMarmo.Modules.Settings.ModifierMenuOrder.ImpostorMarmo;
+    public override uint GroupPriority => 2;
     public override Color GroupColor => new Color32(220, 55, 75, 255);
     public ModdedNumberOption SimpAmount { get; } = new("Simp Amount", 1f, 0f, 15f, 1f, "#", "#", MiraNumberSuffixes.None, "0", halfIncrements: true);
 

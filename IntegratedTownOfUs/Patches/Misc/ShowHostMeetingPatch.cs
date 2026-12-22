@@ -9,8 +9,6 @@ public static class ShowHostMeetingPatch
 {
     private static TextMeshPro? HostName { get; set; }
 
-    private static int lastColor = -1;
-    private static string? lastName, lastLabel;
     [HarmonyPatch(nameof(MeetingHud.Update))]
     [HarmonyPostfix]
     public static void MeetingUpdatePatch(MeetingHud __instance)
@@ -22,19 +20,11 @@ public static class ShowHostMeetingPatch
 
         var host = GameData.Instance.GetHost();
 
-        if (!host || !HostName || !__instance.HostIcon || host.DefaultOutfit == null) return;
-        var color = host.DefaultOutfit.ColorId;
-        if (lastColor != color)
+        if (host != null && HostName)
         {
-            PlayerMaterial.SetColors(color, __instance.HostIcon);
-            lastColor = color;
+            PlayerMaterial.SetColors(host.DefaultOutfit.ColorId, __instance.HostIcon);
+            HostName!.text = $"{HudManagerPatches.StoredHostLocale}: {host.PlayerName}";
         }
-        var name = host.PlayerName;
-        var label = HudManagerPatches.StoredHostLocale;
-        if (lastName == name && lastLabel == label) return;
-        HostName!.text = $"{label}: {name}";
-        lastName = name;
-        lastLabel = label;
     }
 
     [HarmonyPatch(nameof(MeetingHud.Start))]
@@ -52,8 +42,6 @@ public static class ShowHostMeetingPatch
         __instance.HostIcon.enabled = true;
         __instance.HostIcon.gameObject.SetActive(true);
         __instance.ProceedButton.gameObject.SetActive(true);
-        lastColor = -1;
-        lastName = lastLabel = null;
         HostName = __instance.ProceedButton.GetComponentInChildren<TextMeshPro>();
     }
 }

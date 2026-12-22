@@ -17,17 +17,16 @@ public class Transform{}
 public class ArrowBehaviour:Obj{public Go gameObject=new Go();public int target;public int Updates;public void Update(){Updates++;}}
 public class DeadBody:Obj { public byte ParentId;public Go gameObject=new Go();public bool Reported;public int TruePosition; }
 public static class Object {public static DeadBody[] Bodies=new DeadBody[0];public static int Scans,Destroyed;public static DeadBody[] FindObjectsOfType<T>(){Scans++;return Bodies;}public static void Destroy(Go go){go.Gone=true;Destroyed++;}}
-public class GravediggerRole{}public class Data:Obj{public object Role=new GravediggerRole();}
-public class PlayerControl:Obj{public static PlayerControl LocalPlayer=new PlayerControl();public static List<PlayerControl> AllPlayerControls=new List<PlayerControl>();public Transform transform=new Transform();public Data Data=new Data();public bool Dead;}
+public class GravediggerRole{}public class Data{public object Role=new GravediggerRole();}
+public class PlayerControl:Obj{public static PlayerControl LocalPlayer=new PlayerControl();public Transform transform=new Transform();public Data Data=new Data();public bool Dead;}
 public static class ShipStatus{public static bool Instance=true;}public static class LobbyBehaviour{public static bool Instance;}
 public static class Time{public static float unscaledTime=1;}
-public static class MarmoSession{public static bool IsHost=false;public static bool InRound=true;public static bool Alive(PlayerControl p)=>p&&!p.Dead;}
+public static class MarmoSession{public static bool InRound=true;public static bool Alive(PlayerControl p)=>p&&!p.Dead;}
 public static class Color{public const int white=1;}
 public static class MiscUtils{public static int Created;public static ArrowBehaviour CreateArrow(Transform parent,int color){Created++;return new ArrowBehaviour();}}
 public class Toggle{public bool Value=true;}public class ArrowOptions{public Toggle ShowBodyArrows=new Toggle();}
 public static class Runtime{
  public static ArrowOptions Options=new ArrowOptions();public static Dictionary<DeadBody,ArrowBehaviour> arrows=new Dictionary<DeadBody,ArrowBehaviour>();public static HashSet<byte> removed=new HashSet<byte>();public static object menu;public static bool Choose=true;public static float nextBodyRefresh;public static int BurialsRemoved,MenusClosed;
- public static void CheckCompletion(PlayerControl player){}
  public static void RemoveBodies(){BurialsRemoved++;}public static bool Choosing(PlayerControl p)=>Choose;public static void CloseMenu(){MenusClosed++;menu=null;}
 '@
 $code+=(Read-Method 'private static void ClearArrows()')

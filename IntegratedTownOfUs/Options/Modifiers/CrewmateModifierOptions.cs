@@ -16,7 +16,7 @@ public ModdedNumberOption OneMoreChanceCount { get; } = new("One More Chance Cou
     public override Func<bool> GroupVisible => () => RoleOptions.GetIsClassicRoleAssignment();
     public override Color GroupColor => Palette.CrewmateRoleHeaderBlue;
     public override MenuCategory ParentMenu => MenuCategory.Modifiers;
-    public override uint GroupPriority => TouMarmo.Modules.Settings.ModifierMenuOrder.Crewmate;
+    public override uint GroupPriority => 2;
 
     public AmountChanceOption BallisticShieldAmount { get; } = new("Ballistic Shield", 0, 0, 15, 1,
         color: BallisticShieldModifier.ShieldColor, asset: MarmoAssets.BallisticShield,

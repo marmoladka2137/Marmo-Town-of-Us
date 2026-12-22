@@ -12,7 +12,7 @@ public sealed class AssailantModifierOptions : AbstractOptionGroup
     public override Func<bool> GroupVisible => () => RoleOptions.GetIsClassicRoleAssignment();
     public override Color GroupColor => TownOfUsColors.Overclocker;
     public override MenuCategory ParentMenu => MenuCategory.Modifiers;
-    public override uint GroupPriority => TouMarmo.Modules.Settings.ModifierMenuOrder.Assailant;
+    public override uint GroupPriority => 3;
 
     public AmountChanceOption ImpDoubleShotAmount { get; } = new("TouOptionDoubleShotAmount.Imp", 0, 0, 5, 1,
         color: TownOfUsColors.Impostor, asset: TouModifierIcons.DoubleShot,

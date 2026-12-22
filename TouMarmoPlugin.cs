@@ -26,8 +26,8 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
 {
     public const string PluginId = "pl.marmo.toumarmo";
     public const string PluginName = "Marmo Town of Us";
-    public const string PluginVersion = "1.1.4";
-    public const string DisplayVersion = "1.1.4 BETA-1";
+    public const string PluginVersion = "1.1.3";
+    public const string DisplayVersion = "1.1.3";
     // MTOU release preparation, 2026-11-17. Self-assigned all-client UUID;
     // distinct from the unchanged BepInEx plugin ID. Keep stable across releases.
     public const string LobbyRegistrationGuid = "f3dc9545-e8f3-4a99-a95d-17ae396dd698";
@@ -56,10 +56,8 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
             "Omit stack traces for ordinary Unity log messages. Warning, error and exception diagnostics remain unchanged. Restart required.").Value);
         if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MTOU_STARTUP_METRICS")))
             UnityEngine.Debug.Log("MTOU startup informational-log probe");
-        RegionRecovery.ConfigureInstaller();
         IL2CPPChainloader.Instance.Finished+=()=>
         {
-            RegionRecovery.ConfigureInstaller();
             StartupTimings.Record("since-MTOU-load-to-plugins-finished",startupWatch.Elapsed.TotalMilliseconds);
             StartupTimings.Report(message=>Log.LogInfo(message));
         };

@@ -24,15 +24,6 @@ static class Program {
  static void Report(int id){PapetirRuntime.RpcReport(reporter,id);Check(reporter.LastReported==appearance.Data,"Host starts paper meeting with appearance, without killing model");Check(!appearance.HasDied(),"Paper appearance player stays alive");Meeting();LeaveMeeting();}
  static void Arm(int threshold=2){for(var i=1;i<=threshold;i++){Spawn();Report(i);}}
  public static void Main(){
-  Reset();Object.Scans=0;
-  for(int n=0;n<100;n++)Check(PapetirRuntime.InterceptReport(reporter,appearance.Data),"Ordinary report");
-  Check(Object.Scans==0,"No scene scans without paper bodies");
-  Spawn();Object.Scans=0;
-  Check(PapetirRuntime.InterceptReport(reporter,host.Data)&&Object.Scans==0,"Unrelated paper body avoids scene scan");
-  PlayerControl.LocalPlayer=reporter;
-  var real=new DeadBody{ParentId=appearance.PlayerId};Object.Bodies.Add(real);real.OnClick();
-  Check(reporter.NativeReports==1 && reporter.MeetingsStarted==0,"Real click cannot trigger paper with matching ID");
-  Check(!PapetirRuntime.InterceptReport(reporter,appearance.Data),"Click scope cleared for next report");
   Reset();Spawn();var clicked=Object.Bodies.Single();
   clicked.Reported=true;
   Check(PapetirRuntime.InterceptReport(reporter,appearance.Data),"Reproduce old bug: native OnClick flag makes CmdReport nearest-body filter miss paper");
@@ -67,11 +58,6 @@ static class Program {
    Reset();Spawn();switch(invalid){case "far":reporter.Position=new(10,0);break;case "vent":reporter.inVent=true;break;case "dead":reporter.Data.IsDead=true;break;case "wall":FurasRuntime.Path=false;break;case "nonhost":MarmoSession.IsHost=false;break;case "ownerdead":pap.Data.IsDead=true;break;case "meeting":MeetingHud.Instance=new();break;}
    PapetirRuntime.RpcReport(reporter,invalid=="unknown"?900:1);Check(reporter.MeetingsStarted==0,"Reject invalid report: "+invalid);
   }
-  Reset();var first=Spawn();Spawn();MeetingRoomManager.Instance=null!;
-  PapetirRuntime.RpcReport(reporter,1);Check(!first.Reported && reporter.MeetingsStarted==0,"No room leaves paper untouched");
-  MeetingRoomManager.Instance=new();PapetirRuntime.RpcReport(reporter,1);PapetirRuntime.RpcReport(reporter,2);
-  Check(reporter.MeetingsStarted==1,"Two different reports in flight start one meeting");
-  reporter.Data.Disconnected=true;Meeting();Check(PapetirRuntime.Ledger.Reports(1,2)==0,"Disconnect before meeting cannot earn progress");
   Reset();Check(PaperReportPatch.Prefix(reporter,null),"Emergency passes through");Check(PaperReportPatch.Prefix(reporter,appearance.Data),"Ordinary report passes through");
   Reset();Spawn();PapetirRuntime.RpcReport(reporter,1);Meeting(0);Check(PapetirRuntime.Ledger.Reports(1,2)==0,"Unrelated meeting cannot confirm a report");
   Reset();Spawn();PapetirRuntime.RpcReport(reporter,1);Meeting();LeaveMeeting();Spawn();var other=Add(4,new(),local:true);PapetirRuntime.RpcReport(other,2);Meeting(4);Check(PapetirRuntime.Ledger.Reports(1,2)==1&&PapetirRuntime.Ledger.Reports(1,4)==1&&PapetirRuntime.Ledger.Due(100).Length==0,"Different reporters cannot pool their reports");

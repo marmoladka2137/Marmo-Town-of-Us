@@ -11,7 +11,7 @@ namespace TouMarmo.Modules.Cosmetics;
 
 public sealed record HeadDefinition(int Number, string ProductId, string AssetId)
 {
-    public string Name => Number switch { 1 => "Tusk", 2 => "Duda", 3 => "Friz", 4 => "Trampek", 5 => "Prince Polo", 6 => "Admiros", 7 => "Zonobijka", 8 => "Wojan", 9 => "Palion", 10 => "plakal", 11 => "lata mi jajo", 12 => "Kopie sobie", 13 => "Ollo", _ => $"Head {Number:00}" };
+    public string Name => Number switch { 1 => "Tusk", 2 => "Duda", 3 => "Friz", 4 => "Trampek", 5 => "Prince Polo", 6 => "Admiros", 7 => "Zonobijka", 8 => "Wojan", 9 => "Palion", _ => $"Head {Number:00}" };
     public string Resource => $"TouMarmo.Resources.HeadHats.Head{Number:00}.png";
 }
 public static class HeadHatCollection
@@ -26,11 +26,7 @@ public static class HeadHatCollection
         new(6,"mtou.hat.head06","859de3b8-ecf7-51ec-b373-caf55e26d2aa"),
         new(7,"mtou.hat.head07","c03bc4e0-8e7f-5f6b-97d3-ccfe9def6414"),
         new(8,"mtou.hat.head08","d1e65242-393c-572b-9605-4dcb8297d9ea"),
-        new(9,"mtou.hat.head09","44f75190-724f-5ecc-84d2-ed0e5ea06d47"),
-        new(10,"mtou.hat.head10","c8fba8fa-9cfe-5890-b4a1-12ea4c2932af"),
-        new(11,"mtou.hat.head11","40dc7993-21ee-5f6b-8f69-e0aa0ff31ee1"),
-        new(12,HeadHatLayout.FullBodyProductId,"49a292ba-3721-5d6c-ad54-847250cb002a"),
-        new(13,"mtou.hat.head13","791d88cb-709b-5d8f-8887-b216ac34ad77") };
+        new(9,"mtou.hat.head09","44f75190-724f-5ecc-84d2-ed0e5ea06d47") };
     private static bool registered;
     public static bool Contains(string id) => Heads.Any(h => h.ProductId == id);
     public static void Register()
@@ -58,7 +54,7 @@ public static class HeadHatCollection
             if (added) manager.Refdata.hats.Add(hat);
         }
     }
-    public static Sprite LoadSprite(HeadDefinition head, bool preview = false)
+    public static Sprite LoadSprite(HeadDefinition head)
     {
         using var stream = typeof(HeadHatCollection).Assembly.GetManifestResourceStream(head.Resource)
             ?? throw new FileNotFoundException(head.Resource);
@@ -77,10 +73,7 @@ public static class HeadHatCollection
             UnityEngine.Object.Destroy(texture); texture = alphaTexture;
         }
         texture.filterMode = FilterMode.Bilinear; texture.wrapMode = TextureWrapMode.Clamp;
-        var number = preview ? 0 : head.Number;
-        var pivot = new Vector2(.5f, HeadHatLayout.PivotY(texture.width, texture.height, number));
-        var sprite = Sprite.Create(texture, new Rect(0,0,texture.width,texture.height), pivot,
-            HeadHatLayout.PixelsPerUnit(texture.width, texture.height, number));
+        var sprite = Sprite.Create(texture, new Rect(0,0,texture.width,texture.height), new Vector2(.5f,.5f), HeadHatLayout.PixelsPerUnit(texture.width,texture.height));
         sprite.name = head.Name; return sprite;
     }
     public static void ReleaseSprite(Sprite? sprite)

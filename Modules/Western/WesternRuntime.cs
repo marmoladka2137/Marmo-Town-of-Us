@@ -18,11 +18,6 @@ public static class WesternRuntime
 {
     public const float Fuse=7;
     private static readonly Dictionary<byte,float> aims=new(),ready=new();
-    public static void ReduceCooldown(byte player, float seconds)
-    {
-        if (ready.TryGetValue(player, out var end) && end > Time.realtimeSinceStartup)
-            ready[player] = Math.Max(Time.realtimeSinceStartup, end - Math.Max(0, seconds));
-    }
     private readonly record struct FuseState(float End,float Radius);
     private static readonly Dictionary<byte,FuseState> bombs=new();
     internal static float RadiusOverride;
