@@ -6,7 +6,6 @@
 - Analyst
 - Mechanic
 - Loan Shark
-- Soul Collector + Death
 
 ### Nowe modyfikatory
 - Overtime
@@ -17,7 +16,6 @@
 - Nowe warunki zwycięstwa ról neutralnych.
 - Dynamiczne skalowanie wymagań ról.
 - Ulepszony Troll Lobby i komenda `/trolloff`.
-- Nowe oznaczenia graczy objętych umiejętnościami.
 
 ### Poprawki
 - Poprawiona stabilność lobby.

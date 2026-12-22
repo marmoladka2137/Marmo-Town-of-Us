@@ -10,7 +10,7 @@ Marmo Town of Us is a community mod based on Town of Us: Mira, with additional r
 
 ## What's new in 1.1.4 BETA-1
 
-- New roles: **Analyst**, **Mechanic**, **Loan Shark** and **Soul Collector / Death**.
+- New roles: **Analyst**, **Mechanic** and **Loan Shark**.
 - New modifiers: **Overtime** and **Heavy Hand**.
 - Og marmolada, four masks, neutral victory options and dynamic role requirements.
 - Lobby stability, Enigma missions, ability synchronization and cosmetic animation improvements.
