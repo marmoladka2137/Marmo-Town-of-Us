@@ -1,0 +1,25 @@
+name: Withdraw MTOU 1.1.4 BETA-1
+on:
+  push:
+    branches: [withdraw-1.1.4-beta-1-staging]
+permissions:
+  contents: write
+jobs:
+  withdraw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: staging
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 57392b517425f3abcd0c9d442a9348afeff1c2c3
+          path: target
+          fetch-depth: 4
+      - name: Save beta as draft and restore stable source
+        working-directory: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ../staging/withdraw.py
