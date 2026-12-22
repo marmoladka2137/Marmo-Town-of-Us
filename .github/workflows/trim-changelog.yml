@@ -1,0 +1,23 @@
+name: Trim MTOU beta changelog
+on:
+  push:
+    branches: [trim-beta114-release-notes]
+permissions:
+  contents: write
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: staging
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 59cc2d045c10a75f28a658496e962a26ae11bb5e
+          path: target
+      - name: Edit release notes
+        working-directory: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ../staging/edit.py
