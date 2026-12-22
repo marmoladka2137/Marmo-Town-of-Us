@@ -1,0 +1,25 @@
+name: Publish MTOU 1.1.4 BETA-1
+on:
+  push:
+    branches: [release-1.1.4-beta-1-staging]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: staging
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c37da37839b5928dadf5a1174093933ae5eb8f22
+          path: target
+      - name: Verify and publish beta
+        working-directory: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 ../staging/publish114.py
