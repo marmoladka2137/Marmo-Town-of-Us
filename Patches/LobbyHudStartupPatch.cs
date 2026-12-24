@@ -88,9 +88,6 @@ internal static class LobbyConnectionDiagnostics
     private static void Creating() =>
         Info($"[MTOU lobby] Creating online lobby in {ServerManager.Instance?.CurrentRegion?.Name ?? "unknown region"}.");
 
-    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameCreated)), HarmonyPostfix]
-    private static void Created() => Info("[MTOU lobby] Server acknowledged lobby creation.");
-
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnDisconnected)), HarmonyPrefix]
     private static void Disconnected(AmongUsClient __instance) =>
         Info($"[MTOU lobby] Disconnect reason: {__instance.LastDisconnectReason}; state: {__instance.GameState}.");
