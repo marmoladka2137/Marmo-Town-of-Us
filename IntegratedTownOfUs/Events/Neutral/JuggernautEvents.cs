@@ -21,6 +21,7 @@ public static class JuggernautEvents
 
         juggernaut.KillCount++;
         var button = CustomButtonSingleton<JuggernautKillButton>.Instance;
+        button.RefreshKillIcon();
         button.ResetCooldownAndOrEffect();
         if (button.Cooldown == 0)
         {

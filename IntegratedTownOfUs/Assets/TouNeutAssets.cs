@@ -60,10 +60,16 @@ public static class TouNeutAssets
         new LoadableBundleSubAsset("GlitchVentButton", TouAssets.AbilityHolder);
 
     public static LoadableAsset<Sprite> GlitchKillSprite { get; } =
-        new LoadableBundleSubAsset("GlitchKillButton", TouAssets.AbilityHolder);
+        Mira180PresentationAssets.AbilityIcon("GlitchKillButton", new LoadableBundleSubAsset("GlitchKillButton", TouAssets.AbilityHolder));
 
     public static LoadableAsset<Sprite> JuggKillSprite { get; } =
-        new LoadableBundleSubAsset("JuggKillButton", TouAssets.AbilityHolder);
+        Mira180PresentationAssets.AbilityIcon("JuggKillButton1", new LoadableBundleSubAsset("JuggKillButton", TouAssets.AbilityHolder));
+    public static LoadableAsset<Sprite> JuggKillSprite2 { get; } =
+        Mira180PresentationAssets.AbilityIcon("JuggKillButton2", JuggKillSprite);
+    public static LoadableAsset<Sprite> JuggKillSprite3 { get; } =
+        Mira180PresentationAssets.AbilityIcon("JuggKillButton3", JuggKillSprite);
+    public static LoadableAsset<Sprite> JuggKillSprite4 { get; } =
+        Mira180PresentationAssets.AbilityIcon("JuggKillButton4", JuggKillSprite);
 
     public static LoadableAsset<Sprite> JuggVentSprite { get; } =
         new LoadableBundleSubAsset("JuggVentButton", TouAssets.AbilityHolder);
@@ -81,7 +87,7 @@ public static class TouNeutAssets
         new LoadableBundleSubAsset("InfectButton", TouAssets.AbilityHolder);
 
     public static LoadableAsset<Sprite> PestKillSprite { get; } =
-        new LoadableBundleSubAsset("PestKillButton", TouAssets.AbilityHolder);
+        Mira180PresentationAssets.AbilityIcon("PestKillButton", new LoadableBundleSubAsset("PestKillButton", TouAssets.AbilityHolder));
 
     public static LoadableAsset<Sprite> PestVentSprite { get; } =
         new LoadableBundleSubAsset("PestVentButton", TouAssets.AbilityHolder);

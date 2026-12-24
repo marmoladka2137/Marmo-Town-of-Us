@@ -9,10 +9,10 @@
     <PathMap>$(MSBuildProjectDirectory)=/_/MTOU</PathMap>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>1.1.4-beta.1</Version>
-    <AssemblyVersion>1.1.4.1</AssemblyVersion>
-    <FileVersion>1.1.4.1</FileVersion>
-    <InformationalVersion>1.1.4-beta.1</InformationalVersion>
+    <Version>1.1.4-beta.2</Version>
+    <AssemblyVersion>1.1.4.2</AssemblyVersion>
+    <FileVersion>1.1.4.2</FileVersion>
+    <InformationalVersion>1.1.4-beta.2</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <EnableSourceLink>false</EnableSourceLink>
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>

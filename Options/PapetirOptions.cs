@@ -6,7 +6,7 @@ public sealed class PapetirOptions : AbstractRoleOptionGroup<PapetirRole>
 {
     public override string GroupName=>"Papetir";
 
-    [ModdedEnumOption("After Required Victims", typeof(TouMarmo.Modules.LoanCompletionMode), ["End Game And Win", "Win With Others", "Nothing"])]
+    [ModdedEnumOption<TouMarmo.Modules.LoanCompletionMode>("After Required Victims", (TouMarmo.Modules.LoanCompletionMode[]?)null, ["End Game And Win", "Win With Others", "Nothing"])]
     public TouMarmo.Modules.LoanCompletionMode CompletionMode { get; set; } = TouMarmo.Modules.LoanCompletionMode.EndGameAndWin;
     public ModdedNumberOption CreateCooldown {get;}=new("Create Body Cooldown",20f,0f,120f,2.5f,"#","#",MiraNumberSuffixes.Seconds,null,halfIncrements:false);
     public ModdedNumberOption CreateDelay {get;}=new("TouMarmo.Option.CreateBodyDelay",3f,0f,15f,.5f,"#","#",MiraNumberSuffixes.Seconds,null,halfIncrements:false);

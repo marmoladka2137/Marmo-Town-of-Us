@@ -4,7 +4,7 @@ namespace TouMarmo.Modules.Manipulator;
 // Unique clip and owned loop: stopping this effect never stops other roles' audio.
 public static class ManipulatorAudio
 {
-    private static readonly LoadableAudioResourceAsset Sound = new("TouMarmo.Resources.Manipulator.Manipulated.wav");
+    private static readonly LoadableAudioResourceAsset Sound = new("TouMarmo.Resources.Manipulator.Manipulated.wav", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     private static AudioClip? clip;
     private static bool playing, failed;
     public static void Update(bool active)

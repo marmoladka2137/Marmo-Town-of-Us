@@ -9,6 +9,7 @@ using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
 using TownOfUs.Networking;
 using TownOfUs.Options;
+using TownOfUs.Options.Roles.Neutral;
 using TownOfUs.Roles;
 using TownOfUs.Roles.Crewmate;
 using TownOfUs.Roles.Neutral;
@@ -215,10 +216,17 @@ public class AssassinModifier : TouGameModifier, IWikiDiscoverable
         var player = GameData.Instance.GetPlayerById(voteArea.PlayerId).Object;
 
         var shapeMenu = GuesserMenu.Create();
-        shapeMenu.Begin(IsRoleValid, ClickRoleHandle, IsModifierValid, ClickModifierHandle);
+        shapeMenu.Begin(IsRoleValid, ClickRoleHandle, IsModifierValid, ClickModifierHandle,
+            additionalRoleMatch: role => role is DeathRole);
 
         void ClickRoleHandle(RoleBehaviour role)
         {
+            if (role is DeathRole && !IsRoleValid(role))
+            {
+                shapeMenu.Close();
+                return;
+            }
+
             var realRole = player.Data.Role;
 
 
@@ -374,6 +382,11 @@ public class AssassinModifier : TouGameModifier, IWikiDiscoverable
         if (role is IGhostRole)
         {
             return false;
+        }
+
+        if (role is DeathRole)
+        {
+            return OptionGroupSingleton<SoulCollectorOptions>.Instance.AssassinCanGuessDeath;
         }
 
         if (role is IUnguessableBasic { IsGuessable: false })

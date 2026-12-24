@@ -78,19 +78,17 @@ public sealed class BetterAirshipOptions : AbstractOptionGroup
                 MapTweakMode.PerMap
         };
 
-    public ModdedEnumOption AirshipDoorType { get; set; } = new("TownOfUsMira.BetterMaps.Option.AirshipDoorType",
-        (int)MapDoorType.Airship, typeof(MapDoorType),
-        [
+    public ModdedEnumOption<MapDoorType> AirshipDoorType { get; set; } = new("TownOfUsMira.BetterMaps.Option.AirshipDoorType",
+        MapDoorType.Airship, (MapDoorType[]?)null, [
             "TownOfUsMira.BetterMaps.Option.DoorsEnumSkeld", "TownOfUsMira.BetterMaps.Option.DoorsEnumPolus", "TownOfUsMira.BetterMaps.Option.DoorsEnumAirship",
             "TownOfUsMira.BetterMaps.Option.DoorsEnumFungle", "TownOfUsMira.BetterMaps.Option.DoorsEnumSubmerged", "TownOfUsMira.BetterMaps.Option.DoorsEnumNoDoors",
             "TownOfUsMira.BetterMaps.Option.DoorsEnumRandom"
         ]);
 
-    [ModdedEnumOption("TownOfUsMira.BetterMaps.Option.AirshipSpawnMode", typeof(SpawnModes), ["TownOfUsMira.BetterMaps.Option.AirshipSpawnEnumNormal", "TownOfUsMira.BetterMaps.Option.AirshipSpawnEnumSameSpawns", "TownOfUsMira.BetterMaps.Option.AirshipSpawnEnumHostChoosesOne"])]
+    [ModdedEnumOption<SpawnModes>("TownOfUsMira.BetterMaps.Option.AirshipSpawnMode", (SpawnModes[]?)null, ["TownOfUsMira.BetterMaps.Option.AirshipSpawnEnumNormal", "TownOfUsMira.BetterMaps.Option.AirshipSpawnEnumSameSpawns", "TownOfUsMira.BetterMaps.Option.AirshipSpawnEnumHostChoosesOne"])]
     public SpawnModes SpawnMode { get; set; } = SpawnModes.Normal;
 
-    public ModdedEnumOption SingleLocation { get; } = new ModdedEnumOption("TownOfUsMira.BetterMaps.Option.AirshipSingleLocation", 0, typeof(Locations),
-        ["TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumMainHall", "TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumKitchen", "TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumCargoBay", "TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumEngineRoom", "TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumBrig", "TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumRecords"])
+    public ModdedEnumOption<Locations> SingleLocation { get; } = new("TownOfUsMira.BetterMaps.Option.AirshipSingleLocation", Locations.MainHall, (Locations[]?)null, ["TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumMainHall", "TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumKitchen", "TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumCargoBay", "TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumEngineRoom", "TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumBrig", "TownOfUsMira.BetterMaps.Option.AirshipSpawnLocationEnumRecords"])
     {
         Visible = () => OptionGroupSingleton<BetterAirshipOptions>.Instance.SpawnMode == SpawnModes.HostChoosesOne,
     };
@@ -98,9 +96,8 @@ public sealed class BetterAirshipOptions : AbstractOptionGroup
     [ModdedToggleOption("TownOfUsMira.BetterMaps.Option.MapsNoLadderCooldown")]
     public bool NoLadderCooldown { get; set; } = true;
 
-    /*public ModdedEnumOption MapTheme { get; set; } = new("TownOfUsMira.BetterMaps.Option.MapsTheme",
-        (int)PolusTheme.Auto, typeof(PolusTheme),
-        [
+    /*public ModdedEnumOption<PolusTheme> MapTheme { get; set; } = new("TownOfUsMira.BetterMaps.Option.MapsTheme",
+        PolusTheme.Auto, (PolusTheme[]?)null, [
             "TownOfUsMira.BetterMaps.Option.MapsThemeEnumAuto", "TownOfUsMira.BetterMaps.Option.MapsThemeEnumBasic",
             "TownOfUsMira.BetterMaps.Option.MapsThemeEnumHalloween"
         ]);*/

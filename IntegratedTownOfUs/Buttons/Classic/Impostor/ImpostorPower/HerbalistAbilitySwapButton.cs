@@ -10,7 +10,7 @@ public sealed class HerbalistAbilitySwapButton : TownOfUsRoleButton<HerbalistRol
     public override BaseKeybind Keybind => Keybinds.SecondaryAction;
     public override Color TextOutlineColor => TownOfUsColors.Impostor;
     public override float Cooldown => 0.0001f;
-    public override LoadableAsset<Sprite> Sprite => TouImpAssets.TraitorSelect;
+    public override LoadableAsset<Sprite> Sprite => TouImpAssets.HerbExposeNextSprite;
     public static HerbalistAbilityHerbButton OtherHerbButton => CustomButtonSingleton<HerbalistAbilityHerbButton>.Instance;
     public override bool CanUse()
     {
@@ -20,5 +20,24 @@ public sealed class HerbalistAbilitySwapButton : TownOfUsRoleButton<HerbalistRol
     protected override void OnClick()
     {
         OtherHerbButton.CycleAbility();
+        RefreshNextIcon();
+    }
+
+    public override void CreateButton(Transform parent)
+    {
+        base.CreateButton(parent);
+        RefreshNextIcon();
+    }
+
+    private void RefreshNextIcon()
+    {
+        var icon = OtherHerbButton?.CurrentAbility switch
+        {
+            HerbAbilities.Expose => TouImpAssets.HerbConfuseNextSprite,
+            HerbAbilities.Confuse => TouImpAssets.HerbProtectNextSprite,
+            HerbAbilities.Protect => TouImpAssets.HerbKillNextSprite,
+            _ => TouImpAssets.HerbExposeNextSprite
+        };
+        OverrideSprite(icon.LoadAsset());
     }
 }

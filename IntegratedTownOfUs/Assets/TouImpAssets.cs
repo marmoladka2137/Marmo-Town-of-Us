@@ -103,6 +103,17 @@ public static class TouImpAssets
     public static LoadableAsset<Sprite> HerbProtectSprite { get; } =
         new LoadableBundleSubAsset("HerbProtectButton", TouAssets.AbilityHolder);
 
+    public static LoadableAsset<Sprite> ParasiteKillSprite { get; } =
+        Mira180PresentationAssets.AbilityIcon("ParasiteKillButton", TouAssets.KillSprite);
+    public static LoadableAsset<Sprite> HerbExposeNextSprite { get; } =
+        Mira180PresentationAssets.AbilityIcon("HerbExposeNextButton", TraitorSelect);
+    public static LoadableAsset<Sprite> HerbConfuseNextSprite { get; } =
+        Mira180PresentationAssets.AbilityIcon("HerbConfuseNextButton", TraitorSelect);
+    public static LoadableAsset<Sprite> HerbProtectNextSprite { get; } =
+        Mira180PresentationAssets.AbilityIcon("HerbProtectNextButton", TraitorSelect);
+    public static LoadableAsset<Sprite> HerbKillNextSprite { get; } =
+        Mira180PresentationAssets.AbilityIcon("HerbKillNextButton", TraitorSelect);
+
     public static LoadableAsset<Sprite> DrinkRoleblockSprite { get; } =
         new LoadableBundleSubAsset("WineRoleblockButton", TouAssets.AbilityHolder);
 

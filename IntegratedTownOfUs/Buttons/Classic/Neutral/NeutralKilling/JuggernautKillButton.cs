@@ -20,7 +20,20 @@ public sealed class JuggernautKillButton : TownOfUsKillRoleButton<JuggernautRole
     public override void CreateButton(Transform parent)
     {
         base.CreateButton(parent);
+        RefreshKillIcon();
         Coroutines.Start(MiscUtils.CoMoveButtonIndex(this, false));
+    }
+
+    public void RefreshKillIcon()
+    {
+        if (LegacyAssets.IsLegacy || Button == null || PlayerControl.LocalPlayer?.Data?.Role is not JuggernautRole)
+            return;
+
+        var ratio = Cooldown / BaseCooldown;
+        var icon = ratio > 0.9f ? TouNeutAssets.JuggKillSprite :
+            ratio > 0.65f ? TouNeutAssets.JuggKillSprite2 :
+            ratio > 0.25f ? TouNeutAssets.JuggKillSprite3 : TouNeutAssets.JuggKillSprite4;
+        OverrideSprite(icon.LoadAsset());
     }
 
     public static float BaseCooldown => Math.Clamp(OptionGroupSingleton<JuggernautOptions>.Instance.KillCooldown + MapCooldown, 5f, 120f);

@@ -10,7 +10,7 @@ public sealed class GamblerOptions : AbstractRoleOptionGroup<GamblerRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TouMarmo.Role.Gambler", "Gambler");
 
-    [ModdedEnumOption("After Successful Cash Out", typeof(TouMarmo.Modules.LoanCompletionMode), ["End Game And Win", "Win With Others", "Nothing"])]
+    [ModdedEnumOption<TouMarmo.Modules.LoanCompletionMode>("After Successful Cash Out", (TouMarmo.Modules.LoanCompletionMode[]?)null, ["End Game And Win", "Win With Others", "Nothing"])]
     public TouMarmo.Modules.LoanCompletionMode CompletionMode { get; set; } = TouMarmo.Modules.LoanCompletionMode.WinWithOthers;
 
     public ModdedNumberOption RequiredKills { get; } = new("Cash Out Kills Required", 1, 1, 30, 1, MiraNumberSuffixes.None, "0");

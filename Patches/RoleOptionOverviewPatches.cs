@@ -37,7 +37,7 @@ public static class RoleOptionOverview
                 StringNames? key = option switch
                 {
                     ModdedToggleOption toggle => toggle.StringName,
-                    ModdedEnumOption choice => choice.StringName,
+                    var choice when choice.GetValueType().IsEnum => choice.StringName,
                     ModdedNumberOption number => number.StringName,
                     _ => null
                 };
@@ -54,8 +54,8 @@ public static class RoleOptionOverview
                     case ModdedToggleOption toggle:
                         lines.Add(title + ": " + toggle.Value);
                         break;
-                    case ModdedEnumOption choice:
-                        lines.Add(title + ": " + MiraLocaleManager.Get(choice.Values[choice.Value], choice.Values[choice.Value]));
+                    case var choice when choice.GetValueType().IsEnum:
+                        lines.Add(title + ": " + choice.GetDisplayValue());
                         break;
                     case ModdedNumberOption number:
                         var value = number is { NegativeWordValue: not "#", Value: -1 } ? number.NegativeWordValue

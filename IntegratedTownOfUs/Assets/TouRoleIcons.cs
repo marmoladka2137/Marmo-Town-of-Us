@@ -283,7 +283,7 @@ public static class TouRoleIcons
         new LoadableBundleAsset<Sprite>("Viper", TouAssets.MainBundle);
 
     public static LoadableAsset<Sprite> Warlock { get; } =
-        new LoadableBundleAsset<Sprite>("Warlock", TouAssets.MainBundle);
+        Mira180PresentationAssets.RoleIcon("Warlock", new LoadableBundleAsset<Sprite>("Warlock", TouAssets.MainBundle));
 
     // Impostor Power
     public static LoadableAsset<Sprite> Ambassador { get; } =

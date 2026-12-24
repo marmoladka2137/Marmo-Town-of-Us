@@ -4,6 +4,8 @@
 
 Krótkie opisy standardowych ról. Kategorie odpowiadają frakcjom i typom w grze. Inne tryby mogą mieć osobne warianty ról. Ustawienia hosta wpływają na limity i działanie umiejętności.
 
+Lokalna beta zawiera wybrane dźwięki intro oraz odświeżone ikony zdolności i ról z Town of Us: Mira 1.8.0. Zobacz [autorów zasobów](ASSET_CREDITS.md).
+
 ## Crewmate — duchy
 
 | Rola | Umiejętność | Cel | Pochodzenie |
@@ -20,7 +22,7 @@ Krótkie opisy standardowych ról. Kategorie odpowiadają frakcjom i typom w grz
 
 | Rola | Umiejętność | Cel | Pochodzenie |
 |---|---|---|---|
-| [Analyst](Roles/AnalystRole.cs) | Po każdym meetingu poznajesz prywatnie liczbę żywych graczy z każdej frakcji. | Wygrana Crewmate'ów. | MTOU |
+| [Analyst](Roles/AnalystRole.cs) | Po meetingach dostajesz prywatne raporty o żywych graczach. Host może ustawić częstotliwość, włączyć raport na start i ukryć liczbę Neutrali. | Wygrana Crewmate'ów. | MTOU |
 | [Aurial](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/AurialRole.cs) | Wykrywaj użycie umiejętności w pobliżu. Zielona strzałka oznacza Crewmate, czerwona Impostora lub Neutrala. | Wygrana Crewmate'ów. | TOU Mira |
 | [Exorcist](Roles/ExorcistRole.cs) | Zbierz trzy ciała lub wszystkie dostępne, jeśli jest ich mniej. Modlitwa ujawnia na meetingu dwóch podejrzanych (zabójcę i przynętę) oraz rolę zabójcy. | Wygrana Crewmate'ów. | MTOU |
 | [Forensic](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/ForensicRole.cs) | Badaj miejsca zbrodni i sprawdzaj graczy pod kątem śladów ich obecności. | Wygrana Crewmate'ów. | TOU Mira |
@@ -172,7 +174,7 @@ Krótkie opisy standardowych ról. Kategorie odpowiadają frakcjom i typom w grz
 | [Jester](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralEvil/JesterRole.cs) | Doprowadź do swojego wyrzucenia podczas głosowania. | Doprowadź do własnego wyrzucenia. | ToU, przerobiona rola |
 | [Papetir](Roles/PapetirRole.cs) | Twórz papierowe ciała. Gracze zgłaszający ich wystarczająco dużo zostają przeklęci. Twoja śmierć zdejmuje klątwę. | Po wymaganej liczbie ofiar wybierz zakończenie gry z wygraną, wygraną z innymi albo brak wygranej. Wymaganie automatycznie maleje wraz z liczbą żywych graczy. | MTOU |
 | [Soul Collector](SoulImport/Roles/SoulCollectorRole.cs) | Oznaczaj pobliskich graczy i zbieraj ich dusze po śmierci. Host synchronizuje zebrane dusze oraz dodatkową duszę za żywych oznaczonych na spotkaniu. | Zbierz wymaganą liczbę dusz i przemień się w Death. Wymaganie automatycznie maleje wraz z liczbą żywych graczy. | TOU Mira 1.8.0, dostarczona DLL |
-| [Death](SoulImport/Roles/DeathRole.cs) | Przemień się z Soul Collectora. Przeżyj spotkanie, aby wygrać zgodnie z ustawionymi następstwami. | Przeżyj spotkanie po przemianie. | TOU Mira 1.8.0, dostarczona DLL |
+| [Death](SoulImport/Roles/DeathRole.cs) | Przemień się z Soul Collectora. Przeżyj spotkanie, aby wygrać zgodnie z ustawionymi następstwami. W ustawieniach Soul Collectora można pozwolić Assassinowi odgadnąć rolę Death. | Przeżyj spotkanie po przemianie. Wyrzucenie, także przez Prosecutora, odbiera szansę na wygraną. | TOU Mira 1.8.0, dostarczona DLL |
 
 ## Neutral — zabijające
 

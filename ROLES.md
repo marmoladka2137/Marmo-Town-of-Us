@@ -4,6 +4,8 @@
 
 Short descriptions for the normal role set. Categories follow RoleAlignment in the source. Other game modes may use separate role variants. Host settings can change limits and behavior.
 
+The local beta incorporates selected role intro sounds and refreshed ability and role icons from Town of Us: Mira 1.8.0. See [asset credits](ASSET_CREDITS.md).
+
 ## Crewmate Afterlife
 
 | Role | Ability | Goal | Origin |
@@ -20,7 +22,7 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 
 | Role | Ability | Goal | Origin |
 |---|---|---|---|
-| [Analyst](Roles/AnalystRole.cs) | Privately learn the number of living players in each faction after every meeting. | Crew victory. | MTOU |
+| [Analyst](Roles/AnalystRole.cs) | Receive private counts of living players after meetings. The host can set the frequency, enable an opening report and hide the Neutral count. | Crew victory. | MTOU |
 | [Aurial](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/AurialRole.cs) | Sense nearby ability use at its location: green for Crew, red for Impostors and Neutrals. | Crew victory. | TOU Mira |
 | [Exorcist](Roles/ExorcistRole.cs) | Gather three bodies, or all available if fewer. Prayer reveals two living suspects (one real killer and one decoy) and the killer's role at the next meeting. | Crew victory. | MTOU |
 | [Forensic](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateInvestigative/ForensicRole.cs) | Inspect crime scenes and check players for evidence they were there. | Crew victory. | TOU Mira |
@@ -172,7 +174,7 @@ Short descriptions for the normal role set. Categories follow RoleAlignment in t
 | [Jester](IntegratedTownOfUs/Roles/Classic/Neutral/NeutralEvil/JesterRole.cs) | Get voted out to win. A normal kill does not count. | Get voted out. | ToU, reworked |
 | [Papetir](Roles/PapetirRole.cs) | Create paper bodies. Repeated reporters become cursed; killing Papetir removes their curse. | After the required curse victims, choose to end the game and win, win with others, or receive no victory. Requirement scales automatically with living players. | MTOU |
 | [Soul Collector](SoulImport/Roles/SoulCollectorRole.cs) | Reap nearby players and collect their souls after death. The host synchronizes collected souls and the passive soul from living reaped players at meetings. | Collect enough souls to become Death. Requirement scales automatically with living players. | TOU Mira 1.8.0, supplied DLL |
-| [Death](SoulImport/Roles/DeathRole.cs) | Transform from Soul Collector. Survive the meeting to claim victory, with the configured aftermath. | Survive the meeting after transforming. | TOU Mira 1.8.0, supplied DLL |
+| [Death](SoulImport/Roles/DeathRole.cs) | Transform from Soul Collector. Survive the meeting to claim victory, with the configured aftermath. Soul Collector settings can allow Assassin to guess Death. | Survive the meeting after transforming. Ejection, including by Prosecutor, prevents the win. | TOU Mira 1.8.0, supplied DLL |
 
 ## Neutral Killing
 

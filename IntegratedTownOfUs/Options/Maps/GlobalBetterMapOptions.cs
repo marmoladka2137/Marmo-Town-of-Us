@@ -14,7 +14,7 @@ public sealed class GlobalBetterMapOptions : AbstractOptionGroup
     public override string MatchInfoGuidePageKey => "TownOfUsMira.OptionGroups.BetterMaps";
     public override string MatchInfoGuidePageTitle => MiraLocaleManager.Get("WikiSettingsBetterMapsSettingsTitle");
     public override LoadableAsset<Sprite> Sprite => TouAssets.AdminSprite;
-    public static MapTweakMode GetMapTweakMode(ModdedEnumOption option) => (MapTweakMode)option.Value;
+    public static MapTweakMode GetMapTweakMode(ModdedEnumOption<MapTweakMode> option) => option.Value;
 
     public static readonly string[] GlobalOpts =
     [
@@ -22,26 +22,26 @@ public sealed class GlobalBetterMapOptions : AbstractOptionGroup
         "TownOfUsMira.GlobalBetterMap.Option.ChangeEnumPerMap"
     ];
 
-    public ModdedEnumOption GlobalMapCamoCommsConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.CamouflageComms",
-        (int)MapTweakMode.GlobalOff, typeof(MapTweakMode), GlobalOpts);
+    public ModdedEnumOption<MapTweakMode> GlobalMapCamoCommsConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.CamouflageComms",
+        MapTweakMode.GlobalOff, (MapTweakMode[]?)null, GlobalOpts);
 
-    public ModdedEnumOption GlobalMapSpeedConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.SpeedMultiplier",
-        (int)MapTweakMode.PerMap, typeof(MapTweakMode), GlobalOpts);
+    public ModdedEnumOption<MapTweakMode> GlobalMapSpeedConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.SpeedMultiplier",
+        MapTweakMode.PerMap, (MapTweakMode[]?)null, GlobalOpts);
 
-    public ModdedEnumOption GlobalMapCrewVisionConfig { get; set; } = new(
-        "TownOfUsMira.GlobalBetterMap.Option.CrewVisionMultiplier", (int)MapTweakMode.PerMap, typeof(MapTweakMode), GlobalOpts);
+    public ModdedEnumOption<MapTweakMode> GlobalMapCrewVisionConfig { get; set; } = new(
+        "TownOfUsMira.GlobalBetterMap.Option.CrewVisionMultiplier", MapTweakMode.PerMap, (MapTweakMode[]?)null, GlobalOpts);
 
-    public ModdedEnumOption GlobalMapImpVisionConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.ImpVisionMultiplier",
-        (int)MapTweakMode.PerMap, typeof(MapTweakMode), GlobalOpts);
+    public ModdedEnumOption<MapTweakMode> GlobalMapImpVisionConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.ImpVisionMultiplier",
+        MapTweakMode.PerMap, (MapTweakMode[]?)null, GlobalOpts);
 
-    public ModdedEnumOption GlobalMapCooldownConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.CooldownOffset",
-        (int)MapTweakMode.PerMap, typeof(MapTweakMode), GlobalOpts);
+    public ModdedEnumOption<MapTweakMode> GlobalMapCooldownConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.CooldownOffset",
+        MapTweakMode.PerMap, (MapTweakMode[]?)null, GlobalOpts);
 
-    public ModdedEnumOption GlobalMapShortTaskConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.OffsetShortTasks",
-        (int)MapTweakMode.PerMap, typeof(MapTweakMode), GlobalOpts);
+    public ModdedEnumOption<MapTweakMode> GlobalMapShortTaskConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.OffsetShortTasks",
+        MapTweakMode.PerMap, (MapTweakMode[]?)null, GlobalOpts);
 
-    public ModdedEnumOption GlobalMapLongTaskConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.OffsetLongTasks",
-        (int)MapTweakMode.PerMap, typeof(MapTweakMode), GlobalOpts);
+    public ModdedEnumOption<MapTweakMode> GlobalMapLongTaskConfig { get; set; } = new("TownOfUsMira.GlobalBetterMap.Option.OffsetLongTasks",
+        MapTweakMode.PerMap, (MapTweakMode[]?)null, GlobalOpts);
 
     public ModdedNumberOption SpeedMultiplier { get; set; } =
         new("TownOfUsMira.BetterMaps.Option.MapsSpeedMultiplier", 1f, 0.25f, 1.5f, 0.05f, MiraNumberSuffixes.Multiplier, "0.00")

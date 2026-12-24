@@ -19,7 +19,7 @@ namespace MiraAPI.Utilities{public static class Helpers{public static ReadOnlyCo
 namespace MiraAPI.Translation{public static class MiraLocaleManager{public static string Get(string key,string? fallback=null)=>fallback??key;}}
 namespace MiraAPI.GameOptions.Attributes{public class Placeholder{}}
 namespace MiraAPI.GameOptions {
- public interface IModdedOption{Func<bool> Visible{get;}}
+ public interface IModdedOption{Func<bool> Visible{get;} StringNames StringName{get;} Type GetValueType()=>typeof(object); string GetDisplayValue()=>"";}
  public interface ISummarizedOptions{IReadOnlySet<StringNames> WikiHiddenOptionKeys{get;}IEnumerable<string> GetWikiOptionSummaryLines();}
  public enum MenuCategory{Game,Roles}
  public class AbstractOptionGroup{public virtual string GroupName=>"";public virtual Type? OptionableType=>null;public virtual MenuCategory ParentMenu=>MenuCategory.Game;public ReadOnlyCollection<IModdedOption> Children{get;set;}=new List<IModdedOption>().AsReadOnly();}
@@ -30,9 +30,9 @@ namespace MiraAPI.GameOptions {
 namespace MiraAPI.GameOptions.OptionTypes {
  public class ModdedToggleOption:IModdedOption{
   public ModdedToggleOption(string title,bool value){Title=title;Value=value;}public ModdedToggleOption(StringNames key,bool value){StringName=key;Value=value;}
-  public string Title="";public StringNames StringName;public bool Value;public Func<bool> Visible{get;set;}=()=>true;
+  public string Title="";public StringNames StringName{get;set;}public bool Value;public Func<bool> Visible{get;set;}=()=>true;
  }
- public class ModdedEnumOption:IModdedOption{public StringNames StringName;public int Value;public string[] Values={"a","b"};public Func<bool> Visible{get;set;}=()=>true;}
+ public class ModdedEnumOption:IModdedOption{public StringNames StringName{get;set;}public int Value;public string[] Values={"a","b"};public Type GetValueType()=>typeof(StringNames);public string GetDisplayValue()=>Values[Value];public Func<bool> Visible{get;set;}=()=>true;}
  public class NumberData{public string GetValueString(float value)=>value.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+"%";}
- public class ModdedNumberOption:IModdedOption{public StringNames StringName;public float Value;public string NegativeWordValue="#",ZeroWordValue="#";public NumberData Data=new();public Func<bool> Visible{get;set;}=()=>true;}
+ public class ModdedNumberOption:IModdedOption{public StringNames StringName{get;set;}public float Value;public string NegativeWordValue="#",ZeroWordValue="#";public NumberData Data=new();public Func<bool> Visible{get;set;}=()=>true;}
 }

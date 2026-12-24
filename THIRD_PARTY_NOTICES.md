@@ -4,6 +4,12 @@ Combined TOU Mira/MTOU C# is GPLv3. Preserve copyright, modification notices and
 
 Static TOU Mira sprites keep AU-Avengers/AtonyGit/other original credits under the official credited-sprite permission. Native Mira presentation resources retain independent rights; see ASSET_CREDITS.md and LICENSE_AUDIT.md for unresolved permissions.
 
+## 1.1.4 BETA-2
+
+- MiraAPI 0.6.2 is by [All Of Us and contributors](https://github.com/All-Of-Us-Mods/MiraAPI/tree/f111a61c89e3e87f4939fd47b001c0f1cef71990), LGPL 2.1 or later. See LICENSES/MiraAPI-0.6.2.txt.
+- AleLuduMod is credited in the historical notice below. BETA-2 omits it from the download.
+- Town of Us: Mira contributors retain credit for the integrated roles and the 1.8.0 icons and sounds used in this build.
+
 ## 1.1.4 BETA-1 distribution
 
 The beta ZIP contains the same loader and companion DLLs as public 1.1.3, with the updated MTOU binary and region template. See CREDITS.md for component versions and source links. MiraAPI 0.6.0 matches the inspected AllOfUs.MiraAPI NuGet package (source commit 94affd8bf3b7b2959f12a9f00c1c95e76f069227, LGPL-2.1-or-later). Its license and companion licenses are included. Historical statements about thin-plugin and installer distributions below describe those earlier packages. No new source-match certification is claimed for the unchanged runtime binaries.

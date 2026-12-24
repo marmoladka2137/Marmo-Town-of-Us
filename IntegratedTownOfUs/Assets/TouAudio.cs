@@ -203,6 +203,21 @@ public static class TouAudio
     public static LoadableAsset<AudioClip> DeputyReveal { get; } =
         new LoadableBundleAsset<AudioClip>("DeputyReveal", TouAssets.MainBundle);
 
+    public static LoadableAsset<AudioClip> TrapperIntroSound { get; } =
+        Mira180PresentationAssets.Audio("TrapperIntro", () => SuspenseIntro);
+    public static LoadableAsset<AudioClip> VeteranIntroSound { get; } =
+        Mira180PresentationAssets.Audio("VeteranBlast", () => ImpostorIntroSound);
+    public static LoadableAsset<AudioClip> SheriffIntroReduxSound { get; } =
+        Mira180PresentationAssets.Audio("SheriffIntroRedux", () => ImpostorIntroSound);
+    public static LoadableAsset<AudioClip> OfficerIntroSound { get; } =
+        Mira180PresentationAssets.Audio("OfficerIntro", () => ImpostorIntroSound);
+    public static LoadableAsset<AudioClip> MonarchIntroSound { get; } =
+        Mira180PresentationAssets.Audio("MonarchFanfare", () => ToppatIntroSound);
+    public static LoadableAsset<AudioClip> BarkeeperIntroSound { get; } =
+        Mira180PresentationAssets.Audio("BarkeeperIntro", () => PotionIntro);
+    public static LoadableAsset<AudioClip> AmbassadorIntroSound { get; } =
+        Mira180PresentationAssets.Audio("AmbassadorIntro", () => ImpostorIntroSound);
+
     public static void PlaySound(LoadableAsset<AudioClip> clip, float vol = 1f)
     {
         if (Constants.ShouldPlaySfx())

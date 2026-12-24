@@ -63,16 +63,16 @@ public static class TouCrewAssets
         new LoadableBundleSubAsset("AlertButton", TouAssets.AbilityHolder);
 
     public static LoadableAsset<Sprite> HunterKillSprite { get; } =
-        new LoadableBundleSubAsset("HunterKillButton", TouAssets.AbilityHolder);
+        Mira180PresentationAssets.AbilityIcon("HunterKillButton", new LoadableBundleSubAsset("HunterKillButton", TouAssets.AbilityHolder));
 
     public static LoadableAsset<Sprite> OfficerShootSprite { get; } =
-        new LoadableBundleSubAsset("OfficerShootButton", TouAssets.AbilityHolder);
+        Mira180PresentationAssets.AbilityIcon("OfficerShootButton", new LoadableBundleSubAsset("OfficerShootButton", TouAssets.AbilityHolder));
 
     public static LoadableAsset<Sprite> OfficerLoadSprite { get; } =
         new LoadableBundleSubAsset("OfficerLoadButton", TouAssets.AbilityHolder);
 
     public static LoadableAsset<Sprite> SheriffShootSprite { get; } =
-        new LoadableBundleSubAsset("SheriffShootButton", TouAssets.AbilityHolder);
+        Mira180PresentationAssets.AbilityIcon("SheriffShootButton", new LoadableBundleSubAsset("SheriffShootButton", TouAssets.AbilityHolder));
 
     public static LoadableAsset<Sprite> ReviveSprite { get; } =
         new LoadableBundleSubAsset("ReviveButton", TouAssets.AbilityHolder);

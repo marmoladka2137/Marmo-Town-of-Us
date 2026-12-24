@@ -91,17 +91,20 @@ public static class SoulCollectorEvents
 	}
 
 	[RegisterEvent]
-	public static void EjectionEventHandler(EjectionEvent _)
+	public static void EjectionEventHandler(EjectionEvent @event)
 	{
 		DeathRole deathRole = CustomRoleUtils.GetActiveRolesOfType<DeathRole>().FirstOrDefault();
-		if (!(deathRole != null) || deathRole.Player.HasDied())
+		if (deathRole == null || deathRole.TriggerEndGame)
 		{
 			return;
 		}
-		deathRole.AboutToWin = true;
-		if (!PlayerControl.LocalPlayer.IsHost())
+
+		// Begin runs before the vote victim is marked dead. Use the final ejection result.
+		var exiled = @event.ExileController?.initData?.networkedPlayer;
+		deathRole.AboutToWin = !deathRole.Player.HasDied() && exiled?.PlayerId != deathRole.Player.PlayerId;
+		if (!deathRole.AboutToWin)
 		{
-			deathRole.TriggerEndGame = true;
+			return;
 		}
 		ScWinOptions deathWin = OptionGroupSingleton<SoulCollectorOptions>.Instance.DeathWin;
 		if (!deathRole.Player.AmOwner)
@@ -135,7 +138,12 @@ public static class SoulCollectorEvents
 		}
 		DeathRole deathRole = CustomRoleUtils.GetActiveRolesOfType<DeathRole>().FirstOrDefault();
 		SoulCollectorOptions instance = OptionGroupSingleton<SoulCollectorOptions>.Instance;
-		if (!(deathRole != null) || deathRole.Player.HasDied() || !deathRole.AboutToWin)
+		if (deathRole == null || !deathRole.AboutToWin)
+		{
+			return;
+		}
+		deathRole.AboutToWin = false;
+		if (deathRole.Player.HasDied())
 		{
 			return;
 		}

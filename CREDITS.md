@@ -4,6 +4,12 @@ Marmo Town of Us is an independent community modification based on Town of Us: M
 
 The upstream mod metadata names **Atony, AlchlcSystm, angxlwtf, MyDragonBreath, Nix, Satire, xerminator, XtraCube, whichtwix and Zeo**. Full original credits, including earlier Town of Us/Redux contributions and inspirations, are preserved in [UPSTREAM_README.md](docs/UPSTREAM_README.md). Existing individual copyright notices remain in source files.
 
+## 1.1.4 BETA-2
+
+- MiraAPI 0.6.2 is by [All Of Us and contributors](https://github.com/All-Of-Us-Mods/MiraAPI/tree/f111a61c89e3e87f4939fd47b001c0f1cef71990), LGPL 2.1 or later. See LICENSES/MiraAPI-0.6.2.txt.
+- AleLuduMod is credited in the historical notice below. BETA-2 omits it from the download.
+- Town of Us: Mira contributors retain credit for the integrated roles and the 1.8.0 icons and sounds used in this build.
+
 ## Original MTOU artwork
 
 **Original MTOU artwork — created by Marmo**. The owner confirmed rights and selected **CC BY 4.0** for the 40 pinned paths / 38 unique PNGs in MTOU_ARTWORK_MANIFEST.csv, including original role/modifier/ability graphics and Marmo branding. See MTOU_ARTWORK_LICENSE.md and LICENSES/CC-BY-4.0.txt for attribution and modification rules.

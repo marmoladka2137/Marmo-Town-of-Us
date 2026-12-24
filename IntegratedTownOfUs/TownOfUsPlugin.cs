@@ -93,7 +93,7 @@ public sealed class TownOfUsPlugin : BasePlugin
 
         // ReactorCredits.Register("Town Of Us: Mira", Version, IsDevBuild, ReactorCredits.AlwaysShow); // Hidden: integrated into TOU-Marmo
         LocalizationManager.Register(new TaskProvider());
-        MiraLocaleManager.Register(Id, "TownOfUs");
+        MiraLocaleManager.Register(Id, "TownOfUs", typeof(TownOfUsPlugin).Assembly);
 
         TouAssets.Initialize();
         // MTOU achievements integration removed.

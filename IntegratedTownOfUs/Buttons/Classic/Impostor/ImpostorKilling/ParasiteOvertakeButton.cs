@@ -298,7 +298,7 @@ public sealed class ParasiteOvertakeButton : TownOfUsKillRoleButton<ParasiteRole
                 ClearAutoDecayCountdownVisual();
             }
 
-            Button.graphic?.sprite = TouAssets.KillSprite.LoadAsset();
+            Button.graphic?.sprite = TouImpAssets.ParasiteKillSprite.LoadAsset();
         }
         else
         {

@@ -4,7 +4,7 @@ namespace TownOfUs.Assets;
 internal static class SoulImportAssets
 {
     private static AssetBundle? bundle;
-    private static AssetBundle Bundle
+    internal static AssetBundle Bundle
     {
         get
         {
@@ -19,11 +19,11 @@ internal static class SoulImportAssets
     {
         public override T LoadAsset()=>LoadedAsset ??= Bundle.LoadAsset(name,Il2CppInterop.Runtime.Il2CppType.Of<T>()).TryCast<T>()!;
     }
-    public static LoadableAsset<Sprite> Portrait {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.SoulCollectorPlayer.png",100f);
-    public static LoadableAsset<Sprite> RoleIcon {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.SoulCollector.png",200f);
-    public static LoadableAsset<Sprite> DeathIcon {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.Death.png",200f);
-    public static LoadableAsset<Sprite> ReapSprite {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.ReapButton.png",100f);
-    public static LoadableAsset<Sprite> VentSprite {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.ReaperVentButton.png",100f);
+    public static LoadableAsset<Sprite> Portrait {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.SoulCollectorPlayer.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly,100f);
+    public static LoadableAsset<Sprite> RoleIcon {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.SoulCollector.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly,200f);
+    public static LoadableAsset<Sprite> DeathIcon {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.Death.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly,200f);
+    public static LoadableAsset<Sprite> ReapSprite {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.ReapButton.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly,100f);
+    public static LoadableAsset<Sprite> VentSprite {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.ReaperVentButton.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly,100f);
     public static LoadableAsset<GameObject> ScReapRadius {get;}=new Asset<GameObject>("ScReapRadius");
     public static LoadableAsset<GameObject> SoulCollectorReap {get;}=new Asset<GameObject>("SoulCollectorReap");
     public static LoadableAsset<GameObject> SoulCollectorCollect {get;}=new Asset<GameObject>("SoulCollectorCollect");
@@ -31,5 +31,5 @@ internal static class SoulImportAssets
     private static readonly LoadableAsset<GameObject> SecondSoul=new Asset<GameObject>("LooseSoul2");
     public static GameObject LooseSoul1 => FirstSoul.LoadAsset();
     public static GameObject LooseSoul2 => SecondSoul.LoadAsset();
-    public static LoadableAsset<Sprite> CollectSprite {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.CollectButton.png", 100f);
+    public static LoadableAsset<Sprite> CollectSprite {get;}=new LoadableResourceAsset("TouMarmo.Resources.SoulCollector.CollectButton.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 100f);
 }

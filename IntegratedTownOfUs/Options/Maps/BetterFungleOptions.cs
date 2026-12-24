@@ -78,8 +78,7 @@ public sealed class BetterFungleOptions : AbstractOptionGroup
         };
 
 
-    public ModdedEnumOption FungleDoorType { get; set; } = new("TownOfUsMira.BetterMaps.Option.FungleDoorType", (int)MapDoorType.Fungle, typeof(MapDoorType),
-    [
+    public ModdedEnumOption<MapDoorType> FungleDoorType { get; set; } = new("TownOfUsMira.BetterMaps.Option.FungleDoorType", MapDoorType.Fungle, (MapDoorType[]?)null, [
         "TownOfUsMira.BetterMaps.Option.DoorsEnumSkeld", "TownOfUsMira.BetterMaps.Option.DoorsEnumPolus", "TownOfUsMira.BetterMaps.Option.DoorsEnumAirship",
         "TownOfUsMira.BetterMaps.Option.DoorsEnumFungle", "TownOfUsMira.BetterMaps.Option.DoorsEnumSubmerged", "TownOfUsMira.BetterMaps.Option.DoorsEnumNoDoors",
         "TownOfUsMira.BetterMaps.Option.DoorsEnumRandom"
@@ -88,9 +87,8 @@ public sealed class BetterFungleOptions : AbstractOptionGroup
     [ModdedToggleOption("TownOfUsMira.BetterMaps.Option.MapsNoLadderCooldown")]
     public bool NoLadderCooldown { get; set; } = true;
 
-    /*public ModdedEnumOption MapTheme { get; set; } = new("TownOfUsMira.BetterMaps.Option.MapsTheme",
-        (int)PolusTheme.Auto, typeof(PolusTheme),
-        [
+    /*public ModdedEnumOption<PolusTheme> MapTheme { get; set; } = new("TownOfUsMira.BetterMaps.Option.MapsTheme",
+        PolusTheme.Auto, (PolusTheme[]?)null, [
             "TownOfUsMira.BetterMaps.Option.MapsThemeEnumAuto", "TownOfUsMira.BetterMaps.Option.MapsThemeEnumBasic",
             "TownOfUsMira.BetterMaps.Option.MapsThemeEnumHalloween"
         ]);*/

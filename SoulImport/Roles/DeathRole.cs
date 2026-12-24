@@ -75,6 +75,9 @@ public sealed class DeathRole : NeutralRole, ITownOfUsRole, ICustomRole, IOption
 
 	public bool IsGuessable => false;
 
+	private bool SurvivedMeeting => TriggerEndGame ||
+		(AboutToWin && !Player.HasDied() && !MeetingHud.Instance && !ExileController.Instance);
+
 	public RoleBehaviour AppearAs => DestroyableSingleton<RoleManager>.Instance.GetRole((RoleTypes)RoleId.Get<SoulCollectorRole>());
 
 	public DeathRole(IntPtr cppPtr)
@@ -113,12 +116,12 @@ public sealed class DeathRole : NeutralRole, ITownOfUsRole, ICustomRole, IOption
 
 	public bool WinConditionMet()
 	{
-		return AboutToWin && OptionGroupSingleton<SoulCollectorOptions>.Instance.DeathWin == ScWinOptions.EndsGame && (TriggerEndGame || (!MeetingHud.Instance && !ExileController.Instance));
+		return SurvivedMeeting && OptionGroupSingleton<SoulCollectorOptions>.Instance.DeathWin == ScWinOptions.EndsGame;
 	}
 
 	public override bool DidWin(GameOverReason gameOverReason)
 	{
-		return TriggerEndGame || AboutToWin;
+		return SurvivedMeeting;
 	}
 
 	[HideFromIl2Cpp]

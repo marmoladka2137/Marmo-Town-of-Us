@@ -1,5 +1,12 @@
 # Dependencies and development baseline
 
+## 1.1.4 BETA-2 development build
+
+The local Windows x64 build targets Among Us 2026.12.1 (Steam) and the MiraAPI 0.6.2.0 binary from the Town of Us Mira 1.8.0 test installation. Set `AMONG_US_ROOT` to an initialized BepInEx IL2CPP installation with these game wrappers, Reactor and CorsacCosmetics. BETA-2 contains the integrated Town of Us roles and requires MiraAPI 0.6.2 or newer. Use the same tested build and API files on the host and all clients.
+
+The tested MiraAPI reference has SHA-256 `79C63DE914F5612EB57E979BB3FB752D085BE381C2CA0B7348765BC7151240FE`. This is the build and automated verification baseline. Online lobby creation on an affected player's machine is pending.
+
+
 ## 1.1.4 BETA-1 distribution
 
 The standalone beta ZIP reuses the 1.1.3 published loader and companion plugin binaries, updates TOU-Marmo.dll and adds the default modded-region configuration. The game itself is separate. The bundled plugin versions and their source links are enumerated in CREDITS.md. The following installer and development notes are historical.
@@ -12,7 +19,7 @@ The installer uses the pinned MTOU 1.1.0 Beta DLL and downloads selected files d
 
 The MiraAPI DLL from that TOU release has SHA-256 `337CB6D8C2B75105578A05EC48A2364BF006E9EEE9BBF0D753E59B2105F92E9D`; it differs from the earlier local 0.5.0-dev build and from the separately published MiraAPI 0.6.0 asset. The complete archive and all 233 selected files are pinned in [installer-manifest.json](tools/SteamInstaller/installer-manifest.json). Never substitute an arbitrary latest library.
 
-A real Steam copy was installed from these public files, generated fresh wrappers and reached the native main menu with MTOU and the public MiraAPI 0.6.0 loaded. Current MTOU source also compiles against this API. This resolves the earlier lack of a publicly obtainable startup baseline for this installer; it does not establish full role, match or host/client compatibility. See [installer tests](LAUNCHER_RELEASE_TESTS.md). The table below remains the historical development baseline.
+A real Steam copy was installed from these public files, generated fresh wrappers and reached the native main menu with MTOU and the public MiraAPI 0.6.0 loaded. The source for that installer compiled against this API. This resolves the earlier lack of a publicly obtainable startup baseline for this installer; it does not establish full role, match or host/client compatibility. See [installer tests](LAUNCHER_RELEASE_TESTS.md). The table below remains the historical development baseline.
 
 ## Observed startup baseline
 

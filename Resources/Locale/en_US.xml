@@ -356,8 +356,8 @@
   <string name="TouMarmo.Role.Analyst">Analyst</string>
   <string name="TouMarmo.Role.Analyst.IntroBlurb">Count the living factions.</string>
   <string name="TouMarmo.Role.Analyst.MedDescription">Learn how many players of each faction remain alive.</string>
-  <string name="TouMarmo.Role.Analyst.TabDescription">Learn the number of living players in each faction after every meeting.</string>
-  <string name="TouMarmo.Role.Analyst.WikiDescription">After each meeting, privately learn how many Crewmates, Impostors and Neutrals are alive.</string>
+  <string name="TouMarmo.Role.Analyst.TabDescription">Receive private reports on living players by faction.</string>
+  <string name="TouMarmo.Role.Analyst.WikiDescription">Privately learn how many Crewmates and Impostors are alive. Host settings control report frequency, the optional starting report, and whether Neutrals are counted.</string>
   <string name="TouMarmo.Modifier.HeavyHand">Heavy Hand</string>
   <string name="TouMarmo.Modifier.HeavyHand.MedDescription">Knock bodies away when killing.</string>
   <string name="TouMarmo.Modifier.HeavyHand.TabDescription">Knock bodies away when killing.</string>

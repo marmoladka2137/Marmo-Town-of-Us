@@ -142,7 +142,7 @@ public static class TouAssets
     public static LoadableAsset<Sprite> BannerDark => TouMarmo.Assets.MarmoBranding.Banner;
 
     public static LoadableAsset<Sprite> BarkeeperDrinkSpill { get; } =
-        new LoadableResourceAsset($"{ShortPath}.BarkeeperDrinkSpill.png", 200f);
+        new LoadableResourceAsset($"{ShortPath}.BarkeeperDrinkSpill.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 200f);
 
     public static LoadableAsset<Sprite> TouMiraIcon => TouMarmo.Assets.MarmoBranding.Icon;
 
@@ -184,83 +184,83 @@ public static class TouAssets
         return sprite;
     }
     public static LoadableAsset<Sprite> DleksBanner { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.DleksBanner.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.DleksBanner.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> DleksText { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.DleksText.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.DleksText.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> DleksTextAlt { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.DleksText.png", 155f);
+        new LoadableResourceAsset($"{ShortPath}.Menus.DleksText.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 155f);
 
     public static LoadableAsset<Sprite> DleksIcon { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.DleksIcon.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.DleksIcon.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> LegacyDisabled { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.LegacyDisabled.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.LegacyDisabled.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> LegacyPlayers { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.LegacyPlayers.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.LegacyPlayers.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> LegacyArt { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.LegacyArt.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.LegacyArt.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> LegacyFull { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.LegacyFull.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.LegacyFull.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> FoolsNormal { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.Normal.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.Normal.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> FoolsHorse { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.Horse.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.Horse.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> FoolsLong { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.Long.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.Long.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> FoolsLongHorse { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.LongHorse.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.LongHorse.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> DiscordServer { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.DiscordServer.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.DiscordServer.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> SourceCode { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Menus.SourceCode.png");
+        new LoadableResourceAsset($"{ShortPath}.Menus.SourceCode.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> BlankSprite { get; } =
-        new LoadableResourceAsset($"{ShortPath}.BlankSprite.png");
+        new LoadableResourceAsset($"{ShortPath}.BlankSprite.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
-    public static LoadableAsset<Sprite> RangeSprite { get; } = new LoadableResourceAsset($"{ShortPath}.Range.png");
+    public static LoadableAsset<Sprite> RangeSprite { get; } = new LoadableResourceAsset($"{ShortPath}.Range.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> CircleSprite { get; } =
-        new LoadableResourceAsset($"{ShortPath}.Circle.png", 512);
+        new LoadableResourceAsset($"{ShortPath}.Circle.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 512);
 
     public static LoadableAsset<Sprite> AuAvengersSprite { get; } =
-        new LoadableResourceAsset($"{ShortPath}.AuAvengers.png", 290);
+        new LoadableResourceAsset($"{ShortPath}.AuAvengers.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 290);
 
     public static LoadableAsset<Sprite> AuAvengersLogo => TouMarmo.Assets.MarmoBranding.Splash;
 
     public static LoadableAsset<Sprite> AbilityCounterHerbsSprite { get; } =
-        new LoadableResourceAsset($"{CounterPath}.Herbs.png");
+        new LoadableResourceAsset($"{CounterPath}.Herbs.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> AbilityCounterKillSprite { get; } =
-        new LoadableResourceAsset($"{CounterPath}.Kill.png");
+        new LoadableResourceAsset($"{CounterPath}.Kill.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> AbilityCounterPlayerSprite { get; } =
-        new LoadableResourceAsset($"{CounterPath}.Player.png");
+        new LoadableResourceAsset($"{CounterPath}.Player.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> AbilityCounterVentSprite { get; } =
-        new LoadableResourceAsset($"{CounterPath}.Vent.png");
+        new LoadableResourceAsset($"{CounterPath}.Vent.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> AbilityCounterBodySprite { get; } =
-        new LoadableResourceAsset($"{CounterPath}.Body.png");
+        new LoadableResourceAsset($"{CounterPath}.Body.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> AbilityCounterClickSprite { get; } =
-        new LoadableResourceAsset($"{CounterPath}.MouseClick.png", 120f);
+        new LoadableResourceAsset($"{CounterPath}.MouseClick.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 120f);
 
     public static LoadableAsset<Sprite> AbilityCounterBasicSprite { get; } =
-        new LoadableResourceAsset($"{CounterPath}.Basic.png");
+        new LoadableResourceAsset($"{CounterPath}.Basic.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> FirstRoundLockSprite { get; } =
-        new LoadableResourceAsset($"{ShortPath}.RoundOneLock.png");
+        new LoadableResourceAsset($"{ShortPath}.RoundOneLock.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static readonly LoadableAsset<GameObject> RoleSelectionGame =
         new LoadableBundleAsset<GameObject>("SelectRoleGame", MainBundle);
@@ -385,7 +385,7 @@ public static class TouAssets
         new LoadableBundleSubAsset("MinusActive", UiSpriteHolder);
 
     public static LoadableAsset<Sprite> TeamChatSwitch { get; } =
-        new LoadableResourceAsset($"{ShortPath}.TeamChatSwitch.png", 105f);
+        new LoadableResourceAsset($"{ShortPath}.TeamChatSwitch.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 105f);
 
     public static LoadableAsset<Sprite> BarryButtonSprite { get; } =
         new LoadableBundleSubAsset("BarryButton", AbilityHolder);
@@ -433,12 +433,12 @@ public static class TouAssets
 
     public static LoadableAsset<Sprite> ShootMeetingSprite { get; } =
         new LoadableBundleSubAsset("Shoot", MeetingAbilityHolder);
-    public static LoadableAsset<Sprite> ToggleDisabledSprite { get; } = new LoadableResourceAsset($"{ShortPath}.ToggleDisabled.png");
-    public static LoadableAsset<Sprite> ToggleEnabledSprite { get; } = new LoadableResourceAsset($"{ShortPath}.ToggleEnabled.png");
-    public static LoadableAsset<Sprite> DeathDisabledSprite { get; } = new LoadableResourceAsset($"{ShortPath}.DeathDisabledSprite.png");
+    public static LoadableAsset<Sprite> ToggleDisabledSprite { get; } = new LoadableResourceAsset($"{ShortPath}.ToggleDisabled.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
+    public static LoadableAsset<Sprite> ToggleEnabledSprite { get; } = new LoadableResourceAsset($"{ShortPath}.ToggleEnabled.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
+    public static LoadableAsset<Sprite> DeathDisabledSprite { get; } = new LoadableResourceAsset($"{ShortPath}.DeathDisabledSprite.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> ProsecuteMeetingSprite { get; } =
-        new LoadableResourceAsset($"{ShortPath}.ProsecuteSprite.png");
+        new LoadableResourceAsset($"{ShortPath}.ProsecuteSprite.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> BlackmailLetterSprite { get; } =
         new LoadableBundleAsset<Sprite>("BlackmailLetter", MainBundle);
@@ -554,7 +554,7 @@ public static class TouAssets
     public static LoadableAsset<Sprite> GhostwalkerVentSprite { get; } = new LoadableBundleSubAsset("GhostwalkerVentSprite", AbilityHolder);
 
     public static LoadableAsset<Sprite> VitalBgMissin { get; } =
-        new LoadableResourceAsset($"{ShortPath}.VitalBgMissin.png");
+        new LoadableResourceAsset($"{ShortPath}.VitalBgMissin.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> RetributionBG { get; } =
         new LoadableBundleAsset<Sprite>("RetributionBackground", MainBundle);
@@ -583,22 +583,22 @@ public static class TouAssets
         new LoadableBundleAsset<Sprite>("Action", MainBundle);
 
     public static LoadableAsset<Sprite> JailUnmute { get; } =
-        new LoadableResourceAsset($"{ShortPath}.JailUnmute.png", 900f);
+        new LoadableResourceAsset($"{ShortPath}.JailUnmute.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 900f);
 
     public static LoadableAsset<Sprite> MayorPet { get; } =
-        new LoadableResourceAsset($"{ShortPath}.MayorPet.png", 500f);
+        new LoadableResourceAsset($"{ShortPath}.MayorPet.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 500f);
 
     public static LoadableAsset<Sprite> SubmergedFloorDown { get; } =
-        new LoadableResourceAsset($"{SubmergedPath}.FloorDown.png");
+        new LoadableResourceAsset($"{SubmergedPath}.FloorDown.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> SubmergedFloorDownHover { get; } =
-        new LoadableResourceAsset($"{SubmergedPath}.FloorDownHover.png");
+        new LoadableResourceAsset($"{SubmergedPath}.FloorDownHover.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> SubmergedFloorUp { get; } =
-        new LoadableResourceAsset($"{SubmergedPath}.FloorUp.png");
+        new LoadableResourceAsset($"{SubmergedPath}.FloorUp.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> SubmergedFloorUpHover { get; } =
-        new LoadableResourceAsset($"{SubmergedPath}.FloorUpHover.png");
+        new LoadableResourceAsset($"{SubmergedPath}.FloorUpHover.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static readonly LoadableAsset<GameObject> ProsecuteAnimation =
         new LoadableBundleAsset<GameObject>("ProsecuteAnimation", MainBundle);
@@ -625,97 +625,97 @@ public static class TouAssets
         new LoadableBundleAsset<AnimationClip>("MedusaStoneShatterAnim", MainBundle);
     
     public static LoadableAsset<Sprite> IconSkeld { get; } =
-        new LoadableResourceAsset($"{SettingIconPath}.Skeld.png");
+        new LoadableResourceAsset($"{SettingIconPath}.Skeld.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> IconMira { get; } =
-        new LoadableResourceAsset($"{SettingIconPath}.Mira.png");
+        new LoadableResourceAsset($"{SettingIconPath}.Mira.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> IconPolus { get; } =
-        new LoadableResourceAsset($"{SettingIconPath}.Polus.png");
+        new LoadableResourceAsset($"{SettingIconPath}.Polus.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> IconDleks { get; } =
-        new LoadableResourceAsset($"{SettingIconPath}.Dleks.png");
+        new LoadableResourceAsset($"{SettingIconPath}.Dleks.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> IconAirship { get; } =
-        new LoadableResourceAsset($"{SettingIconPath}.Airship.png");
+        new LoadableResourceAsset($"{SettingIconPath}.Airship.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> IconFungle { get; } =
-        new LoadableResourceAsset($"{SettingIconPath}.Fungle.png");
+        new LoadableResourceAsset($"{SettingIconPath}.Fungle.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> IconLevelImposter { get; } =
-        new LoadableResourceAsset($"{SettingIconPath}.LevelImposter.png");
+        new LoadableResourceAsset($"{SettingIconPath}.LevelImposter.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> IconSubmerged { get; } =
-        new LoadableResourceAsset($"{SettingIconPath}.Submerged.png");
+        new LoadableResourceAsset($"{SettingIconPath}.Submerged.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> IconTownOfPolus { get; } =
-        new LoadableResourceAsset($"{SettingIconPath}.TownOfPolus.png", 200f);
+        new LoadableResourceAsset($"{SettingIconPath}.TownOfPolus.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 200f);
 
     public static LoadableAsset<Sprite> IconDraftMode { get; } =
-        new LoadableResourceAsset($"{SettingIconPath}.Draft.png", 345f);
+        new LoadableResourceAsset($"{SettingIconPath}.Draft.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 345f);
 
     public static LoadableAsset<Sprite> ChefProgressFedRainbow { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.ChefFedRainbow.png");
+        new LoadableResourceAsset($"{ElementIconPath}.ChefFedRainbow.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> ChefProgressFedUncolored { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.ChefFedUncolored.png");
+        new LoadableResourceAsset($"{ElementIconPath}.ChefFedUncolored.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> ChefProgressBodyFlash { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.ChefBodyFlash.png");
+        new LoadableResourceAsset($"{ElementIconPath}.ChefBodyFlash.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> ChefProgressBodyGiant { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.ChefBodyGiant.png");
+        new LoadableResourceAsset($"{ElementIconPath}.ChefBodyGiant.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> ChefProgressBodyMini { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.ChefBodyMini.png");
+        new LoadableResourceAsset($"{ElementIconPath}.ChefBodyMini.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> ChefProgressBodyNormal { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.ChefBodyNormal.png");
+        new LoadableResourceAsset($"{ElementIconPath}.ChefBodyNormal.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> ChefProgressNone { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.ChefNone.png");
+        new LoadableResourceAsset($"{ElementIconPath}.ChefNone.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> MercBribeGood { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.BribeGood.png");
+        new LoadableResourceAsset($"{ElementIconPath}.BribeGood.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> MercBribeBad { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.BribeBad.png");
+        new LoadableResourceAsset($"{ElementIconPath}.BribeBad.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> PlatformEpic { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.PlatformEpic.png");
+        new LoadableResourceAsset($"{ElementIconPath}.PlatformEpic.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> PlatformItch { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.PlatformItch.png");
+        new LoadableResourceAsset($"{ElementIconPath}.PlatformItch.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> PlatformStarlight { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.PlatformStarlight.png");
+        new LoadableResourceAsset($"{ElementIconPath}.PlatformStarlight.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> PlatformSteam { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.PlatformSteam.png");
+        new LoadableResourceAsset($"{ElementIconPath}.PlatformSteam.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> PlatformWindows { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.PlatformWindows.png");
+        new LoadableResourceAsset($"{ElementIconPath}.PlatformWindows.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
     
     public static LoadableAsset<Sprite> PlatformUnknown { get; } =
-        new LoadableResourceAsset($"{ElementIconPath}.PlatformUnknown.png");
+        new LoadableResourceAsset($"{ElementIconPath}.PlatformUnknown.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
 
     public static LoadableAsset<Sprite> LocalActions { get; } =
-        new LoadableResourceAsset($"{LocalTabsPath}.Actions.png", 175f);
+        new LoadableResourceAsset($"{LocalTabsPath}.Actions.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 175f);
 
     public static LoadableAsset<Sprite> LocalButtons { get; } =
-        new LoadableResourceAsset($"{LocalTabsPath}.Buttons.png", 175f);
+        new LoadableResourceAsset($"{LocalTabsPath}.Buttons.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 175f);
 
     public static LoadableAsset<Sprite> LocalLobby { get; } =
-        new LoadableResourceAsset($"{LocalTabsPath}.Lobby.png", 175f);
+        new LoadableResourceAsset($"{LocalTabsPath}.Lobby.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 175f);
 
     public static LoadableAsset<Sprite> LocalPlayers { get; } =
-        new LoadableResourceAsset($"{LocalTabsPath}.Players.png", 175f);
+        new LoadableResourceAsset($"{LocalTabsPath}.Players.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 175f);
 
     public static LoadableAsset<Sprite> LocalPreferences { get; } =
-        new LoadableResourceAsset($"{LocalTabsPath}.Preferences.png", 175f);
+        new LoadableResourceAsset($"{LocalTabsPath}.Preferences.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 175f);
 
     public static LoadableAsset<Sprite> LocalGameplay { get; } =
-        new LoadableResourceAsset($"{LocalTabsPath}.Gameplay.png", 175f);
+        new LoadableResourceAsset($"{LocalTabsPath}.Gameplay.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 175f);
 
     public static void Initialize()
     {

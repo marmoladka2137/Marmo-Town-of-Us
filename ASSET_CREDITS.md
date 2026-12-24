@@ -87,3 +87,7 @@ New original transparent icons depict a chart with magnifier and a punching fist
 ## OG Marmolada pet
 
 The two transparent sprites under Resources/OgMarmolada are newly generated from the reference supplied by Marmo. The head follows the native animated hat attachment, and the standing sprite supplies the inventory preview. OG reuses the established original Mini Marmolada seated shoe artwork with a navy tint and smaller proportions. The standard Police skin and its original animations are loaded from the installed game at runtime. Existing MTOU artwork attribution applies to the new contribution. Rights in the supplied reference remain with its original owner.
+
+## Town of Us: Mira 1.8.0 role presentation
+
+The local beta reuses the existing imported 1.8.0 bundle (recorded in `SoulImport/PROVENANCE.json`) for the updated Warlock icon, kill-button artwork, Herbalist next-choice icons, and seven role introduction audio clips. The original sprites and audio are loaded from the source bundle; they retain their original authorship, rights and attribution to the Town of Us: Mira contributors. Existing source and asset permission notes apply. No new ownership or license for those third-party assets is asserted.

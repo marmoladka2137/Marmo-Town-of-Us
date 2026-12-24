@@ -1,8 +1,10 @@
 using Hazel;
 using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Gameplay;
+using MiraAPI.GameOptions;
 using Reactor.Networking.Attributes;
 using Reactor.Networking.Rpc;
+using TownOfUs.Modules.Components;
 using TownOfUs.Roles.Other;
 using UnityEngine;
 namespace TouMarmo.Modules;
@@ -26,11 +28,27 @@ internal sealed class AnalystReportRpc(TouMarmoPlugin plugin, uint id) : PlayerC
 
 public static class AnalystRuntime
 {
+    private const int HiddenCount = -1;
     private static AnalystReport? pending;
-    [RegisterEvent(-100000)]
+
+    // DeathEventHandlers updates the shared round number at priority -1.
+    [RegisterEvent]
     public static void Round(RoundStartEvent e)
     {
-        if (e.TriggeredByIntro || !MarmoSession.IsHost) return;
+        if (!MarmoSession.IsHost) return;
+
+        var options = OptionGroupSingleton<AnalystOptions>.Instance;
+        if (e.TriggeredByIntro)
+        {
+            if (!options.ReportAtGameStart.Value) return;
+        }
+        else
+        {
+            var completedMeetings = (HudManagerHelper.Instance?.CurrentRound ?? 1) - 1;
+            var interval = Math.Clamp((int)options.MeetingsBetweenReports.Value, 1, 5);
+            if (completedMeetings < 1 || completedMeetings % interval != 0) return;
+        }
+
         int crew = 0, impostors = 0, neutral = 0;
         var analysts = new List<PlayerControl>();
         foreach (var p in PlayerControl.AllPlayerControls)
@@ -43,7 +61,8 @@ public static class AnalystRuntime
         }
         foreach (var owner in analysts)
         {
-            var report = new AnalystReport(owner.PlayerId, crew, impostors, neutral);
+            var report = new AnalystReport(owner.PlayerId, crew, impostors,
+                options.ShowNeutralCount.Value ? neutral : HiddenCount);
             if (owner.AmOwner) Receive(report);
             else if (owner.OwnerId >= 0)
                 Rpc<AnalystReportRpc>.Instance.SendTo(PlayerControl.LocalPlayer, owner.OwnerId, report);
@@ -66,9 +85,11 @@ public static class AnalystRuntime
             Clear();
             return;
         }
-        if (MeetingHud.Instance || ExileController.Instance || !HudManager.Instance) return;
+        if (IntroCutscene.Instance || MeetingHud.Instance || ExileController.Instance || !HudManager.Instance) return;
         Clear();
-        Helpers.CreateAndShowNotification($"Alive: <color=#8CE9FF>Crewmates {report.Crew}</color>  <color=#FF6666>Impostors {report.Impostors}</color>  Neutrals {report.Neutral}",
+        var message = $"Alive: <color=#8CE9FF>Crewmates {report.Crew}</color>  <color=#FF6666>Impostors {report.Impostors}</color>";
+        if (report.Neutral != HiddenCount) message += $"  Neutrals {report.Neutral}";
+        Helpers.CreateAndShowNotification(message,
             Color.white, new Vector3(0, 1, -20), spr: AnalystHeavyHandAssets.Analyst.LoadAsset());
     }
 

@@ -19,22 +19,19 @@ public sealed class GuesserMenu : CustomPaginableMenu
 
     [HideFromIl2Cpp]
     public void Begin(Func<RoleBehaviour, bool> roleMatch, Action<RoleBehaviour> onRoleClick,
-        Func<BaseModifier, bool>? modifierMatch = null, Action<BaseModifier>? onModifierClick = null)
+        Func<BaseModifier, bool>? modifierMatch = null, Action<BaseModifier>? onModifierClick = null,
+        Func<RoleBehaviour, bool>? additionalRoleMatch = null)
     {
         Begin(() =>
         {
             var roles = MiscUtils.GetPotentialRoles().Where(roleMatch).ToList();
 
-            var allRoles = MiscUtils.AllRoles.Where(roleMatch).Where(x => x is IGuessable && !roles.Contains(x)).ToList();
-
-            if (allRoles.Count > 0)
+            foreach (var role in MiscUtils.AllRoles)
             {
-                foreach (var addedRole in allRoles)
+                if ((role is IGuessable { CanBeGuessed: true } || additionalRoleMatch?.Invoke(role) == true)
+                    && roleMatch(role) && !roles.Contains(role))
                 {
-                    if (addedRole is IGuessable guessable && guessable.CanBeGuessed)
-                    {
-                        roles.Add(addedRole);
-                    }
+                    roles.Add(role);
                 }
             }
 
