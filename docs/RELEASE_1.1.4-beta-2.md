@@ -1,6 +1,6 @@
 # MTOU 1.1.4 BETA-2
 
-Source build inputs: `3d9c9204fdcb190e5dc5b2a87b2cee79adc677ff`.
+Source build inputs: `f77ad00bcc627560946aac3fcd4f73fb970cd406`. Mod DLL SHA-256: `551BD6AAC6D80EED053A9D39572379BF0EE1EA6B1F91E59F5F1E6073243E5212`.
 
 ### Polski
 
