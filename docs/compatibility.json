@@ -5,7 +5,7 @@
       "tag": "v1.1.4-beta-2",
       "version": "1.1.4 BETA-2",
       "assembly_revision": "1.1.4.2",
-      "source_commit": "f77ad00bcc627560946aac3fcd4f73fb970cd406",
+      "source_commit": "3cc29706fb2a709ad388f34d4fab14ee1d46262f",
       "among_us": "2026.12.1",
       "store_version": "Steam",
       "platforms": "Windows x64 \u2014 Steam",
@@ -16,7 +16,7 @@
         "commit": "b56f24a0e5fed86ce7decddf227e292672ebd857",
         "integrated_version": "1.7.9-integrated"
       },
-      "verification": "Withdrawn; built with MiraAPI 0.6.2; online lobby verification pending",
+      "verification": "Built with MiraAPI 0.6.2; automated checks passed; online lobby verification pending",
       "distribution": "manual"
     },
     {
