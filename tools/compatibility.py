@@ -53,6 +53,8 @@ def check_source(rows):
     assert f'const string Version = "{row["upstream"]["integrated_version"]}"' in plugin, 'Integrated Mira version changed; review compatibility'
     provenance = (ROOT / 'SOURCE_PROVENANCE.md').read_text(encoding='utf-8-sig')
     assert row['upstream']['commit'] in provenance, 'Upstream commit is missing from provenance'
+    if row.get('distribution') == 'manual':
+        return
     installer = (ROOT / 'tools/SteamInstaller/InstallerCore.cs').read_text(encoding='utf-8-sig')
     assert f'gameVersion == "{row["among_us"]}"' in installer, 'Installer game-version target and compatibility differ'
 
