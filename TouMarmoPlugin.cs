@@ -20,14 +20,14 @@ namespace TouMarmo;
 [BepInPlugin(PluginId, PluginName, PluginVersion)]
 [BepInProcess("Among Us.exe")]
 [BepInDependency(ReactorPlugin.Id)]
-[BepInDependency(MiraApiPlugin.Id)]
+[BepInDependency(MiraApiPlugin.Id, "0.6.2")]
 [ReactorModFlags(ModFlags.RequireOnAllClients)]
 public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
 {
     public const string PluginId = "pl.marmo.toumarmo";
     public const string PluginName = "Marmo Town of Us";
     public const string PluginVersion = "1.1.4";
-    public const string DisplayVersion = "1.1.4 BETA-1";
+    public const string DisplayVersion = "1.1.4 BETA-2";
     // MTOU release preparation, 2026-11-17. Self-assigned all-client UUID;
     // distinct from the unchanged BepInEx plugin ID. Keep stable across releases.
     public const string LobbyRegistrationGuid = "f3dc9545-e8f3-4a99-a95d-17ae396dd698";
@@ -88,7 +88,7 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
         }
 
         MigrateUniversalModifierOptions();
-        MiraLocaleManager.Register(PluginId, "TouMarmo");
+        MiraLocaleManager.Register(PluginId, "TouMarmo", typeof(TouMarmoPlugin).Assembly);
 
         try
         {
