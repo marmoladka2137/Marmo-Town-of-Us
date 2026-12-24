@@ -1,55 +1,34 @@
 # Marmo Town of Us
 
+**1.1.4 BETA-1 · Windows x64 · Among Us 2026.9.29 (19.0.0)**
 
+### [Download MTOU 1.1.4 BETA-1](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.1.4-beta-1/MTOU-Steam-1.1.4-BETA-1.zip)
 
-**1.1.4 BETA-2 · Windows x64 · Among Us 2026.12.1 (Steam)**
-
-
-
-### [Download MTOU 1.1.4 BETA-2](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.1.4-beta-2/MTOU-Steam-1.1.4-BETA-1.zip)
-
-
-
-[Release notes](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-2) · [Source code](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.1.4-beta-2/MTOU-Source-1.1.4-BETA-1.zip) · [Stable 1.1.3](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.3) · [Discord](https://dc.gg/mtou)
-
-
+[Release notes](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-1) · [Source code](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.1.4-beta-1/MTOU-Source-1.1.4-BETA-1.zip) · [Stable 1.1.3](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.3) · [Discord](https://dc.gg/mtou)
 
 Marmo Town of Us is a community mod based on Town of Us: Mira, with additional roles, modifiers and cosmetics. Everyone in a lobby needs the same MTOU build. ToU Mira is integrated: do not install a separate `TownOfUsMira.dll`.
 
+## What's new in 1.1.4 BETA-1
 
-
-## What’s new
-
-
-
-- MiraAPI 0.6.2, Analyst report settings and optional Assassin guesses against Death.
-
-- Lobby HUD startup and Death ejection fixes.
-
-
+- New roles: **Analyst**, **Mechanic** and **Loan Shark**.
+- New modifiers: **Overtime** and **Heavy Hand**.
+- Og marmolada, four masks, neutral victory options and dynamic role requirements.
+- Lobby stability, Enigma missions, ability synchronization and cosmetic animation improvements.
 
 See the [changelog](CHANGELOG.md).
 
-
-
 **Role & modifier catalog:** [Roles (EN)](ROLES.md) · [Modifiers (EN)](MODIFIERS.md) · [Role (PL)](ROLES.pl.md) · [Modyfikatory (PL)](MODIFIERS.pl.md).
-
-
 
 ## Installation
 
-
-
 Extract the ZIP into a separate copy of your compatible Among Us installation, next to `Among Us.exe`, and launch the game there. Your own copy of Among Us is required; the base game is not included. The download contains mod files and dependencies, with source code supplied separately.
-
-
 
 <!-- compatibility:start -->
 ## Compatibility
 
 | MTOU release | Among Us target | Integrated Town of Us: Mira base | Platform | Verification |
 |---|---|---|---|---|
-| [1.1.4 BETA-2](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-2) | 2026.12.1 (Steam) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam | Built with MiraAPI 0.6.2; automated checks passed; online lobby verification pending |
+| [1.1.4 BETA-2](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-2) | 2026.12.1 (Steam) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam | Withdrawn; built with MiraAPI 0.6.2; online lobby verification pending |
 | [1.1.4 BETA-1](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-1) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; automated checks only; full multiplayer and Epic gameplay unverified |
 | [1.1.3](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.3) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; automated checks only; full multiplayer and Epic gameplay unverified |
 | [1.1.2](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.2) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; automated checks only; full multiplayer and Epic gameplay unverified |
