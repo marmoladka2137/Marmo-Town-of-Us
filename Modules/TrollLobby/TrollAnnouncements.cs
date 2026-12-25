@@ -1,5 +1,6 @@
 using Reactor.Networking.Attributes;
 using Reactor.Networking.Rpc;
+using InnerNet;
 using TownOfUs.Patches.Options;
 using UnityEngine;
 
@@ -24,9 +25,12 @@ internal static class TrollAnnouncements
 
     internal static void Publish(bool enabled,string command="")
     {
-        if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost ||
-            !LobbyBehaviour.Instance || !PlayerControl.LocalPlayer) return;
-        RpcAnnouncement(PlayerControl.LocalPlayer,enabled,command);
+        var client = AmongUsClient.Instance;
+        var player = PlayerControl.LocalPlayer;
+        if (!client || !client.AmHost || !client.AmConnected ||
+            client.GameState != InnerNetClient.GameStates.Joined ||
+            !LobbyBehaviour.Instance || !player || !player.Data || player.Data.Disconnected) return;
+        RpcAnnouncement(player,enabled,command);
     }
 
     [MethodRpc(4880,LocalHandling=RpcLocalHandling.Before)]
@@ -75,7 +79,11 @@ internal static class TrollAnnouncements
             requests=0;nextRequest=0;shownInLobby=false;messages.Clear();
             return;
         }
-        if(AmongUsClient.Instance && AmongUsClient.Instance.AmHost && Time.unscaledTime>=nextCheck)
+        var client = AmongUsClient.Instance;
+        if (!client || !client.AmConnected || client.GameState != InnerNetClient.GameStates.Joined)
+            return;
+
+        if(client.AmHost && Time.unscaledTime>=nextCheck)
         {
             nextCheck=Time.unscaledTime+.5f;
             if(TrollRuntime.Host || TrollRuntime.DisabledForRoom)
@@ -90,8 +98,9 @@ internal static class TrollAnnouncements
                 Publish(false);
             }
         }
-        if(AmongUsClient.Instance && !AmongUsClient.Instance.AmHost && !shownInLobby &&
-            requests<2 && ClientBuildGate.Trusted && Time.unscaledTime>=nextRequest && PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.Data)
+        if(!client.AmHost && !shownInLobby &&
+            requests<2 && ClientBuildGate.Trusted && Time.unscaledTime>=nextRequest &&
+            PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.Data && !PlayerControl.LocalPlayer.Data.Disconnected)
         {
             requests++;
             nextRequest=Time.unscaledTime+3f;

@@ -1,4 +1,5 @@
 using TouMarmo.Modules.TrollLobby;
+using InnerNet;
 int checks=0;
 void Check(bool ok,string why){checks++;if(!ok)throw new Exception(why);}
 var host=new PlayerControl{Host=true,NetId=1};
@@ -43,11 +44,26 @@ Check(TrollRuntime.DisabledForRoom&&!TrollAnnouncements.IsActive,"Host records o
 TrollAnnouncements.Reset();MiscUtils.Messages.Clear();
 TrollAnnouncements.RpcRequestStatus(peer);TrollAnnouncements.Tick();
 Check(!TrollAnnouncements.IsActive&&MiscUtils.Messages.Count==1,"Host answers later requests with OFF after disable");
+// A stale lobby scene may still tick after a kick. Do not spend or send a status request.
+TrollAnnouncements.Reset();
+AmongUsClient.Instance.AmHost=false;PlayerControl.LocalPlayer=peer;
+var requestCount=typeof(TrollAnnouncements).GetField("requests",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)!;
+AmongUsClient.Instance.GameState=InnerNetClient.GameStates.NotJoined;
+TrollAnnouncements.Tick();
+Check((int)requestCount.GetValue(null)! == 0,"A pending lobby cannot send a status request");
+AmongUsClient.Instance.GameState=InnerNetClient.GameStates.Joined;
+AmongUsClient.Instance.AmConnected=false;
+TrollAnnouncements.Tick();
+Check((int)requestCount.GetValue(null)! == 0,"A disconnected lobby cannot send a status request");
+AmongUsClient.Instance.AmConnected=true;
+TrollAnnouncements.Tick();
+Check((int)requestCount.GetValue(null)! == 1,"Status requests still run after joining");
 Console.WriteLine($"PASS {checks} production Troll Lobby announcement and one-way disable checks with API doubles.");
 public class Obj {public static implicit operator bool(Obj? o)=>o!=null;}
 public class Info:Obj{public bool Disconnected;}
 public class PlayerControl:Obj{public static PlayerControl LocalPlayer=null!;public Info Data=new();public bool Host;public uint NetId;public bool IsHost()=>Host;}
-public class AmongUsClient:Obj{public static AmongUsClient Instance=new();public bool AmHost;}
+public class AmongUsClient:Obj{public static AmongUsClient Instance=new();public bool AmHost,AmConnected=true;public InnerNetClient.GameStates GameState=InnerNetClient.GameStates.Joined;}
+namespace InnerNet{public class InnerNetClient{public enum GameStates{NotJoined,Joined}}}
 public static class LobbyBehaviour{public static bool Instance;}
 public class HudManager:Obj{public static HudManager? Instance;public Chat Chat=new();}
 public class Chat:Obj{public Scroller scroller=new();}

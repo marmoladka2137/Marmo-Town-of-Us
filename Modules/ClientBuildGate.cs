@@ -15,7 +15,9 @@ public static class ClientBuildGate
     private static int hostId=int.MinValue;
     private static float deadline,nextHello;
     private static bool rejected,helloSent;
-    private static readonly MethodInfo ApplyOptions=AccessTools.Method(typeof(ModdedOptionsManager),"HandleSyncOptions");
+    internal static readonly MethodInfo SyncOptionsHandler = AccessTools.Method(
+        typeof(ModdedOptionsManager), "HandleSyncOptions", [typeof(bool), typeof(NetData[])]);
+    private static readonly Action<bool, NetData[]> ApplyOptions = SyncOptionsHandler.CreateDelegate<Action<bool, NetData[]>>();
     private static PlayerControl? cachedHost;
     public static PlayerControl? Host
     {
@@ -45,7 +47,8 @@ public static class ClientBuildGate
     public static void Receive(PlayerControl peer)
     {
         var c=AmongUsClient.Instance;
-        if(!c || !peer || !PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.Data) return;
+        if(!c || !c.AmConnected || c.GameState == InnerNet.InnerNetClient.GameStates.NotJoined ||
+            !peer || !PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.Data) return;
         if(c.AmHost)
         {
             // MiraAPI.CreatePlayerPatch already sends the complete settings to this peer.
@@ -59,7 +62,7 @@ public static class ClientBuildGate
         if(!BuildCompatibility.Verified(peer)) { Reject();return; }
         if(pendingOptions.Count==0) return;
         var data=pendingOptions.Values.ToArray();pendingOptions.Clear();
-        try { ApplyOptions.Invoke(null,new object[]{data}); }
+        try { ApplyOptions(false, data); }
         catch (Exception ex)
         {
             Error($"[MTOU lobby] Settings synchronization failed: {ex}");
@@ -79,7 +82,7 @@ public static class ClientBuildGate
     public static void Tick()
     {
         var c=AmongUsClient.Instance;
-        if(!c || c.GameState==InnerNet.InnerNetClient.GameStates.NotJoined)return;
+        if(!c || !c.AmConnected || c.GameState==InnerNet.InnerNetClient.GameStates.NotJoined)return;
         if(Bypass || rejected || !LobbyBehaviour.Instance || !PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.Data) return;
         ObserveHost(c.HostId);
         var host=Host;
@@ -148,7 +151,7 @@ public static class ClientBuildGateStart
 [HarmonyPatch]
 public static class ClientBuildOptionsGate
 {
-    public static MethodBase TargetMethod()=>AccessTools.Method(typeof(ModdedOptionsManager),"HandleSyncOptions");
+    public static MethodBase TargetMethod()=>ClientBuildGate.SyncOptionsHandler;
     [HarmonyPrefix] public static bool Prefix(NetData[] data)=>ClientBuildGate.Options(data);
 }
 [HarmonyPatch]
