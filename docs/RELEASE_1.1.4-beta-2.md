@@ -1,6 +1,6 @@
 # MTOU 1.1.4 BETA-2
 
-Corrected source build inputs: `3cc29706fb2a709ad388f34d4fab14ee1d46262f`. Mod DLL SHA-256: `F0EEB54989C6B044AF13661FC07421CEA9D4E1BD7257F48E4591CB8724A5178C`. The updated source ZIP corresponds to the corrected download. The original beta tag is retained.
+Corrected source build inputs: `6dd8f484ec28ebcae865ba26889043bd198681fb`. Mod DLL SHA-256: `643E69546C3C608241BCD159B3AC73E6D79C11467C5F3F050676C97A3DABC020`. The updated source ZIP corresponds to the corrected download. The original beta tag is retained.
 
 ### Polski
 
@@ -10,7 +10,8 @@ Corrected source build inputs: `3cc29706fb2a709ad388f34d4fab14ee1d46262f`. Mod D
 - Odświeżone ikony i dźwięki wybranych ról.
 
 **Naprawiono**
-- Błąd inicjalizacji HUD podczas tworzenia lobby i crash przy starcie gry.
+- Błąd inicjalizacji HUD i crash przy starcie gry.
+- Synchronizację ustawień podczas dołączania oraz wysyłanie RPC Troll Lobby po rozłączeniu.
 - Wygraną Death po wyrzuceniu ze spotkania, także przez Prosecutora.
 
 ### English
@@ -21,7 +22,8 @@ Corrected source build inputs: `3cc29706fb2a709ad388f34d4fab14ee1d46262f`. Mod D
 - Refreshed icons and sounds for selected roles.
 
 **Fixes**
-- Fixed a HUD initialization error when creating a lobby and a game startup crash.
+- Fixed a HUD initialization error and a game startup crash.
+- Fixed lobby settings sync when joining and a Troll Lobby RPC sent after disconnecting.
 - Fixed Death claiming victory after ejection, including by Prosecutor.
 
 **Windows x64 · Steam · Among Us 2026.12.1**
@@ -30,4 +32,4 @@ PL — Wypakuj paczkę do osobnej, czystej kopii gry, obok `Among Us.exe`. Wszys
 
 EN — Extract the package into a separate, clean copy of the game, next to `Among Us.exe`. Every player needs the same beta build. Automated checks passed. Online lobby creation on the affected player's machine is pending verification.
 
-[Poprawiony kod źródłowy / Corrected source](https://github.com/marmoladka2137/Marmo-Town-of-Us/tree/3cc29706fb2a709ad388f34d4fab14ee1d46262f).
+[Poprawiony kod źródłowy / Corrected source](https://github.com/marmoladka2137/Marmo-Town-of-Us/tree/6dd8f484ec28ebcae865ba26889043bd198681fb).
