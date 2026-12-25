@@ -127,6 +127,22 @@ public static class MimicUiNames
 [HarmonyPatch]
 public static class MimicCosmeticLock
 {
+    private static readonly Lazy<bool> installed = new(() =>
+    {
+        try
+        {
+            new Harmony(TouMarmoPlugin.PluginId + ".mimic").CreateClassProcessor(typeof(MimicCosmeticLock)).Patch();
+            return true;
+        }
+        catch (Exception error)
+        {
+            Error($"[MTOU Mimic] Could not initialize the cosmetic lock: {error}");
+            return false;
+        }
+    });
+
+    internal static bool EnsureInstalled() => installed.Value;
+
     public static IEnumerable<MethodBase> TargetMethods() => typeof(PlayerControl)
         .GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.DeclaredOnly)
         .Where(m=>new[]{"SetName","SetColor","SetHat","SetSkin","SetVisor","SetPet","SetNamePlate"}.Contains(m.Name));

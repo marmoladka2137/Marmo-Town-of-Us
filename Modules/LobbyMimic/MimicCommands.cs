@@ -22,7 +22,9 @@ public static class MimicCommands
                 p.Data.PlayerName.Equals(name,StringComparison.OrdinalIgnoreCase)).ToArray();
             if(matches.Length==0) message="Player not found. Use their full original lobby name.";
             else if(matches.Length>1) message="More than one player has that name. Rename one before using Mimic.";
-            else {MimicRuntime.Begin(matches[0]);message="Mimic enabled until the end of the next game. Use /unmimic in the lobby to cancel.";}
+            else message=MimicRuntime.Begin(matches[0])
+                ? "Mimic enabled until the end of the next game. Use /unmimic in the lobby to cancel."
+                : "Mimic could not be enabled. Check the game log.";
         }
         MiscUtils.AddSystemChat(PlayerControl.LocalPlayer.Data,"<color=#8BFDFD>System</color>",message);
         chat.freeChatField.Clear();chat.quickChatMenu.Clear();chat.quickChatField.Clear();chat.UpdateChatMode();

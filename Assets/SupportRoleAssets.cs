@@ -4,7 +4,7 @@ namespace TouMarmo.Assets;
 
 public static class SupportRoleAssets
 {
-    private static readonly LoadableResourceAsset Atlas = new("TouMarmo.Resources.SupportRoles.Icons.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 512f);
+    private static readonly LoadableResourceAsset Atlas = new("TouMarmo.Resources.SupportRoles.Icons.png", 512f);
     public static LoadableAsset<Sprite> Mechanic { get; } = new Icon(0, 0);
     public static LoadableAsset<Sprite> LoanShark { get; } = new Icon(1, 0);
     public static LoadableAsset<Sprite> Overtime { get; } = new Icon(2, 0);

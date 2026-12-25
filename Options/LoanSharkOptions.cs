@@ -6,7 +6,7 @@ namespace TouMarmo.Options;
 public sealed class LoanSharkOptions : AbstractRoleOptionGroup<LoanSharkRole>
 {
     public override string GroupName => "Loan Shark";
-    [ModdedEnumOption<LoanCompletionMode>("After Required Loans", (LoanCompletionMode[]?)null, ["End Game And Win", "Win With Others", "Nothing"])]
+    [ModdedEnumOption("After Required Loans", typeof(LoanCompletionMode), ["End Game And Win", "Win With Others", "Nothing"])]
     public LoanCompletionMode AfterRequiredLoans { get; set; } = LoanCompletionMode.EndGameAndWin;
     public ModdedNumberOption Delay { get; } = new("Loan Delay", 3, 0, 30, 1, MiraNumberSuffixes.Seconds, "0.0");
     public ModdedNumberOption Cooldown { get; } = new("Loan Cooldown", 25, 5, 60, 2.5f, MiraNumberSuffixes.Seconds, "0.0");

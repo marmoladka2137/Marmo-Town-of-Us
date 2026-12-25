@@ -10,7 +10,7 @@ public sealed class MirrorcasterOptions : AbstractRoleOptionGroup<MirrorcasterRo
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Mirrorcaster", "Mirrorcaster");
 
-    [ModdedEnumOption<MirrorOption>("TouOptionMirrorcasterWhoGetsMurderAttemptIndicator", (MirrorOption[]?)null,
+    [ModdedEnumOption("TouOptionMirrorcasterWhoGetsMurderAttemptIndicator", typeof(MirrorOption),
         ["TouOptionMirrorcasterNotifEnumMirrorcaster", "TouOptionMirrorcasterNotifEnumMirrorcasterAndKiller"])]
     public MirrorOption WhoGetsNotification { get; set; } = MirrorOption.MirrorcasterAndKiller;
 
@@ -23,7 +23,8 @@ public sealed class MirrorcasterOptions : AbstractRoleOptionGroup<MirrorcasterRo
     public ModdedNumberOption UnleashCooldown { get; } =
         new($"TouOptionMirrorcasterUnleashCooldown", 15f, 0f, 60f, 2.5f, MiraNumberSuffixes.Seconds);
 
-    public ModdedEnumOption<MirrorAttackInfo> AttackInformationGiven { get; set; } = new("TouOptionMirrorcasterAttackInformationGiven", MirrorAttackInfo.Subalignment, (MirrorAttackInfo[]?)null, ["TouOptionMirrorcasterInfoEnumRole", "TouOptionMirrorcasterInfoEnumSubalignment", "TouOptionMirrorcasterInfoEnumFaction", "TouOptionMirrorcasterInfoEnumNothing"]);
+    public ModdedEnumOption AttackInformationGiven { get; set; } = new("TouOptionMirrorcasterAttackInformationGiven", (int)MirrorAttackInfo.Subalignment, typeof(MirrorAttackInfo),
+        ["TouOptionMirrorcasterInfoEnumRole", "TouOptionMirrorcasterInfoEnumSubalignment", "TouOptionMirrorcasterInfoEnumFaction", "TouOptionMirrorcasterInfoEnumNothing"]);
 
     [ModdedToggleOption("TouOptionMirrorcasterAccumulateMultipleUnleashes")]
     public bool MultiUnleash { get; set; } = false;

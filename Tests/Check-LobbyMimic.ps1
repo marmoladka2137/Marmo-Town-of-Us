@@ -23,7 +23,7 @@ namespace TouMarmo.Modules.LobbyMimic {
   public static MimicSession Session=new();public static bool Host,Lobby,Started;
   public static bool CanCommand=>MimicSession.CanCommand(Host,Lobby,Started);
   public static int Begins,Stops;public static PlayerControl Selected;
-  public static void Begin(PlayerControl p){Begins++;Selected=p;}
+  public static bool Begin(PlayerControl p){Begins++;Selected=p;return true;}
   public static void RpcStop(PlayerControl p,int v){Stops++;}
  }
 }

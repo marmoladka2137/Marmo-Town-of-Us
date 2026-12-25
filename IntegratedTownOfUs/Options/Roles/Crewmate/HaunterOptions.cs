@@ -17,7 +17,7 @@ public sealed class HaunterOptions : AbstractRoleOptionGroup<HaunterRole>
     [ModdedToggleOption("TouOptionHaunterRevealNeutralRoles")]
     public bool RevealNeutralRoles { get; set; } = false;
 
-    [ModdedEnumOption<HaunterRoleClickableType>("TouOptionHaunterCanBeClickedBy", (HaunterRoleClickableType[]?)null,
+    [ModdedEnumOption("TouOptionHaunterCanBeClickedBy", typeof(HaunterRoleClickableType),
         ["TouOptionHaunterClickEnumEveryone", "TouOptionHaunterClickEnumNonCrew", "TouOptionHaunterClickEnumImpsOnly"])]
     public HaunterRoleClickableType HaunterCanBeClickedBy { get; set; } = HaunterRoleClickableType.NonCrew;
 

@@ -29,10 +29,11 @@ public static class MimicRuntime
     private static bool Host(PlayerControl p) => p && AmongUsClient.Instance && p.OwnerId==AmongUsClient.Instance.HostId;
     private static bool Valid(OutfitSnapshot? s) => s != null && s.Color>=0 && s.Color<Palette.PlayerColors.Length &&
         new[]{s.Name,s.Hat,s.Skin,s.Visor,s.Pet,s.NamePlate}.All(v=>v!=null && v.Length<=256);
-    public static void Begin(PlayerControl source)
+    public static bool Begin(PlayerControl source)
     {
-        if (!CanCommand || !source || !source.Data) return;
+        if (!CanCommand || !source || !source.Data || !MimicCosmeticLock.EnsureInstalled()) return false;
         RpcState(PlayerControl.LocalPlayer, Math.Max(Session.Version,Session.Retired)+1, JsonSerializer.Serialize(Read(source.Data.DefaultOutfit)));
+        return true;
     }
     [MethodRpc(4300, LocalHandling=RpcLocalHandling.Before)]
     public static void RpcState(PlayerControl host,int version,string json)
@@ -41,7 +42,8 @@ public static class MimicRuntime
         OutfitSnapshot? target;
         try { target=JsonSerializer.Deserialize<OutfitSnapshot>(json); } catch(JsonException) { return; }
         var changed = !Active || version != Session.Version;
-        if (!Valid(target) || !Session.Begin(version,target!)) return;
+        if (!Valid(target) || version <= Session.Retired || version < Session.Version ||
+            !MimicCosmeticLock.EnsureInstalled() || !Session.Begin(version,target!)) return;
         if (!changed) return;
         foreach(var p in PlayerControl.AllPlayerControls.ToArray())
             if (p && p.Data && !p.Data.Disconnected && !string.IsNullOrEmpty(p.Data.PlayerName))

@@ -340,7 +340,7 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
    var visible=Art.enabled&&Pet.visible&&!presentationHidden;
    nativeShown=nativeModel?.Tick(owner!,motion.Moving,flip,visible,Art.color.a,reaction,reactions.Elapsed(Time.time))??false;
    Art.flipX=IsOg&&!nativeShown?!flip:flip;
-   if(reaction==MiniMarmoladaReaction.Petting && nativeShown &&
+   if(reaction==MiniMarmoladaReaction.Petting && visible && nativeShown &&
       owner!.cosmetics && owner.cosmetics.PettingHand && TryHeadContact(out var head))
        (hand??=new()).Draw(owner.cosmetics.PettingHand.HandSprite,Art,head,reactions.Elapsed(Time.time),presentationHidden || !Art.enabled,IsOg?0:2);
    else hand?.Release();

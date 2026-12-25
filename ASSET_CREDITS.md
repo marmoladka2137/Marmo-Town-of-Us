@@ -78,7 +78,7 @@ The current `Resources/Pelican/Swallow.png` is a new compact pelican head/short-
 `Resources/Audio/DoctorRevealChime.wav` now contains the user-supplied `521639__fupicat__winbrass.wav` unchanged: **WinBrass.wav by Fupicat**, [Freesound #521639](https://freesound.org/people/Fupicat/sounds/521639/), CC0 1.0. This audio is not original Marmo artwork and is not relicensed under the MTOU artwork terms. The existing reveal trigger and playback volume remain unchanged.
 ## Soul Collector from the user-supplied TownOfUsMira DLL
 
-Soul Collector and Death code, sprites, soul prefabs and animated scythe/lantern come from the supplied TownOfUsMira 1.8.0.0 DLL. Original Town of Us Mira authors retain authorship and credit. The imported asset bundle is stored separately and its Unity bundle name is changed to avoid a collision with the existing MTOU bundle. The local port adapts APIs, reserves MTOU RPC IDs and uses the existing MTOU system chat with the original portrait for the Death announcement. See `SoulImport/PROVENANCE.json` for the input checksum. Existing upstream license notices remain in place.
+Soul Collector and Death code, sprites, soul prefabs and animated scythe/lantern come from the supplied TownOfUsMira 1.8.0.0 DLL. Original Town of Us Mira authors retain authorship and credit. The Windows build shares one Mira 1.8.0 asset bundle across all roles. The Deputy outfit sprite is preserved from the previous Mira asset bundle in `Resources/Deputy/Outfit.png`. The local port adapts APIs, reserves MTOU RPC IDs and uses the existing MTOU system chat with the original portrait for the Death announcement. See `SoulImport/PROVENANCE.json` for the input checksum. Existing upstream license notices remain in place.
 
 ## Analyst and Heavy Hand
 

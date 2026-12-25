@@ -79,19 +79,22 @@ public sealed class BetterSkeldOptions : AbstractOptionGroup
                 MapTweakMode.PerMap
         };
 
-    public ModdedEnumOption<MapDoorType> SkeldDoorType { get; set; } = new("TownOfUsMira.BetterMaps.Option.SkeldDoorType", MapDoorType.Skeld, (MapDoorType[]?)null, [
+    public ModdedEnumOption SkeldDoorType { get; set; } = new("TownOfUsMira.BetterMaps.Option.SkeldDoorType", (int)MapDoorType.Skeld, typeof(MapDoorType),
+    [
         "TownOfUsMira.BetterMaps.Option.DoorsEnumSkeld", "TownOfUsMira.BetterMaps.Option.DoorsEnumPolus", "TownOfUsMira.BetterMaps.Option.DoorsEnumAirship",
         "TownOfUsMira.BetterMaps.Option.DoorsEnumFungle", "TownOfUsMira.BetterMaps.Option.DoorsEnumSubmerged", "TownOfUsMira.BetterMaps.Option.DoorsEnumNoDoors",
         "TownOfUsMira.BetterMaps.Option.DoorsEnumRandom"
     ]);
 
-    public ModdedEnumOption<SkeldVentMode> BetterVentNetwork { get; set; } = new("TownOfUsMira.BetterMaps.Option.SkeldVentNetwork",
-        SkeldVentMode.Normal, (SkeldVentMode[]?)null, [
+    public ModdedEnumOption BetterVentNetwork { get; set; } = new("TownOfUsMira.BetterMaps.Option.SkeldVentNetwork",
+        (int)SkeldVentMode.Normal, typeof(SkeldVentMode),
+        [
             "TownOfUsMira.BetterMaps.Option.SkeldVentModeEnumNormal", "TownOfUsMira.BetterMaps.Option.SkeldVentModeEnumFourGroups"
         ]);
 
-    public ModdedEnumOption<SkeldTheme> MapTheme { get; set; } = new("TownOfUsMira.BetterMaps.Option.MapsTheme",
-        SkeldTheme.Auto, (SkeldTheme[]?)null, [
+    public ModdedEnumOption MapTheme { get; set; } = new("TownOfUsMira.BetterMaps.Option.MapsTheme",
+        (int)SkeldTheme.Auto, typeof(SkeldTheme),
+        [
             "TownOfUsMira.BetterMaps.Option.MapsThemeEnumAuto", "TownOfUsMira.BetterMaps.Option.MapsThemeEnumBasic",
             "TownOfUsMira.BetterMaps.Option.MapsThemeEnumBirthday", "TownOfUsMira.BetterMaps.Option.MapsThemeEnumHalloween",
             "TownOfUsMira.BetterMaps.Option.MapsThemeEnumTvShow"

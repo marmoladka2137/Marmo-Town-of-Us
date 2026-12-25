@@ -94,4 +94,5 @@ namespace Manipulator{public class Session{public PlayerControl Owner=null!;}pub
 
 namespace TouMarmo.Modules.Papetir{public class Ledger{public bool Cursed(byte owner,byte target)=>State.Active;}public static class PapetirRuntime{public static Ledger Ledger=new();}}
 
-namespace MiraAPI.GameOptions{public class MiraNumberOptionComponent{public bool ShiftIncrementToggle;}}
+namespace MiraAPI.GameOptions{public class MiraNumberOptionComponent{public bool ShiftIncrementToggle;public NumberOptionMetadata? NumberOption;}public class NumberOptionMetadata{public string Title="";}}
+namespace TouMarmo.Options{public static class MechanicOptions{public const string ReductionDurationTitle="Reduction Duration";}}

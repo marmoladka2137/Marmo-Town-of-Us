@@ -7,7 +7,7 @@ public static class SilenceAssets
     public static LoadableAsset<Sprite> Icon { get; } = new CenteredIcon();
     private sealed class CenteredIcon : LoadableAsset<Sprite>
     {
-        private readonly LoadableResourceAsset source = new("TouMarmo.Resources.Silence.Icon.png", typeof(global::TouMarmo.TouMarmoPlugin).Assembly, 1000f);
+        private readonly LoadableResourceAsset source = new("TouMarmo.Resources.Silence.Icon.png", 1000f);
         public override Sprite LoadAsset()
         {
             if (LoadedAsset) return LoadedAsset!;

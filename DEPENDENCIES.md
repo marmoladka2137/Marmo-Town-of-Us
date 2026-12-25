@@ -1,5 +1,9 @@
 # Dependencies and development baseline
 
+## 1.1.4 BETA-3
+
+BETA-3 uses the Town of Us: Mira 1.7.9 Beta 1 code and loader baseline with MiraAPI 0.6.0. The release was built against Windows Steam Among Us 2026.12.1. The MiraAPI reference has SHA-256 `337CB6D8C2B75105578A05EC48A2364BF006E9EEE9BBF0D753E59B2105F92E9D`. The single asset bundle retains the previously imported Mira 1.8 artwork and Soul Collector resources. Full multiplayer verification is pending.
+
 ## 1.1.4 BETA-2 development build
 
 The local Windows x64 build targets Among Us 2026.12.1 (Steam) and the MiraAPI 0.6.2.0 binary from the Town of Us Mira 1.8.0 test installation. Set `AMONG_US_ROOT` to an initialized BepInEx IL2CPP installation with these game wrappers, Reactor and CorsacCosmetics. BETA-2 contains the integrated Town of Us roles and requires MiraAPI 0.6.2 or newer. Use the same tested build and API files on the host and all clients.

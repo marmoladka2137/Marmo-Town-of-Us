@@ -12,7 +12,7 @@ public sealed class InitialRoundOptions : AbstractOptionGroup
     public override uint GroupPriority => 1;
     public override LoadableAsset<Sprite> Sprite => TouRoleIcons.TimeLord;
 
-    [ModdedEnumOption<ModReveal>("TouOptionModifierReveal", (ModReveal[]?)null,
+    [ModdedEnumOption("TouOptionModifierReveal", typeof(ModReveal),
         [
             "TouOptionModifierRevealEnumAlliance",
             "TouOptionModifierRevealEnumUniversal",
@@ -27,7 +27,7 @@ public sealed class InitialRoundOptions : AbstractOptionGroup
         MiraNumberSuffixes.Seconds, "0.#")]
     public float GameStartCd { get; set; } = 10f;
 
-    [ModdedEnumOption<StartCooldownType>("TouOptionStartCooldownMode", (StartCooldownType[]?)null,
+    [ModdedEnumOption("TouOptionStartCooldownMode", typeof(StartCooldownType),
         [
             "TouOptionStartCooldownModeEnumAllButtons",
             "TouOptionStartCooldownModeEnumSpecificCooldowns",

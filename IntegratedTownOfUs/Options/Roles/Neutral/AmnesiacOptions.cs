@@ -22,11 +22,11 @@ public sealed class AmnesiacOptions : AbstractRoleOptionGroup<AmnesiacRole>
         Visible = () => OptionGroupSingleton<AmnesiacOptions>.Instance.RememberArrows
     };
 
-    public ModdedEnumOption<AssassinRemember> AmneTurnImpAssassin { get; } = new($"TouOptionAmnesiacAssassinImpostor",
-        AssassinRemember.IfAssassin, (AssassinRemember[]?)null, ["TouOptionAmnesiacAssassinEnumNever", "TouOptionAmnesiacAssassinEnumDependentImp", "TouOptionAmnesiacAssassinEnumAlways"]);
+    public ModdedEnumOption AmneTurnImpAssassin { get; } = new($"TouOptionAmnesiacAssassinImpostor",
+        (int)AssassinRemember.IfAssassin, typeof(AssassinRemember), ["TouOptionAmnesiacAssassinEnumNever", "TouOptionAmnesiacAssassinEnumDependentImp", "TouOptionAmnesiacAssassinEnumAlways"]);
 
-    public ModdedEnumOption<AssassinRemember> AmneTurnNeutAssassin { get; } =
-        new($"TouOptionAmnesiacAssassinNeutral", AssassinRemember.Always, (AssassinRemember[]?)null,
+    public ModdedEnumOption AmneTurnNeutAssassin { get; } =
+        new($"TouOptionAmnesiacAssassinNeutral", (int)AssassinRemember.Always, typeof(AssassinRemember),
             ["TouOptionAmnesiacAssassinEnumNever", "TouOptionAmnesiacAssassinEnumDependentNeut", "TouOptionAmnesiacAssassinEnumAlways"]);
 
     [MiraAPI.GameOptions.Attributes.ModdedToggleOption("Wins With Crewmates Without Remembering")]

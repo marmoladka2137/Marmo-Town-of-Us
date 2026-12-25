@@ -93,8 +93,9 @@ public sealed class RoleOptions : AbstractOptionGroup, IWikiOptionsSummaryProvid
     // Compatibility helper for legacy static access patterns in integrated code.
     public static bool GetIsClassicRoleAssignment() => OptionGroupSingleton<RoleOptions>.Instance?.IsClassicRoleAssignment ?? CustomGameModeManager.IsClassic();
 
-    public ModdedEnumOption<RoleSelectionMode> RoleAssignmentType { get; } =
-        new("TouOptionRoleAssignmentType", RoleSelectionMode.RoleList, (RoleSelectionMode[]?)null, [
+    public ModdedEnumOption RoleAssignmentType { get; } =
+        new("TouOptionRoleAssignmentType", (int)RoleSelectionMode.RoleList, typeof(RoleSelectionMode),
+            [
                 "TouOptionRoleAssignmentTypeEnumVanilla",
                 "TouOptionRoleAssignmentTypeEnumRoleList",
                 "TouOptionRoleAssignmentTypeEnumMinMaxList",
@@ -120,10 +121,12 @@ public sealed class RoleOptions : AbstractOptionGroup, IWikiOptionsSummaryProvid
     private static bool IsDraft =>
         OptionGroupSingleton<RoleOptions>.Instance.CurrentRoleDistribution() is RoleDistribution.Draft;
 
-    public bool RoleListEnabled => RoleAssignmentType.Value is RoleSelectionMode.RoleList;
+    public bool RoleListEnabled => RoleAssignmentType.Value is (int)RoleSelectionMode.RoleList;
 
-    /*public ModdedEnumOption<RequiredKiller> GuaranteedKiller { get; } =
-        new("TouOptionGuaranteedKiller", RequiredKiller.ImpostorOrNeutralKiller, (RequiredKiller[]?)null, [
+    /*public ModdedEnumOption GuaranteedKiller { get; } =
+        new("TouOptionGuaranteedKiller", (int)RequiredKiller.ImpostorOrNeutralKiller,
+            typeof(RequiredKiller),
+            [
                 "TouOptionGuaranteedKillerEnumImpostor",
                 "TouOptionGuaranteedKillerEnumNeutralKiller",
                 "TouOptionGuaranteedKillerEnumImpostorOrNeutralKiller"
@@ -142,7 +145,8 @@ public sealed class RoleOptions : AbstractOptionGroup, IWikiOptionsSummaryProvid
         };*/
 
     public ModdedEnumOption<DraftRecapMode> DraftRecap { get; } =
-        new("TouOptionDraftRecapDisplays", DraftRecapMode.Faction, (DraftRecapMode[]?)null, [
+        new("TouOptionDraftRecapDisplays", DraftRecapMode.Faction,
+            [
                 "TouOptionDraftDisplayEnumNothing",
                 "TouOptionDraftDisplayEnumFaction",
                 "TouOptionDraftDisplayEnumAlignment",
@@ -153,7 +157,8 @@ public sealed class RoleOptions : AbstractOptionGroup, IWikiOptionsSummaryProvid
         };
 
     public ModdedEnumOption<DraftRecapMode> DraftSidebarDisplay { get; } =
-        new("TouOptionDraftSidebarDisplays", DraftRecapMode.Faction, (DraftRecapMode[]?)null, [
+        new("TouOptionDraftSidebarDisplays", DraftRecapMode.Faction,
+            [
                 "TouOptionDraftDisplayEnumNothing",
                 "TouOptionDraftDisplayEnumFaction",
                 "TouOptionDraftDisplayEnumAlignment",
@@ -252,7 +257,7 @@ public sealed class RoleOptions : AbstractOptionGroup, IWikiOptionsSummaryProvid
 
     public ModdedOptionList<ModdedEnumOption<RoleListOption>> Slot { get; } =
         new(15, i => new($"TouOptionRoleListSlot{i + 1}",
-                         i + 2 % 5 == 0 ? RoleListOption.ImpCommon : RoleListOption.CrewCommon, (RoleListOption[]?)null,
+                         i + 2 % 5 == 0 ? RoleListOption.ImpCommon : RoleListOption.CrewCommon,
                          OptionStrings)
             {
                 Visible = () => OptionGroupSingleton<RoleOptions>.Instance.CurrentRoleDistribution() is RoleDistribution.RoleList

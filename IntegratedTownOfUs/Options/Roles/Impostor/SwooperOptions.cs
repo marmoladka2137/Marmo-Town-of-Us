@@ -19,9 +19,11 @@ public sealed class SwooperOptions : AbstractRoleOptionGroup<SwooperRole>
     [ModdedNumberOption("TouOptionSwooperSwoopDuration", 5f, 15f, 2.5f, MiraNumberSuffixes.Seconds)]
     public float SwoopDuration { get; set; } = 10f;
 
-    public ModdedEnumOption<SwoopTracking> TrackedMidSwoop { get; set; } = new("TouOptionSwooperTrackedWhileInvisible", SwoopTracking.Always, (SwoopTracking[]?)null, ["TouOptionSwooperTrackingEnumNever", "TouOptionSwooperTrackingEnumNotByRadar", "TouOptionSwooperTrackingEnumAlways"]);
+    public ModdedEnumOption TrackedMidSwoop { get; set; } = new("TouOptionSwooperTrackedWhileInvisible", (int)SwoopTracking.Always, typeof(SwoopTracking),
+        ["TouOptionSwooperTrackingEnumNever", "TouOptionSwooperTrackingEnumNotByRadar", "TouOptionSwooperTrackingEnumAlways"]);
 
-    public ModdedEnumOption<SwooperVent> CanVent { get; set; } = new("TouOptionSwooperCanVent", SwooperVent.Visible, (SwooperVent[]?)null, ["TouOptionSwooperVentEnumNever", "TouOptionSwooperVentEnumWhileVisible", "TouOptionSwooperVentEnumAlways"]);
+    public ModdedEnumOption CanVent { get; set; } = new("TouOptionSwooperCanVent", (int)SwooperVent.Visible, typeof(SwooperVent),
+        ["TouOptionSwooperVentEnumNever", "TouOptionSwooperVentEnumWhileVisible", "TouOptionSwooperVentEnumAlways"]);
 }
 
 public enum SwooperVent

@@ -244,7 +244,7 @@
   <string name="TouMarmo.Role.Mechanic.IntroBlurb">Tune up other players.</string>
   <string name="TouMarmo.Role.Mechanic.MedDescription">Reduce a player's ability cooldowns.</string>
   <string name="TouMarmo.Role.Mechanic.TabDescription">Reduce a player's current ability cooldowns.</string>
-  <string name="TouMarmo.Role.Mechanic.WikiDescription">Use Tune Up on a nearby player. After a delay, reduce their current ability cooldowns.</string>
+  <string name="TouMarmo.Role.Mechanic.WikiDescription">Use Tune Up on a nearby player. After a delay, speed up their cooldowns for a short time.</string>
   <string name="TouMarmo.Role.LoanShark">Loan Shark</string>
   <string name="TouMarmo.Role.LoanShark.IntroBlurb">Make loans and get repaid.</string>
   <string name="TouMarmo.Role.LoanShark.MedDescription">Give speed loans and collect them at meetings.</string>

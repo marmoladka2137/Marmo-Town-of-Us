@@ -10,8 +10,10 @@ public sealed class VanillaTweakOptions : AbstractOptionGroup
     public override uint GroupPriority => 1;
     public override LoadableAsset<Sprite> Sprite => TouRoleIcons.Scientist;
 
-    public ModdedEnumOption<NameSight> HideNamesOutOfSight { get; set; } =
-        new("TouOptionHideNamesOutOfSight", NameSight.Basic, (NameSight[]?)null, [
+    public ModdedEnumOption HideNamesOutOfSight { get; set; } =
+        new("TouOptionHideNamesOutOfSight", (int)NameSight.Basic,
+            typeof(NameSight),
+            [
                 "TouOptionHideNamesOutOfSightEnumBasic",
                 "TouOptionHideNamesOutOfSightEnumRoomBased",
                 "TouOptionHideNamesOutOfSightEnumHarsh"
@@ -26,8 +28,10 @@ public sealed class VanillaTweakOptions : AbstractOptionGroup
     public ModdedToggleOption MedscanWalk { get; set; } =
         new("TouOptionMedscanWalk", true);
 
-    public ModdedEnumOption<SkipState> SkipButtonDisable { get; set; } =
-        new("TouOptionSkipButtonDisable", SkipState.No, (SkipState[]?)null, [
+    public ModdedEnumOption SkipButtonDisable { get; set; } =
+        new("TouOptionSkipButtonDisable", (int)SkipState.No,
+            typeof(SkipState),
+            [
                 "TouOptionSkipButtonDisableEnumNever",
                 "TouOptionSkipButtonDisableEnumEmergency",
                 "TouOptionSkipButtonDisableEnumAlways"
@@ -36,15 +40,19 @@ public sealed class VanillaTweakOptions : AbstractOptionGroup
     public ModdedToggleOption HideVentAnimationNotInVision { get; set; } =
         new("TouOptionHideVentAnimationNotInVision", true);
 
-    public ModdedEnumOption<PetVisiblity> ShowPetsMode { get; set; } =
-        new("TouOptionShowPetsMode", PetVisiblity.AlwaysVisible, (PetVisiblity[]?)null, [
+    public ModdedEnumOption ShowPetsMode { get; set; } =
+        new("TouOptionShowPetsMode", (int)PetVisiblity.AlwaysVisible,
+            typeof(PetVisiblity),
+            [
                 "TouOptionShowPetsModeEnumClientSide",
                 "TouOptionShowPetsModeEnumWhenAlive",
                 "TouOptionShowPetsModeEnumAlwaysVisible"
             ]);
 
-    public ModdedEnumOption<PetHidden> HidePetsOnBodyRemove { get; set; } =
-        new("TouOptionHidePetsOnBodyRemove", PetHidden.DuringRound, (PetHidden[]?)null, [
+    public ModdedEnumOption HidePetsOnBodyRemove { get; set; } =
+        new("TouOptionHidePetsOnBodyRemove", (int)PetHidden.DuringRound,
+            typeof(PetHidden),
+            [
                 "TouOptionHidePetsOnBodyRemoveEnumNever",
                 "TouOptionHidePetsOnBodyRemoveEnumDuringRound",
                 "TouOptionHidePetsOnBodyRemoveEnumAlways"

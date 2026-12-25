@@ -79,7 +79,8 @@ public sealed class BetterSubmergedOptions : AbstractOptionGroup
                 MapTweakMode.PerMap
         };
 
-    public ModdedEnumOption<MapDoorType> SubmergedDoorType { get; set; } = new("TownOfUsMira.BetterMaps.Option.SubmergedDoorType", MapDoorType.Submerged, (MapDoorType[]?)null, [
+    public ModdedEnumOption SubmergedDoorType { get; set; } = new("TownOfUsMira.BetterMaps.Option.SubmergedDoorType", (int)MapDoorType.Submerged, typeof(MapDoorType),
+    [
         "TownOfUsMira.BetterMaps.Option.DoorsEnumSkeld", "TownOfUsMira.BetterMaps.Option.DoorsEnumPolus", "TownOfUsMira.BetterMaps.Option.DoorsEnumAirship",
         "TownOfUsMira.BetterMaps.Option.DoorsEnumFungle", "TownOfUsMira.BetterMaps.Option.DoorsEnumSubmerged", "TownOfUsMira.BetterMaps.Option.DoorsEnumNoDoors",
         "TownOfUsMira.BetterMaps.Option.DoorsEnumRandom"
@@ -103,7 +104,7 @@ public sealed class BetterSubmergedOptions : AbstractOptionGroup
     };
 
     /*
-    [ModdedEnumOption<SubSpawnLocation>("Spawn Mode", (SubSpawnLocation[]?)null, ["Selectable", "Upper Deck", "Lower Deck"])]
+    [ModdedEnumOption("Spawn Mode", typeof(SubSpawnLocation), ["Selectable", "Upper Deck", "Lower Deck"])]
     public SubSpawnLocation SpawnMode { get; set; } = SubSpawnLocation.Selectable;
 
     [ModdedToggleOption("Change Sabotage Timers")]

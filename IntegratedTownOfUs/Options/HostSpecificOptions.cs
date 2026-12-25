@@ -21,8 +21,9 @@ public sealed class HostSpecificOptions : AbstractOptionGroup
     public ModdedToggleOption MultiplayerFreeplay { get; set; } =
         new("TouOptionMultiplayerFreeplay", false, false);
 
-    public ModdedEnumOption<LoggingLevel> BetaLoggingLevel { get; set; } =
-        new("TouOptionBetaLoggingLevel", LoggingLevel.LogForEveryonePostGame, (LoggingLevel[]?)null, [
+    public ModdedEnumOption BetaLoggingLevel { get; set; } =
+        new("TouOptionBetaLoggingLevel", (int)LoggingLevel.LogForEveryonePostGame, typeof(LoggingLevel),
+            [
                 "TouOptionBetaLoggingLevelEnumNoLogging",
                 "TouOptionBetaLoggingLevelEnumLogForHost",
                 "TouOptionBetaLoggingLevelEnumLogForEveryone",

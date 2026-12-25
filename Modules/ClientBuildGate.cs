@@ -16,8 +16,8 @@ public static class ClientBuildGate
     private static float deadline,nextHello;
     private static bool rejected,helloSent;
     internal static readonly MethodInfo SyncOptionsHandler = AccessTools.Method(
-        typeof(ModdedOptionsManager), "HandleSyncOptions", [typeof(bool), typeof(NetData[])]);
-    private static readonly Action<bool, NetData[]> ApplyOptions = SyncOptionsHandler.CreateDelegate<Action<bool, NetData[]>>();
+        typeof(ModdedOptionsManager), "HandleSyncOptions", [typeof(NetData[])]);
+    private static readonly Action<NetData[]> ApplyOptions = SyncOptionsHandler.CreateDelegate<Action<NetData[]>>();
     private static PlayerControl? cachedHost;
     public static PlayerControl? Host
     {
@@ -62,7 +62,7 @@ public static class ClientBuildGate
         if(!BuildCompatibility.Verified(peer)) { Reject();return; }
         if(pendingOptions.Count==0) return;
         var data=pendingOptions.Values.ToArray();pendingOptions.Clear();
-        try { ApplyOptions(false, data); }
+        try { ApplyOptions(data); }
         catch (Exception ex)
         {
             Error($"[MTOU lobby] Settings synchronization failed: {ex}");

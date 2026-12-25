@@ -63,7 +63,7 @@ public static class TouNeutAssets
         Mira180PresentationAssets.AbilityIcon("GlitchKillButton", new LoadableBundleSubAsset("GlitchKillButton", TouAssets.AbilityHolder));
 
     public static LoadableAsset<Sprite> JuggKillSprite { get; } =
-        Mira180PresentationAssets.AbilityIcon("JuggKillButton1", new LoadableBundleSubAsset("JuggKillButton", TouAssets.AbilityHolder));
+        new LoadableBundleSubAsset("JuggKillButton1", TouAssets.AbilityHolder);
     public static LoadableAsset<Sprite> JuggKillSprite2 { get; } =
         Mira180PresentationAssets.AbilityIcon("JuggKillButton2", JuggKillSprite);
     public static LoadableAsset<Sprite> JuggKillSprite3 { get; } =

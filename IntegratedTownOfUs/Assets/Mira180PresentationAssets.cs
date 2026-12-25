@@ -3,25 +3,22 @@ using UnityEngine;
 
 namespace TownOfUs.Assets;
 
-// The imported Soul Collector bundle contains Mira 1.8.0's original assets.
-// Load the new presentation assets from that same bundle, with the old asset
-// as a fallback if Unity cannot load an imported asset.
+// Share the main Mira bundle with the rest of the mod so Unity only loads its
+// serialized files once.
 internal static class Mira180PresentationAssets
 {
-    private static LoadableBundleSubAssetHolder? abilityHolder;
-
     internal static LoadableAsset<Sprite> RoleIcon(string name, LoadableAsset<Sprite> fallback) =>
         new ImportedAsset<Sprite>(name,
-            () => new LoadableBundleAsset<Sprite>(name, SoulImportAssets.Bundle).LoadAsset(), () => fallback);
+            () => new LoadableBundleAsset<Sprite>(name, TouAssets.MainBundle).LoadAsset(), () => fallback);
 
     internal static LoadableAsset<Sprite> AbilityIcon(string name, LoadableAsset<Sprite> fallback) =>
         new ImportedAsset<Sprite>(name, () => new LoadableBundleSubAsset(name,
-            abilityHolder ??= new LoadableBundleSubAssetHolder("AbilitySprites", SoulImportAssets.Bundle)).LoadAsset(),
+            TouAssets.AbilityHolder).LoadAsset(),
             () => fallback);
 
     internal static LoadableAsset<AudioClip> Audio(string name, Func<LoadableAsset<AudioClip>> fallback) =>
         new ImportedAsset<AudioClip>(name,
-            () => new LoadableBundleAsset<AudioClip>(name, SoulImportAssets.Bundle).LoadAsset(), fallback);
+            () => new LoadableBundleAsset<AudioClip>(name, TouAssets.MainBundle).LoadAsset(), fallback);
 
     private sealed class ImportedAsset<T>(string name, Func<T> load, Func<LoadableAsset<T>> fallback) : LoadableAsset<T>
         where T : UnityEngine.Object

@@ -97,10 +97,15 @@ static class Program
         SupportRoleRuntime.RpcAccepted(a,4,2,1,1,false);
         Check(CooldownSupport.Calls==0,"Non-host confirmation ignored");
         SupportRoleRuntime.RpcRequest(mechanic,2,1);
-        Check(CooldownSupport.Calls==1&&CooldownSupport.Target==a&&CooldownSupport.Amount==5,"Host applies Mechanic reduction to selected target");
-        SupportRoleRuntime.RpcAccepted(host,4,2,1,1,false);
-        Check(CooldownSupport.Calls==1,"Duplicate confirmation ignored");
+        Check(CooldownSupport.Calls==0,"Tune Up starts without an immediate cooldown jump");
         Check(SupportRoleRuntime.Remaining(mechanic)==25,"Mechanic cooldown starts");
+        Time.time+=.75f;
+        SupportRoleRuntime.Tick();
+        Check(CooldownSupport.Calls==1&&CooldownSupport.Target==a&&CooldownSupport.Amount==2.5f,"Half of the reduction applies at half duration");
+        SupportRoleRuntime.RpcAccepted(host,4,2,1,1,false);
+        Time.time+=.75f;
+        SupportRoleRuntime.Tick();
+        Check(CooldownSupport.Calls==2&&CooldownSupport.Total==5,"Duplicate confirmation cannot extend or multiply the configured reduction");
         SupportRoleRuntime.ReduceCooldown(mechanic,100);
         Check(SupportRoleRuntime.Remaining(mechanic)==0,"Host-backed cooldown reduction clamps");
         var c=Add(5,new Role());
@@ -116,10 +121,15 @@ static class Program
         MarmoSession.IsHost=false;
         PlayerControl.LocalPlayer=a;
         int previousCalls=CooldownSupport.Calls;
+        float previousReduction=CooldownSupport.Total;
         SupportRoleRuntime.RpcAccepted(host,4,2,12,0,false);
+        Time.time+=.75f;
+        SupportRoleRuntime.Tick();
         Check(CooldownSupport.Calls==previousCalls+1&&CooldownSupport.Target==a,"Remote recipient applies confirmed Tune Up");
         SupportRoleRuntime.RpcAccepted(host,4,2,12,0,false);
-        Check(CooldownSupport.Calls==previousCalls+1,"Duplicate Tune Up on peer cannot shorten cooldown twice");
+        Time.time+=1f;
+        SupportRoleRuntime.Tick();
+        Check(CooldownSupport.Total==previousReduction+5,"Remote recipient receives exactly the configured reduction");
         SupportRoleRuntime.Clear();
         PlayerControl.LocalPlayer=host;
 
@@ -159,18 +169,25 @@ static class Program
         SupportRoleRuntime.Loan.Cooldown.Value=5;
         SupportRoleRuntime.Mechanic.Reduction.Value=9;
         SupportRoleRuntime.Mechanic.Cooldown.Value=10;
+        SupportRoleRuntime.Mechanic.ReductionDuration.Value=3;
         SupportRoleRuntime.RpcRequest(shark,2,0);
         Check(Math.Abs(SupportRoleRuntime.Speed(a)-1.35f)<.001f&&SupportRoleRuntime.Remaining(shark)==5,
             "Configured loan speed and cooldown applied");
         int callsBefore=CooldownSupport.Calls;
         SupportRoleRuntime.RpcRequest(mechanic,2,0);
-        Check(CooldownSupport.Calls==callsBefore+1&&CooldownSupport.Amount==9&&SupportRoleRuntime.Remaining(mechanic)==10,
-            "Configured Mechanic reduction and cooldown applied");
+        Check(SupportRoleRuntime.Remaining(mechanic)==10,"Configured Mechanic cooldown starts immediately");
+        Time.time+=1f;
+        SupportRoleRuntime.Tick();
+        Check(CooldownSupport.Calls==callsBefore+1&&CooldownSupport.Amount==3,
+            "Configured Mechanic reduction uses the configured three-second duration");
         MeetingHud.Instance=new MeetingHud(33);
         SupportRoleRuntime.Meeting(new(MeetingHud.Instance));
         Check(SupportRoleRuntime.Points(1)>=SupportRoleRuntime.LoanRequired,"Configured one-loan win threshold reached");
         MeetingHud.Instance=null;
         SupportRoleRuntime.Round(new RoundStartEvent(false));
+        Time.time+=3;
+        SupportRoleRuntime.Tick();
+        Check(CooldownSupport.Calls==callsBefore+1,"A meeting cancels the outstanding Tune Up reduction");
         Time.time+=10;
         Check(!SupportRoleRuntime.CanTarget(shark,b),"Loan Shark cannot continue issuing loans after the win threshold");
 

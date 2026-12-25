@@ -13,6 +13,9 @@ namespace TouMarmo.Patches;
 internal static class LobbyHudStartupPatch
 {
     private const float ReadyTimeout = 10f;
+    private static uint connectionEpoch;
+
+    internal static void CancelPendingInitialization() => connectionEpoch++;
 
     private static MethodBase? TargetMethod() => AccessTools.Method(
         typeof(MiraApiPlugin).Assembly.GetType("MiraAPI.Patches.GameModes.HudPatches"), "CoPostHudStart",
@@ -24,23 +27,27 @@ internal static class LobbyHudStartupPatch
     private static void Postfix(HudManager instance, ref IEnumerator __result) =>
         __result = WaitForHud(instance, __result);
 
-    internal static IEnumerator WaitForHud(HudManager hud, IEnumerator original)
+    internal static IEnumerator WaitForHud(HudManager hud, IEnumerator original) =>
+        WaitForHud(hud, original, connectionEpoch);
+
+    private static IEnumerator WaitForHud(HudManager hud, IEnumerator original, uint epoch)
     {
         try
         {
-            if (!original.MoveNext()) yield break;
+            if (epoch != connectionEpoch || !original.MoveNext()) yield break;
             if (original.Current is not WaitUntil)
             {
                 // Leave an upstream iterator with a different startup contract alone.
-                do { yield return original.Current; } while (original.MoveNext());
+                do { yield return original.Current; } while (epoch == connectionEpoch && original.MoveNext());
                 yield break;
             }
 
             var deadline = Time.unscaledTime + ReadyTimeout;
             yield return null;
-            while (IsCurrent(hud) && Time.unscaledTime < deadline && !IsReady(hud))
+            while (epoch == connectionEpoch && IsCurrent(hud) && Time.unscaledTime < deadline && !IsReady(hud))
                 yield return null;
 
+            if (epoch != connectionEpoch) yield break;
             if (!IsCurrent(hud))
             {
                 Warning("[MTOU lobby] HUD changed before MiraAPI initialization.");
@@ -55,12 +62,13 @@ internal static class LobbyHudStartupPatch
             // Resume the original immediately after validating its dependencies.
             // Hide and Seek yields an extra frame, so check the scene again then.
             var manager = GameManager.Instance;
-            while (IsCurrent(hud) && manager && manager == GameManager.Instance && IsReady(hud))
+            while (epoch == connectionEpoch && IsCurrent(hud) && manager && manager == GameManager.Instance && IsReady(hud))
             {
                 if (!original.MoveNext()) yield break;
                 yield return original.Current;
             }
-            Warning("[MTOU lobby] HUD or game manager changed during MiraAPI initialization.");
+            if (epoch == connectionEpoch)
+                Warning("[MTOU lobby] HUD or game manager changed during MiraAPI initialization.");
         }
         finally
         {
@@ -89,6 +97,9 @@ internal static class LobbyConnectionDiagnostics
         Info($"[MTOU lobby] Creating online lobby in {ServerManager.Instance?.CurrentRegion?.Name ?? "unknown region"}.");
 
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnDisconnected)), HarmonyPrefix]
-    private static void Disconnected(AmongUsClient __instance) =>
+    private static void Disconnected(AmongUsClient __instance)
+    {
+        LobbyHudStartupPatch.CancelPendingInitialization();
         Info($"[MTOU lobby] Disconnect reason: {__instance.LastDisconnectReason}; state: {__instance.GameState}.");
+    }
 }

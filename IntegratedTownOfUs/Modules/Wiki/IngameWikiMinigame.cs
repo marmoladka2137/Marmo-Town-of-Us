@@ -466,7 +466,7 @@ public sealed class IngameWikiMinigame(nint cppPtr) : Minigame(cppPtr)
                         StringNames? key = option switch
                         {
                             ModdedToggleOption t => t.StringName,
-                            var e when e.GetValueType().IsEnum => e.StringName,
+                            ModdedEnumOption e => e.StringName,
                             ModdedNumberOption n => n.StringName,
                             _ => null
                         };
@@ -509,7 +509,7 @@ public sealed class IngameWikiMinigame(nint cppPtr) : Minigame(cppPtr)
 
                             builder.AppendLine(enumOption.Title + ": " + enumOption.Values[enumOption.Value]);
                             break;*/
-                        case var enumOption when enumOption.GetValueType().IsEnum:
+                        case ModdedEnumOption enumOption:
                             if (!enumOption.Visible())
                             {
                                 continue;
@@ -521,7 +521,8 @@ public sealed class IngameWikiMinigame(nint cppPtr) : Minigame(cppPtr)
                             }
 
                             sBuilder.AppendLine(TranslationController.Instance.GetString(enumOption.StringName) + ": " +
-                                                enumOption.GetDisplayValue());
+                                                MiraLocaleManager.Get(enumOption.Values[enumOption.Value],
+                                                    enumOption.Values[enumOption.Value]));
                             break;
                         case ModdedNumberOption numberOption:
                             if (!numberOption.Visible())

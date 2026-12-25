@@ -24,6 +24,13 @@ foreach(var shift in new[]{UnityEngine.KeyCode.None,UnityEngine.KeyCode.LeftShif
  Check(o.Value==start&&o.Changes==2&&o.Synced==start,"Single patched Decrease reverses same step");
 }
 UnityEngine.Input.Pressed=UnityEngine.KeyCode.None;
+var tuneUp=new NumberOption{Value=1.5f,Increment=.5f,SuffixType=NumberSuffixes.Seconds,Title="Reduction Duration"};
+tuneUp.Increase();
+Check(tuneUp.Value==2f,"Mechanic reduction duration allows half-second menu steps");
+UnityEngine.Input.Pressed=UnityEngine.KeyCode.LeftShift;
+tuneUp.Decrease();
+Check(tuneUp.Value==1.5f,"Shift does not change the Mechanic duration step");
+UnityEngine.Input.Pressed=UnityEngine.KeyCode.None;
 var capped=new NumberOption{Value=58,SuffixType=NumberSuffixes.Seconds};capped.Increase();
 Check(capped.Value==60&&capped.Changes==1,"Maximum remains enforced");
 var vanilla=new NumberOption{Value=10,Increment=3,SuffixType=NumberSuffixes.Other,Custom=false};vanilla.Increase();
@@ -52,10 +59,11 @@ public class NumberOption
 {
  public float Value,Increment=1,Synced;public int Changes,NativeCalls,MiraCalls;public bool Custom=true,Half=true;
  public NumberSuffixes SuffixType;public Range ValidRange=new();
+ public string Title="";
  public Action<NumberOption> OnValueChanged=o=>{o.Changes++;o.Synced=o.Value;};
  public bool TryGetComponent<T>(out T component)
  {
-  component=Custom?(T)(object)new MiraAPI.GameOptions.MiraNumberOptionComponent{ShiftIncrementToggle=Half}:default!;
+  component=Custom?(T)(object)new MiraAPI.GameOptions.MiraNumberOptionComponent{ShiftIncrementToggle=Half,NumberOption=new(){Title=Title}}:default!;
   return Custom;
  }
  public void AdjustButtonsActiveState(){}
@@ -79,4 +87,5 @@ public static class MiraOptions
  }
 }
 
-namespace MiraAPI.GameOptions{public class MiraNumberOptionComponent{public bool ShiftIncrementToggle;}}
+namespace MiraAPI.GameOptions{public class MiraNumberOptionComponent{public bool ShiftIncrementToggle;public NumberOptionMetadata? NumberOption;}public class NumberOptionMetadata{public string Title="";}}
+namespace TouMarmo.Options{public static class MechanicOptions{public const string ReductionDurationTitle="Reduction Duration";}}

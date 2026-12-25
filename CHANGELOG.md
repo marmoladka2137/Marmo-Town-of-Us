@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.4 BETA-3
+
+### Polski
+- Powrót do bazy Town of Us Mira 1.7.9 Beta 1 i MiraAPI 0.6.0.
+- Usprawniono uruchamianie gry i inicjalizację lobby.
+- Naprawiono zapis ustawień MTOU po wczytaniu presetu.
+- Mechanic skraca trwający cooldown stopniowo. Wielkość redukcji można ustawić.
+- Nowa ikona Analysta.
+
+### English
+- Returned to the Town of Us Mira 1.7.9 Beta 1 and MiraAPI 0.6.0 baseline.
+- Improved game startup and lobby initialization.
+- Fixed MTOU settings persistence when applying a preset.
+- Mechanic now reduces active cooldowns gradually. The reduction amount is configurable.
+- New Analyst icon.
+
 ## 1.1.4 BETA-2
 
 ### Polski

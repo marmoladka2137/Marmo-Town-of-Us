@@ -12,7 +12,7 @@ public static class MarmoBranding
     public static LoadableAsset<Sprite> Banner { get; } = new LogoAsset(100f);
     public static LoadableAsset<Sprite> Splash { get; } = new LogoAsset(170f);
     public static LoadableAsset<Sprite> Icon { get; } = new LogoAsset(700f);
-    private static readonly LoadableResourceAsset Original = new(ResourcePath, typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
+    private static readonly LoadableResourceAsset Original = new(ResourcePath);
 
     private sealed class LogoAsset(float pixelsPerUnit) : LoadableAsset<Sprite>
     {

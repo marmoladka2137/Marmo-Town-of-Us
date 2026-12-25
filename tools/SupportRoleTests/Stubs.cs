@@ -53,10 +53,11 @@ namespace TouMarmo.Roles { public class MechanicRole:Role; public class LoanShar
 namespace TouMarmo.Options
 {
     public class Opt(float value) { public float Value = value; }
-    public class MechanicOptions { public Opt Cooldown=new(25), Reduction=new(5), Delay=new(3); }
+    public class MechanicOptions { public Opt Cooldown=new(25), Reduction=new(5), Delay=new(3), ReductionDuration=new(1.5f); }
     public class LoanSharkOptions { public LoanCompletionMode AfterRequiredLoans=LoanCompletionMode.EndGameAndWin; public Opt Cooldown=new(25), SpeedBonus=new(15), Required=new(4), Delay=new(3); }
 }
-public class Role { public float GetAbilityDistance()=>2; }
+public class RoleBehaviour;
+public class Role : RoleBehaviour { public float GetAbilityDistance()=>2; }
 public class Info:UnityEngine.Obj { public Role Role=new(); public bool Dead, Disconnected; }
 public class PlayerControl:UnityEngine.Obj
 {
@@ -91,8 +92,8 @@ namespace TouMarmo.Modules
 
     public static class CooldownSupport
     {
-        public static int Calls; public static float Amount; public static PlayerControl? Target;
-        public static void Reduce(PlayerControl p,float amount,bool overtime) { Calls++; Amount=amount; Target=p; }
+        public static int Calls; public static float Amount, Total; public static PlayerControl? Target;
+        public static void Reduce(PlayerControl p,float amount,bool overtime) { Calls++; Amount=amount; Total+=amount; Target=p; }
     }
     public static class EchoRuntime { public static void Record(PlayerControl owner,PlayerControl? target){} }
 }

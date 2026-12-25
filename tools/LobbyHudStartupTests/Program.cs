@@ -62,4 +62,15 @@ Check(startup.MoveNext(), "Incomplete lobby waits");
 Time.unscaledTime = 11;
 Check(!startup.MoveNext() && started == 2 && disposed == 4, "Missing dependencies time out and clean up");
 Check(TestLog.Warnings.Count == 3, "Each aborted initialization records its cause once");
+
+hud = SetScene(false);
+startup = LobbyHudStartupPatch.WaitForHud(hud, Upstream());
+Check(startup.MoveNext(), "HUD waits during connection setup");
+LobbyHudStartupPatch.CancelPendingInitialization();
+GameManager.Instance = new GameManager();
+hud.transform.Ready = true;
+Check(!startup.MoveNext() && started == 2 && disposed == 5, "Disconnect cancels pending initialization even if the old HUD becomes ready");
+startup = LobbyHudStartupPatch.WaitForHud(hud, Upstream());
+Check(startup.MoveNext() && !startup.MoveNext() && finished == 2, "A new connection can initialize normally after a disconnect");
+
 Console.WriteLine($"PASS {checks} HUD startup lifecycle checks.");

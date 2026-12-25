@@ -21,15 +21,19 @@ public sealed class GameMechanicOptions : AbstractOptionGroup
     [ModdedToggleOption("TouOptionAnonymousShields")]
     public bool AnonymousShields { get; set; } = false;
 
-    public ModdedEnumOption<BodyVitalsMode> CleanedBodiesAppearance { get; set; } =
-        new("TouOptionCleanedBodiesAppearance", BodyVitalsMode.Missing, (BodyVitalsMode[]?)null, [
+    public ModdedEnumOption CleanedBodiesAppearance { get; set; } =
+        new("TouOptionCleanedBodiesAppearance", (int)BodyVitalsMode.Missing,
+            typeof(BodyVitalsMode),
+            [
                 "TouOptionCleanedBodiesAppearanceEnumMissing",
                 "TouOptionCleanedBodiesAppearanceEnumDead",
                 "TouOptionCleanedBodiesAppearanceEnumDisconnected"
             ]);
 
-    public ModdedEnumOption<KillColor> KillAnimationBackgroundColor { get; set; } =
-        new("TouOptionKillAnimationBackgroundColor", KillColor.Red, (KillColor[]?)null, [
+    public ModdedEnumOption KillAnimationBackgroundColor { get; set; } =
+        new("TouOptionKillAnimationBackgroundColor", (int)KillColor.Red,
+            typeof(KillColor),
+            [
                 "TouOptionKillAnimationBackgroundColorEnumRed",
                 "TouOptionKillAnimationBackgroundColorEnumFaction",
                 "TouOptionKillAnimationBackgroundColorEnumRoleColor"
@@ -49,8 +53,10 @@ public sealed class GameMechanicOptions : AbstractOptionGroup
     public ModdedToggleOption GhostwalkerFixSabos { get; set; } =
         new("TouOptionGhostwalkerFixSabos", false);
 
-    public ModdedEnumOption<GhostwalkerVentMode> GhostwalkerVentSpawn { get; set; } =
-        new("TouOptionGhostwalkerVentSpawn", GhostwalkerVentMode.Crewmates, (GhostwalkerVentMode[]?)null, [
+    public ModdedEnumOption GhostwalkerVentSpawn { get; set; } =
+        new("TouOptionGhostwalkerVentSpawn", (int)GhostwalkerVentMode.Crewmates,
+            typeof(GhostwalkerVentMode),
+            [
                 "TouOptionGhostwalkerVentSpawnEnumNone",
                 "TouOptionGhostwalkerVentSpawnEnumCrewmates",
                 "TouOptionGhostwalkerVentSpawnEnumEvils",

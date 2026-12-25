@@ -19,7 +19,27 @@ public static class SupportRoleRuntime
         public float ReadyAt;
     }
 
+    private sealed class TuneUp(PlayerControl recipient, float amount, float duration)
+    {
+        private readonly RoleBehaviour role = recipient.Data.Role;
+        private readonly float startedAt = Time.time;
+        private float applied;
+
+        public bool Tick(float now)
+        {
+            if (!MarmoSession.Alive(recipient) || recipient.Data.Role != role) return false;
+            float total = amount * Math.Clamp((now - startedAt) / duration, 0f, 1f);
+            if (total > applied)
+            {
+                CooldownSupport.Reduce(recipient, total - applied, false);
+                applied = total;
+            }
+            return total < amount;
+        }
+    }
+
     private static readonly Dictionary<byte, State> owners = new();
+    private static readonly List<TuneUp> tuneUps = new();
     private static readonly Dictionary<byte, int> acceptedSequences = new();
     private static readonly Dictionary<byte, int> collectedRounds = new();
     private static readonly Dictionary<byte, int> overtimeMeetings = new();
@@ -51,6 +71,7 @@ public static class SupportRoleRuntime
     public static void Clear()
     {
         owners.Clear();
+        tuneUps.Clear();
         acceptedSequences.Clear();
         collectedRounds.Clear();
         overtimeMeetings.Clear();
@@ -122,9 +143,15 @@ public static class SupportRoleRuntime
         acceptedSequences[source] = sequence;
         state.ReadyAt = Time.time + (loan ? Loan.Cooldown.Value : Mechanic.Cooldown.Value);
         if (!recipient || !recipient!.Data) return;
-        if (!loan) CooldownSupport.Reduce(recipient, Mechanic.Reduction.Value, false);
+        bool tuneUpStarted = !loan && !roundClosed && !MeetingHud.Instance && !ExileController.Instance &&
+            MarmoSession.Alive(recipient);
+        if (tuneUpStarted)
+        {
+            tuneUps.Add(new TuneUp(recipient, Mechanic.Reduction.Value, Mechanic.ReductionDuration.Value));
+        }
         EchoRuntime.Record(owner, recipient);
-        if (PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.PlayerId == target) MarmoSession.Notify(loan ? "You received a loan! Move faster until the meeting." : "Your ability cooldowns were reduced!");
+        if ((loan || tuneUpStarted) && PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.PlayerId == target)
+            MarmoSession.Notify(loan ? "You received a loan! Move faster until the meeting." : "Your ability cooldowns are recovering faster!");
     }
 
     public static bool HasLoan(byte owner,byte target)=>!roundClosed&&owners.TryGetValue(owner,out var state)&&state.Loans.Pending(target);
@@ -148,6 +175,7 @@ public static class SupportRoleRuntime
         int meeting = e.MeetingHud.GetInstanceID();
         if (lastMeeting == meeting) return;
         lastMeeting = meeting;
+        tuneUps.Clear();
         meetingsSeen++;
         localRoundReady = false;
         // The host alone advances the shared round. A client can finish the
@@ -220,6 +248,17 @@ public static class SupportRoleRuntime
 
     public static void Tick()
     {
+        if (tuneUps.Count != 0)
+        {
+            if (roundClosed || MeetingHud.Instance || ExileController.Instance || !MarmoSession.GameActive)
+                tuneUps.Clear();
+            else
+            {
+                float now = Time.time;
+                for (int i = tuneUps.Count - 1; i >= 0; i--)
+                    if (!tuneUps[i].Tick(now)) tuneUps.RemoveAt(i);
+            }
+        }
         // Host migration can happen after the new host's own RoundStartEvent.
         // Recover the missing host announcement once gameplay has resumed.
         if (roundClosed && localRoundReady && MarmoSession.InRound) OpenRoundIfHost();
@@ -289,6 +328,7 @@ public static class SupportRoleRuntime
     [RegisterEvent] public static void Death(PlayerDeathEvent e) => ResetOwner(e.Player.PlayerId);
     [RegisterEvent] public static void End(GameEndEvent e)
     {
+        tuneUps.Clear();
         foreach (var state in owners.Values) state.Loans.Resolve(state.Loans.Points);
     }
 

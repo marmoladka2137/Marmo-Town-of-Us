@@ -22,7 +22,8 @@ public sealed class MorphlingOptions : AbstractRoleOptionGroup<MorphlingRole>
     [ModdedNumberOption("TouOptionMorphlingMorphDuration", 5f, 45f, 1f, MiraNumberSuffixes.Seconds)]
     public float MorphlingDuration { get; set; } = 10f;
 
-    public ModdedEnumOption<MorphlingVent> CanVent { get; set; } = new("TouOptionMorphlingCanVent", MorphlingVent.Always, (MorphlingVent[]?)null, ["TouOptionMorphlingCanVentEnumNever", "TouOptionMorphlingCanVentEnumUnlessMorphed", "TouOptionMorphlingCanVentEnumAlways"]);
+    public ModdedEnumOption CanVent { get; set; } = new("TouOptionMorphlingCanVent", (int)MorphlingVent.Always, typeof(MorphlingVent),
+        ["TouOptionMorphlingCanVentEnumNever", "TouOptionMorphlingCanVentEnumUnlessMorphed", "TouOptionMorphlingCanVentEnumAlways"]);
 }
 
 public enum MorphlingVent

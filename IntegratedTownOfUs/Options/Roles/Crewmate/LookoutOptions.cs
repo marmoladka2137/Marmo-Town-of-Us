@@ -13,7 +13,7 @@ public sealed class LookoutOptions : AbstractRoleOptionGroup<LookoutRole>
     [ModdedNumberOption("TouOptionLookoutWatchCooldown", 1f, 30f, 1f, MiraNumberSuffixes.Seconds)]
     public float WatchCooldown { get; set; } = 20f;
 
-    public ModdedEnumOption<LookoutView> WatchType { get; } = new("TouOptionLookoutFeedbackReveals", LookoutView.Players);
+    public ModdedEnumOption WatchType { get; } = new("TouOptionLookoutFeedbackReveals", (int)LookoutView.Players, typeof(LookoutView));
 
     [ModdedNumberOption("TouOptionLookoutMaxWatches", 0f, 30f, 1f, MiraNumberSuffixes.None, "0", zeroInfinity: true)]
     public float MaxWatches { get; set; } = 5;

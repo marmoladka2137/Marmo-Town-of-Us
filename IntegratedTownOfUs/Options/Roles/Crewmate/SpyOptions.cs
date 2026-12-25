@@ -10,11 +10,11 @@ public sealed class SpyOptions : AbstractRoleOptionGroup<SpyRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Spy", "Spy");
 
-    [ModdedEnumOption<AdminDeadPlayers>("TouOptionSpyWhoSeesDeadBodiesOnAdmin", (AdminDeadPlayers[]?)null,
+    [ModdedEnumOption("TouOptionSpyWhoSeesDeadBodiesOnAdmin", typeof(AdminDeadPlayers),
         ["TouOptionSpyDeadEnumNobody", "TouOptionSpyDeadEnumSpy", "TouOptionSpyDeadEnumEveryoneButSpy", "TouOptionSpyDeadEnumEveryone"])]
     public AdminDeadPlayers WhoSeesDead { get; set; } = AdminDeadPlayers.Nobody;
 
-    [ModdedEnumOption<PortableAdmin>("TouOptionSpyAllowPortableAdminTableFor", (PortableAdmin[]?)null,
+    [ModdedEnumOption("TouOptionSpyAllowPortableAdminTableFor", typeof(PortableAdmin),
         ["TouOptionSpyPortableEnumRole", "TouOptionSpyPortableEnumModifier", "TouOptionSpyPortableEnumBoth", "TouOptionSpyPortableEnumNone"])]
     public PortableAdmin HasPortableAdmin { get; set; } = PortableAdmin.Both;
 

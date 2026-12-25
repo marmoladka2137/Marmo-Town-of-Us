@@ -23,8 +23,9 @@ public sealed class GameTimerOptions : AbstractOptionGroup<ClassicMode>
             Visible = () => OptionGroupSingleton<GameTimerOptions>.Instance.GameTimerEnabled
         };
 
-    public ModdedEnumOption<GameTimerType> TimerEndOption { get; } =
-        new("TouOptionGameTimerEndOption", GameTimerType.GameDraw, (GameTimerType[]?)null, [
+    public ModdedEnumOption TimerEndOption { get; } =
+        new("TouOptionGameTimerEndOption", 1, typeof(GameTimerType),
+        [
             "TouOptionGameTimerEndEnumImpostorWin",
             "TouOptionGameTimerEndEnumGameDraw"
         ])

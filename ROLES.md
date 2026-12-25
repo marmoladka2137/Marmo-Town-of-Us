@@ -87,7 +87,7 @@ The local beta incorporates selected role intro sounds and refreshed ability and
 | [Sentry](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/SentryRole.cs) | Place stationary cameras or attach cameras to players. Watch both from the portable monitor; attached cameras periodically lose signal. | Crew victory. | TOU Mira |
 | [Transporter](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/TransporterRole.cs) | Swap the positions of two players, alive or dead. | Crew victory. | TOU Mira |
 | [Wladca](Roles/WladcaRole.cs) | Empower temporarily improves vision and resistance to Lights and Comms, as enabled in lobby settings. | Crew victory. | MTOU |
-| [Mechanic](Roles/MechanicRole.cs) | Use Tune Up within normal interaction range to reduce a player's current ability cooldowns. | Crew victory. The ability activates after a configurable delay. | MTOU |
+| [Mechanic](Roles/MechanicRole.cs) | Use Tune Up within normal interaction range to gradually reduce a player's ability cooldowns. | Crew victory. Activation delay and reduction duration are configurable separately. | MTOU |
 
 ## Game Outlier
 

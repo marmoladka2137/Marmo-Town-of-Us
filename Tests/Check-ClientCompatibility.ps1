@@ -25,7 +25,7 @@ namespace MiraAPI{public class MiraApiPlugin{}}
 namespace MiraAPI.Networking{public readonly struct NetData{public readonly uint Id;public readonly byte[] Data;public NetData(uint id,byte[] data){Id=id;Data=data;}}}
 namespace MiraAPI.Networking.Modifiers{public struct ModifierData{public uint TypeId;}}
 namespace MiraAPI.Modifiers{public static class ModifierManager{public static Type GetModifierType(uint id)=>id==1?typeof(TouMarmo.Modifiers.JesterFirstBodyArrowModifier):typeof(object);}}
-namespace MiraAPI.GameOptions{public static class ModdedOptionsManager{public static MiraAPI.Networking.NetData[] Last;public static int Sends;public static bool ShowNotifs=true;private static void HandleSyncOptions(bool showNotifs,MiraAPI.Networking.NetData[] data){ShowNotifs=showNotifs;Last=data;}private static void SyncAllOptions(int id){Sends++;}}}
+namespace MiraAPI.GameOptions{public static class ModdedOptionsManager{public static MiraAPI.Networking.NetData[] Last;public static int Sends;private static void HandleSyncOptions(MiraAPI.Networking.NetData[] data){Last=data;}private static void SyncAllOptions(int id){Sends++;}}}
 namespace TownOfUs.Networking{public class SendClientModInfoRpc{}}
 namespace Reactor.Networking.Rpc{public class Rpc<T>{public static Rpc<T> Instance=new();public static int Sent;public static int Target;public void SendTo(PlayerControl p,int target,Dictionary<byte,string> d){Sent++;Target=target;}}}
 namespace Il2CppSystem.Collections{public interface IEnumerator{}public class ArrayList{class Empty:IEnumerator{}public IEnumerator GetEnumerator()=>new Empty();}}
@@ -46,7 +46,7 @@ public static class Tests{
   TouMarmo.Modules.ClientBuildGate.Tick();Check(client.Exits==0,"Verification has a grace period");
   TouMarmo.Modules.BuildCompatibility.Record(local,new(){{250,TouMarmo.Modules.BuildCompatibility.Manifest}});TouMarmo.Modules.ClientBuildGate.Receive(local);Check(!TouMarmo.Modules.ClientBuildGate.Trusted,"Local fingerprint cannot verify remote host");
   TouMarmo.Modules.BuildCompatibility.Record(host,new(){{250,TouMarmo.Modules.BuildCompatibility.Manifest}});TouMarmo.Modules.ClientBuildGate.Receive(host);
-  Check(TouMarmo.Modules.ClientBuildGate.Trusted,"Matching host verified");Check(MiraAPI.GameOptions.ModdedOptionsManager.Last.Length==1&&MiraAPI.GameOptions.ModdedOptionsManager.Last[0].Data[0]==7&&!MiraAPI.GameOptions.ModdedOptionsManager.ShowNotifs,"MiraAPI 0.6.2 replays copied buffered data without initial-sync notifications");
+  Check(TouMarmo.Modules.ClientBuildGate.Trusted,"Matching host verified");Check(MiraAPI.GameOptions.ModdedOptionsManager.Last.Length==1&&MiraAPI.GameOptions.ModdedOptionsManager.Last[0].Data[0]==7,"MiraAPI 0.6.0 replays copied buffered data");
   Check(TouMarmo.Modules.ClientBuildGate.Options(new[]{new MiraAPI.Networking.NetData(3,new byte[]{8})}),"Verified settings accepted normally");
   Il2CppSystem.Collections.IEnumerator empty=null;Check(TouMarmo.Modules.ClientBuildGateStart.Prefix(ref empty),"Matching client can start");
   Reset();TouMarmo.Modules.ClientBuildGate.Tick();Time.unscaledTime=31;TouMarmo.Modules.ClientBuildGate.Tick();Check(client.Exits==1,"Missing host handshake times out");TouMarmo.Modules.ClientBuildGate.Tick();Check(client.Exits==1,"No repeated disconnects");

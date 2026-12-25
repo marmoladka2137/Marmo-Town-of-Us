@@ -87,7 +87,7 @@ Lokalna beta zawiera wybrane dźwięki intro oraz odświeżone ikony zdolności 
 | [Sentry](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/SentryRole.cs) | Stawiaj klasyczne kamery lub montuj je na graczach. Oglądaj obraz na przenośnym monitorze. Kamery na graczach okresowo tracą sygnał. | Wygrana Crewmate'ów. | TOU Mira |
 | [Transporter](IntegratedTownOfUs/Roles/Classic/Crewmate/CrewmateSupport/TransporterRole.cs) | Zamień pozycje dwóch graczy, żywych lub martwych. | Wygrana Crewmate'ów. | TOU Mira |
 | [Wladca](Roles/WladcaRole.cs) | Empower zwiększa czasowo widzenie i odporność na Lights oraz Comms zgodnie z ustawieniami. | Wygrana Crewmate'ów. | MTOU |
-| [Mechanic](Roles/MechanicRole.cs) | Użyj Tune Up na graczu w standardowym zasięgu, aby skrócić jego aktualne cooldowny umiejętności. | Wygrana Crewmate'ów. Umiejętność aktywuje się po konfigurowalnym opóźnieniu. | MTOU |
+| [Mechanic](Roles/MechanicRole.cs) | Użyj Tune Up na graczu w standardowym zasięgu, aby stopniowo skrócić jego cooldowny umiejętności. | Wygrana Crewmate'ów. Opóźnienie aktywacji i czas skracania można ustawić osobno. | MTOU |
 
 ## Pozostałe role
 

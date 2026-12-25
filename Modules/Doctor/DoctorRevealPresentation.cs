@@ -12,7 +12,7 @@ internal static class DoctorRevealPresentation
     internal const string ModelName = "MarmoDoctorReveal";
     internal static readonly Vector3 RevealPosition = new(-0.8f, -0.10f, 0f);
     internal static readonly Vector3 RevealScale = new(0.375f, 0.375f, 1f);
-    private static readonly LoadableAudioResourceAsset Sound = new("TouMarmo.Resources.Audio.DoctorRevealChime.wav", typeof(global::TouMarmo.TouMarmoPlugin).Assembly);
+    private static readonly LoadableAudioResourceAsset Sound = new("TouMarmo.Resources.Audio.DoctorRevealChime.wav");
 
     public static void Play(PlayerVoteArea area, bool reveal)
     {

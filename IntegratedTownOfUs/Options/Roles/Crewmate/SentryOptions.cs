@@ -14,7 +14,7 @@ public sealed class SentryOptions : AbstractRoleOptionGroup<SentryRole>, IWikiOp
     [ModdedNumberOption("TouOptionSentryPlacementCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds, "0.0")]
     public float PlacementCooldown { get; set; } = 30f;
 
-    [ModdedEnumOption<SentryDeployedCamerasVisibility>("TouOptionSentryDeployedCamerasVisibility", (SentryDeployedCamerasVisibility[]?)null,
+    [ModdedEnumOption("TouOptionSentryDeployedCamerasVisibility", typeof(SentryDeployedCamerasVisibility),
         ["TouOptionSentryDeployedVisibilityEnumImmediately", "TouOptionSentryDeployedVisibilityEnumAfterMeeting"])]
     public SentryDeployedCamerasVisibility DeployedCamerasVisibility { get; set; } = SentryDeployedCamerasVisibility.Immediately;
 
@@ -33,7 +33,7 @@ public sealed class SentryOptions : AbstractRoleOptionGroup<SentryRole>, IWikiOp
             Visible = () => false
         };
 
-    [ModdedEnumOption<SentryPortableCamerasMode>("TouOptionSentryPortableCamerasMode", (SentryPortableCamerasMode[]?)null,
+    [ModdedEnumOption("TouOptionSentryPortableCamerasMode", typeof(SentryPortableCamerasMode),
         ["TouOptionSentryPortableModeEnumAlways", "TouOptionSentryPortableModeEnumAfterTasks", "TouOptionSentryPortableModeEnumCamlessMaps"])]
     public SentryPortableCamerasMode PortableCamerasMode { get; set; } = SentryPortableCamerasMode.OnMapsWithoutCameras;
 
@@ -61,62 +61,62 @@ public sealed class SentryOptions : AbstractRoleOptionGroup<SentryRole>, IWikiOp
     public ModdedNumberOption BlindspotsCount { get; } =
         new("TouOptionSentryBlindspots", 0f, 0f, 10f, 1f, "Off", "#", MiraNumberSuffixes.None, "0");
 
-    public ModdedEnumOption<SystemTypes> Blindspot1Room { get; } =
-        new("TouOptionSentryBlindspot1Room", SystemTypes.Hallway, (SystemTypes[]?)null, SystemTypeIdParts)
+    public ModdedEnumOption Blindspot1Room { get; } =
+        new("TouOptionSentryBlindspot1Room", (int)SystemTypes.Hallway, typeof(SystemTypes), SystemTypeIdParts)
         {
             Visible = () => OptionGroupSingleton<SentryOptions>.Instance.BlindspotsCount.Value >= 1f
         };
 
-    public ModdedEnumOption<SystemTypes> Blindspot2Room { get; } =
-        new("TouOptionSentryBlindspot2Room", SystemTypes.Outside, (SystemTypes[]?)null, SystemTypeIdParts)
+    public ModdedEnumOption Blindspot2Room { get; } =
+        new("TouOptionSentryBlindspot2Room", (int)SystemTypes.Outside, typeof(SystemTypes), SystemTypeIdParts)
         {
             Visible = () => OptionGroupSingleton<SentryOptions>.Instance.BlindspotsCount.Value >= 2f
         };
 
-    public ModdedEnumOption<SystemTypes> Blindspot3Room { get; } =
-        new("TouOptionSentryBlindspot3Room", SystemTypes.Cafeteria, (SystemTypes[]?)null, SystemTypeIdParts)
+    public ModdedEnumOption Blindspot3Room { get; } =
+        new("TouOptionSentryBlindspot3Room", (int)SystemTypes.Cafeteria, typeof(SystemTypes), SystemTypeIdParts)
         {
             Visible = () => OptionGroupSingleton<SentryOptions>.Instance.BlindspotsCount.Value >= 3f
         };
 
-    public ModdedEnumOption<SystemTypes> Blindspot4Room { get; } =
-        new("TouOptionSentryBlindspot4Room", SystemTypes.Storage, (SystemTypes[]?)null, SystemTypeIdParts)
+    public ModdedEnumOption Blindspot4Room { get; } =
+        new("TouOptionSentryBlindspot4Room", (int)SystemTypes.Storage, typeof(SystemTypes), SystemTypeIdParts)
         {
             Visible = () => OptionGroupSingleton<SentryOptions>.Instance.BlindspotsCount.Value >= 4f
         };
 
-    public ModdedEnumOption<SystemTypes> Blindspot5Room { get; } =
-        new("TouOptionSentryBlindspot5Room", SystemTypes.Admin, (SystemTypes[]?)null, SystemTypeIdParts)
+    public ModdedEnumOption Blindspot5Room { get; } =
+        new("TouOptionSentryBlindspot5Room", (int)SystemTypes.Admin, typeof(SystemTypes), SystemTypeIdParts)
         {
             Visible = () => OptionGroupSingleton<SentryOptions>.Instance.BlindspotsCount.Value >= 5f
         };
 
-    public ModdedEnumOption<SystemTypes> Blindspot6Room { get; } =
-        new("TouOptionSentryBlindspot6Room", SystemTypes.Electrical, (SystemTypes[]?)null, SystemTypeIdParts)
+    public ModdedEnumOption Blindspot6Room { get; } =
+        new("TouOptionSentryBlindspot6Room", (int)SystemTypes.Electrical, typeof(SystemTypes), SystemTypeIdParts)
         {
             Visible = () => OptionGroupSingleton<SentryOptions>.Instance.BlindspotsCount.Value >= 6f
         };
 
-    public ModdedEnumOption<SystemTypes> Blindspot7Room { get; } =
-        new("TouOptionSentryBlindspot7Room", SystemTypes.Security, (SystemTypes[]?)null, SystemTypeIdParts)
+    public ModdedEnumOption Blindspot7Room { get; } =
+        new("TouOptionSentryBlindspot7Room", (int)SystemTypes.Security, typeof(SystemTypes), SystemTypeIdParts)
         {
             Visible = () => OptionGroupSingleton<SentryOptions>.Instance.BlindspotsCount.Value >= 7f
         };
 
-    public ModdedEnumOption<SystemTypes> Blindspot8Room { get; } =
-        new("TouOptionSentryBlindspot8Room", SystemTypes.MedBay, (SystemTypes[]?)null, SystemTypeIdParts)
+    public ModdedEnumOption Blindspot8Room { get; } =
+        new("TouOptionSentryBlindspot8Room", (int)SystemTypes.MedBay, typeof(SystemTypes), SystemTypeIdParts)
         {
             Visible = () => OptionGroupSingleton<SentryOptions>.Instance.BlindspotsCount.Value >= 8f
         };
 
-    public ModdedEnumOption<SystemTypes> Blindspot9Room { get; } =
-        new("TouOptionSentryBlindspot9Room", SystemTypes.Weapons, (SystemTypes[]?)null, SystemTypeIdParts)
+    public ModdedEnumOption Blindspot9Room { get; } =
+        new("TouOptionSentryBlindspot9Room", (int)SystemTypes.Weapons, typeof(SystemTypes), SystemTypeIdParts)
         {
             Visible = () => OptionGroupSingleton<SentryOptions>.Instance.BlindspotsCount.Value >= 9f
         };
 
-    public ModdedEnumOption<SystemTypes> Blindspot10Room { get; } =
-        new("TouOptionSentryBlindspot10Room", SystemTypes.Comms, (SystemTypes[]?)null, SystemTypeIdParts)
+    public ModdedEnumOption Blindspot10Room { get; } =
+        new("TouOptionSentryBlindspot10Room", (int)SystemTypes.Comms, typeof(SystemTypes), SystemTypeIdParts)
         {
             Visible = () => OptionGroupSingleton<SentryOptions>.Instance.BlindspotsCount.Value >= 10f
         };

@@ -241,6 +241,18 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
         MiniMarmoladaReaction reaction=MiniMarmoladaReaction.None,float reactionTime=0)
     {
         if (disposed || !root) return false;
+        if (ready && !visible)
+        {
+            foreach (var renderer in renderers)
+            {
+                if (!renderer) continue;
+                if (renderer.enabled) renderer.enabled = false;
+                if (og && !renderer.forceRenderingOff) renderer.forceRenderingOff = true;
+            }
+            seated?.Apply(0f, false, flip);
+            tears?.Tick(Vector3.zero, flip, false, 0f, alpha);
+            return true;
+        }
         // Clear the last visual pose before sampling native attachment nodes.
         reactionRig.transform.localPosition=Vector3.zero;
         reactionRig.transform.localRotation=Quaternion.identity;
