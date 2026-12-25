@@ -32,4 +32,3 @@ PL — Wypakuj paczkę do osobnej, czystej kopii gry, obok `Among Us.exe`. Wszys
 
 EN — Extract the package into a separate, clean copy of the game, next to `Among Us.exe`. Every player needs the same beta build. Automated checks passed. Online lobby creation on the affected player's machine is pending verification.
 
-[Poprawiony kod źródłowy / Corrected source](https://github.com/marmoladka2137/Marmo-Town-of-Us/tree/6dd8f484ec28ebcae865ba26889043bd198681fb).
