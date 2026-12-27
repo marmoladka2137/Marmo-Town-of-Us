@@ -20,6 +20,11 @@ public sealed class TrollPolicy
     }
     public void EndGame() { Roles.Clear(); Modifiers.Clear(); }
     public void Reset() { EndGame(); Blocks.Clear(); }
+    public enum RoleDispatch { Initial, AlreadyApplied, Replace }
+    public static RoleDispatch Dispatch(bool proposed, ushort? current, ushort selected) =>
+        proposed || current == null ? RoleDispatch.Initial :
+        current == selected ? RoleDispatch.AlreadyApplied : RoleDispatch.Replace;
+
     public static List<ushort> ReserveSeats(IEnumerable<ushort> proposals, IEnumerable<(ushort Proposed, ushort Forced)> reservations)
     {
         var seats = proposals.ToList();

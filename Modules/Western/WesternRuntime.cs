@@ -255,6 +255,3 @@ public static class CowboyVisionPatch
     [HarmonyPostfix,HarmonyPriority(Priority.Last)] public static void Postfix(ShipStatus __instance,NetworkedPlayerInfo player,ref float __result)
     {if(player?.Role is CowboyRole&&!player.IsDead)__result=WesternRuntime.Vision(__instance,player);}
 }
-[HarmonyPatch(typeof(HudManager),nameof(HudManager.Update))]
-public static class WesternUpdatePatch
-{[HarmonyPostfix]public static void Postfix()=>WesternRuntime.Tick();}

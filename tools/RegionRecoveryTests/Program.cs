@@ -22,6 +22,15 @@ var custom=new IRegionInfo{Name="Custom",Servers=new(new[]{new ServerInfo("custo
 manager.AvailableRegions=new(new[]{custom});manager.CurrentRegion=custom;manager.CurrentUdpServer=custom.Servers[0];
 Check(RegionRecovery.Ensure(manager)&&manager.CurrentRegion==custom&&manager.AvailableRegions.Length==1,"Healthy custom configuration unchanged");
 manager.CurrentRegion=null;Check(RegionRecovery.Ensure(manager)&&manager.CurrentRegion==custom,"Select a valid existing region before using fallback");
+var menuPostfix=typeof(RegionAfterAleLuduMenuPatch).GetMethod("Postfix",BindingFlags.Static|BindingFlags.NonPublic)!;
+ServerManager.Instance=manager;
+var removed=new IRegionInfo{Name="Removed default",Servers=custom.Servers};
+manager.SetRegion(removed);
+menuPostfix.Invoke(null,null);
+Check(manager.CurrentRegion==removed,"Optional menu hook leaves configurations without AleLudu alone");
+IL2CPPChainloader.Instance.Plugins[TownOfUs.Modules.ModCompatibility.AleLuduGuid]=new();
+menuPostfix.Invoke(null,null);
+Check(manager.CurrentRegion==custom,"AleLudu selection is restored to an available modded region");
 var method=typeof(RegionLoadRecoveryPatch).GetMethod("Finalizer",BindingFlags.Static|BindingFlags.NonPublic)!;
 manager=new ServerManager();
 Check(method.Invoke(null,new object?[]{manager,new DivideByZeroException()})==null&&manager.CurrentRegion!=null,"Known empty list exception recovered");
@@ -48,6 +57,8 @@ public class ServerManager{
  public void LoadServers(){}public static implicit operator bool(ServerManager? m)=>m!=null;
 }
 public class AmongUsClient{public void CoCreateOnlineGame(){}public void CoFindGame(){}public void CoFindGameInfoFromCode(){}public void CoFindGameInfoFromCodeAndJoin(){}}
+public class MainMenuManager{public void Start(){}}
+namespace TownOfUs.Modules{public static class ModCompatibility{public const string AleLuduGuid="pl.townofus.aleludu";}}
 namespace BepInEx.Unity.IL2CPP{
  public class BasePlugin{public ConfigFile Config=new();}
  public class ConfigFile{public Entry Entry=new();public Entry Bind(string group,string key,string def,string desc)=>Entry;}
@@ -57,7 +68,7 @@ namespace BepInEx.Unity.IL2CPP{
 }
 namespace HarmonyLib{
  [AttributeUsage(AttributeTargets.All,AllowMultiple=true)]public class HarmonyPatch:Attribute{public HarmonyPatch(){}public HarmonyPatch(Type t,string n){}}
- public class HarmonyPrefix:Attribute{}public class HarmonyFinalizer:Attribute{}public class HarmonyPriority(int p):Attribute{}
+ public class HarmonyPrefix:Attribute{}public class HarmonyPostfix:Attribute{}public class HarmonyFinalizer:Attribute{}public class HarmonyPriority(int p):Attribute{}public class HarmonyAfter(string id):Attribute{}
  public static class Priority{public const int Last=0,First=800;}
 }
 namespace Il2CppInterop.Runtime.InteropTypes.Arrays{

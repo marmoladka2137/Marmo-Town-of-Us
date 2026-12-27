@@ -103,6 +103,7 @@ Spis modyfikatorów dostępnych do przydzielenia. Niektóre zależą od konkretn
 |---|---|---|
 | [Circumvent](IntegratedTownOfUs/Modifiers/Game/Impostor/CircumventModifier.cs) | Korzystanie z ventów jest ograniczone lub wyłączone zależnie od ustawień. | ToU |
 | [Deadly Quota](IntegratedTownOfUs/Modifiers/Game/Impostor/DeadlyQuotaModifier.cs) | Wykonaj przydzieloną liczbę zabójstw, aby nie przegrać. | ToU |
+| [Quickdraw](Modifiers/QuickdrawModifier.cs) | Pierwsze zabójstwo po spotkaniu jest gotowe szybciej. Sabotaż Impostora anuluje bonus. | MTOU |
 | [Saboteur](IntegratedTownOfUs/Modifiers/Game/Impostor/SaboteurModifier.cs) | Sabotaże mają krótszy cooldown. | ToU |
 | [Simp](Modifiers/SimpModifier.cs) | Chroń losowy cel przed wyrzuceniem. Do jego wyrzucenia cooldown zabijania jest krótszy o 25%, a potem dłuższy. | MTOU |
 | [Underdog](IntegratedTownOfUs/Modifiers/Game/Impostor/UnderdogModifier.cs) | Zabijaj szybciej, gdy jesteś ostatnim Impostorem. | ToU |
@@ -133,6 +134,7 @@ Spis modyfikatorów dostępnych do przydzielenia. Niektóre zależą od konkretn
 | [Sleuth](IntegratedTownOfUs/Modifiers/Game/Universal/SleuthModifier.cs) | Poznajesz role graczy, których ciała zgłaszasz. | ToU |
 | [Tiebreaker](IntegratedTownOfUs/Modifiers/Game/Universal/TiebreakerModifier.cs) | Twój głos rozstrzyga remis. | ToU |
 | [Hunger](Modifiers/HungerModifier.cs) | Każde zgłoszone ciało zwiększa twoją prędkość do końca gry. | MTOU |
+| [Open Book](Modifiers/OpenBookModifier.cs) | Gdy wylatujesz w głosowaniu, wszyscy poznają twoją dokładną rolę. | MTOU |
 | [Overtime](Modifiers/OvertimeModifier.cs) | Cooldowny umiejętności odnawiają się szybciej po każdym meetingu, aż do ustawionego limitu skrócenia. | MTOU |
 
 ## Uniwersalne — użytkowe

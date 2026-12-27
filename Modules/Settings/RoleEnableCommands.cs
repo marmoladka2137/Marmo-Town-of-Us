@@ -64,7 +64,7 @@ public static class RoleEnableCommands
             return "Could not enable the role. Previous settings were restored; see the log.";
         }
         GameOptionsManager.Instance.GameHostOptions=GameOptionsManager.Instance.CurrentGameOptions;
-        DraftRolePool.ClearCaches();RefreshRows();
+        RefreshRows();
         if(LobbyInfoPane.Instance)LobbyInfoPane.Instance.RefreshPane();
         return $"Enabled {role.GetRoleName()}: {request.Count} player(s), {request.Chance}%.";
     }
@@ -90,5 +90,5 @@ public static class RoleEnableCommands
 [HarmonyPatch(typeof(LobbyInfoPane), nameof(LobbyInfoPane.RefreshPane))]
 public static class RoleCommandReceiveRefresh
 {
-    [HarmonyPostfix] public static void Postfix(){DraftRolePool.ClearCaches();RoleEnableCommands.RefreshRows();}
+    [HarmonyPostfix] public static void Postfix() => RoleEnableCommands.RefreshRows();
 }

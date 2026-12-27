@@ -176,8 +176,16 @@ public static class PapetirRuntime
     }
     [RegisterEvent] public static void Murder(AfterMurderEvent e)
     {
-        if(MarmoSession.IsHost && e.Target && e.Target.HasDied() && executing.Remove(e.Target.PlayerId,out var owner))
-            RpcVictim(PlayerControl.LocalPlayer,owner,e.Target.PlayerId);
+        if (!MarmoSession.IsHost || !e.Target || !e.Target.HasDied() ||
+            !executing.Remove(e.Target.PlayerId, out var ownerId)) return;
+
+        RpcVictim(PlayerControl.LocalPlayer, ownerId, e.Target.PlayerId);
+        // Send the goal confirmation after the victim credit, before the next
+        // host update or an end condition caused by the death.
+        var owner = MarmoSession.Player(ownerId);
+        if (!owner || owner!.Data?.Role is not PapetirRole role) return;
+        DynamicRequirements.Invalidate();
+        ScaledGoalCompletion.CheckPapetir(owner, role);
     }
     [MethodRpc(4504,LocalHandling=RpcLocalHandling.Before)]
     public static void RpcVictim(PlayerControl host,byte owner,byte victim)

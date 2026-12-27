@@ -17,6 +17,17 @@ internal static class CancelCountdownStart
 {
     internal static PassiveButton CancelStartButton;
 
+    internal static GameStartManager? SafeGameStartManager =>
+        GameStartManager.InstanceExists ? GameStartManager.Instance : null;
+
+    internal static void HideStartButtons()
+    {
+        if (SafeGameStartManager is { } manager && manager && manager.StartButton)
+            manager.StartButton.gameObject.SetActive(false);
+        if (CancelStartButton)
+            CancelStartButton.gameObject.SetActive(false);
+    }
+
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
     [HarmonyPrefix]
     public static void PrefixStart(GameStartManager __instance)
@@ -142,6 +153,9 @@ internal static class CancelCountdownStart
     [HarmonyPostfix]
     public static void PostfixStart(GameStartManager __instance)
     {
+        DraftMode.GameStartPatch.SkipIntercept = false;
+        DraftMode.GameStartPatch.PostDraftCountdownActive = false;
+        DraftMode.GameStartPatch.ShipStartInProgress = false;
         __instance.MinPlayers = 1;
     }
 
@@ -151,10 +165,14 @@ internal static class CancelCountdownStart
     {
         if (__instance.startState is GameStartManager.StartingStates.Countdown)
         {
-            SoundManager.Instance.StopSound(__instance.gameStartSound);
-            if (AmongUsClient.Instance.AmHost)
+            if (SoundManager.Instance)
+                SoundManager.Instance.StopSound(__instance.gameStartSound);
+
+            var client = AmongUsClient.Instance;
+            var manager = GameManager.Instance;
+            if (client && client.AmHost && client.AmConnected && manager)
             {
-                GameManager.Instance.LogicOptions.SyncOptions();
+                manager.LogicOptions?.SyncOptions();
             }
         }
     }
@@ -165,9 +183,10 @@ internal static class CancelCountdownStart
     {
         if (sec == -1)
         {
-            SoundManager.Instance.StopSound(__instance.gameStartSound);
+            if (SoundManager.Instance)
+                SoundManager.Instance.StopSound(__instance.gameStartSound);
         }
-        else
+        else if (CancelStartButton)
         {
             CancelStartButton.gameObject.SetActive(false);
         }

@@ -22,8 +22,8 @@ internal static class ScaledGoalCompletion
                 case GamblerRole gambler when !gambler.EarnedGoal && gambler.HasWon:
                     RpcEarned(PlayerControl.LocalPlayer,player.PlayerId,Gambler);
                     break;
-                case PapetirRole paper when !paper.EarnedGoal && paper.MetWinCon:
-                    RpcEarned(PlayerControl.LocalPlayer,player.PlayerId,Papetir);
+                case PapetirRole paper:
+                    CheckPapetir(player, paper);
                     break;
                 case ChefRole chef when !chef.EarnedServingWin && chef.TargetsServed:
                     RpcEarned(PlayerControl.LocalPlayer,player.PlayerId,Chef);
@@ -43,6 +43,13 @@ internal static class ScaledGoalCompletion
                     break;
             }
         }
+    }
+
+    internal static void CheckPapetir(PlayerControl player, PapetirRole role)
+    {
+        if (MarmoSession.IsHost && MarmoSession.GameActive && MarmoSession.Alive(player) &&
+            !role.EarnedGoal && role.MetWinCon)
+            RpcEarned(PlayerControl.LocalPlayer, player.PlayerId, Papetir);
     }
 
     [MethodRpc(4967,LocalHandling=RpcLocalHandling.Before)]

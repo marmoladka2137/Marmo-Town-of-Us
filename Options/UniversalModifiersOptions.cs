@@ -49,6 +49,8 @@ public ModdedToggleOption BigBrainCrew { get; } = new("Big Brain For Crewmates",
 
     public ModdedNumberOption SwapAmount { get; } = new("Swap Maximum Players", 1f, 0f, 15f, 1f, "#", "#", MiraNumberSuffixes.None, null, halfIncrements: true);
     public ModdedNumberOption SwapChance { get; } = new("Swap Chance", 0f, 0f, 100f, 5f, "#", "#", MiraNumberSuffixes.Percent, null, halfIncrements: false);
+    public ModdedNumberOption OpenBookChance { get; } = new("Open Book Chance", 0, 0, 100, 5,
+        "#", "#", MiraNumberSuffixes.Percent, "0", halfIncrements: false);
+    public ModdedNumberOption OpenBookAmount { get; } = new("Open Book Amount", 1, 1, 15, 1,
+        "#", "#", MiraNumberSuffixes.None, "0", halfIncrements: false);
 }
-
-

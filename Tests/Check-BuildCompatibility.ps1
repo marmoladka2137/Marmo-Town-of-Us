@@ -30,11 +30,12 @@ public static class BuildTests {
   PlayerControl.AllPlayerControls.Add(new PlayerControl{NetId=1,AmOwner=true});
   var peer=new PlayerControl{NetId=2};PlayerControl.AllPlayerControls.Add(peer);
   Check(!TouMarmo.Modules.BuildCompatibilityStartPatch.Prefix(),"Unverified peer cannot start");
-  Check(TouMarmo.Modules.MarmoSession.Message.Contains("same MTOU"),"Host receives reason");
+  Check(TouMarmo.Modules.MarmoSession.Message.Contains("Waiting for build confirmation"),"Missing handshake reported separately");
   TouMarmo.Modules.BuildCompatibility.Record(peer,new Dictionary<byte,string>());
   Check(!TouMarmo.Modules.BuildCompatibilityStartPatch.Prefix(),"Legacy peer without fingerprint rejected");
   TouMarmo.Modules.BuildCompatibility.Record(peer,new Dictionary<byte,string>{{250,"another build"}});
   Check(!TouMarmo.Modules.BuildCompatibilityStartPatch.Prefix(),"Same visible version is insufficient");
+  Check(TouMarmo.Modules.MarmoSession.Message.Contains("Different MTOU or MiraAPI build"),"Received mismatched manifest reported distinctly");
   TouMarmo.Modules.BuildCompatibility.Record(peer,new Dictionary<byte,string>{{250,TouMarmo.Modules.BuildCompatibility.Manifest}});
   Check(TouMarmo.Modules.BuildCompatibilityStartPatch.Prefix(),"Verified identical peer allowed");
   TouMarmo.Modules.BuildCompatibility.Record(peer,new Dictionary<byte,string>());

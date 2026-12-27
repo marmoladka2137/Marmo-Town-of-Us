@@ -28,6 +28,14 @@ public static class AbilityVisualSizes
     // Fallback only; live HUD fitting uses the unmodified native Report graphic.
     public const float MiraAbilityDiameter = 1.10f;
     private static readonly Dictionary<int, float> VisibleExtents = new();
+    private static readonly List<ActionButton> NativeButtons = new();
+    private static readonly List<ActionButton> Buttons = new();
+    private static readonly HashSet<ActionButton> PracticeButtons = new();
+    private static readonly HashSet<ActionButton> SeenButtons = new();
+    private static readonly List<(ActionButton Button, Vector3 Position)> VisibleLabels = new();
+    private static HudManager? nativeHud;
+    private static MeetingHud? nativeMeeting;
+    private static float refreshNativeAt;
 
     public static int VisiblePixelExtent(Color32[] pixels, int width, int height)
     {
@@ -72,11 +80,21 @@ public static class AbilityVisualSizes
         graphic.transform.localScale=new Vector3(scale/Mathf.Abs(inherited.x),scale/Mathf.Abs(inherited.y),1f);
     }
     public static bool IsPracticeTool(Type type) => type.Namespace=="TownOfUs.Buttons.BaseFreeplay";
-    public static IEnumerable<ActionButton> SelectButtons(IEnumerable<CustomActionButton> custom,IEnumerable<ActionButton> native)
+    public static void CollectButtons(IEnumerable<CustomActionButton> custom, IEnumerable<ActionButton> native,
+        List<ActionButton> result, HashSet<ActionButton> practice, HashSet<ActionButton> seen)
     {
-        var all=custom.ToArray();
-        var tools=all.Where(a=>IsPracticeTool(a.GetType()) && a.Button!=null).Select(a=>a.Button!).ToHashSet();
-        return all.Select(a=>a.Button).Where(b=>b!=null).Select(b=>b!).Concat(native).Distinct().Where(b=>!tools.Contains(b));
+        result.Clear();
+        practice.Clear();
+        seen.Clear();
+        foreach (var item in custom)
+        {
+            if (item.Button is not { } button) continue;
+            if (IsPracticeTool(item.GetType())) practice.Add(button);
+            if (seen.Add(button)) result.Add(button);
+        }
+        foreach (var button in native)
+            if (button != null && seen.Add(button)) result.Add(button);
+        if (practice.Count != 0) result.RemoveAll(practice.Contains);
     }
     [HarmonyPostfix,HarmonyPriority(Priority.Last)]
     public static void Postfix()
@@ -90,7 +108,17 @@ public static class AbilityVisualSizes
         if (typographyReference != reference) CaptureNative(hud);
         var worldScale=Vector3.Scale(cooldownLocalScale, sample.transform.parent ? sample.transform.parent.lossyScale : Vector3.one);
         var labelWorldScale=Vector3.Scale(labelLocalScale, label.transform.parent ? label.transform.parent.lossyScale : Vector3.one);
-        var native=hud ? hud.GetComponentsInChildren<ActionButton>(true).ToArray() : Array.Empty<ActionButton>();
+        var meeting = MeetingHud.Instance;
+        if (nativeHud != hud || nativeMeeting != meeting || Time.unscaledTime >= refreshNativeAt)
+        {
+            nativeHud = hud;
+            nativeMeeting = meeting;
+            refreshNativeAt = Time.unscaledTime + .25f;
+            NativeButtons.Clear();
+            foreach (var button in hud.GetComponentsInChildren<ActionButton>(true)) NativeButtons.Add(button);
+            if (meeting)
+                foreach (var button in meeting.GetComponentsInChildren<ActionButton>(true)) NativeButtons.Add(button);
+        }
         // Report is never fitted, so it is a stable original-Mira-sized anchor
         // even when Mira's UI-size setting changes the button parents.
         var report=hud.ReportButton ? hud.ReportButton.graphic : null;
@@ -119,11 +147,12 @@ public static class AbilityVisualSizes
                 }
             }
         }
-        if (MeetingHud.Instance)
-            native = native.Concat(MeetingHud.Instance.GetComponentsInChildren<ActionButton>(true)).ToArray();
-        var buttons=SelectButtons(CustomButtonManager.Buttons,native).ToArray();
-        var visible=buttons.Where(b=>b && b.gameObject.activeInHierarchy && b.buttonLabelText).ToArray();
-        foreach(var b in buttons)
+        CollectButtons(CustomButtonManager.Buttons, NativeButtons, Buttons, PracticeButtons, SeenButtons);
+        VisibleLabels.Clear();
+        foreach (var button in Buttons)
+            if (button && button.gameObject.activeInHierarchy && button.buttonLabelText)
+                VisibleLabels.Add((button, button.buttonLabelText.transform.position));
+        foreach(var b in Buttons)
         {
             if(b==null || !b) continue;
             if (b.graphic && b.graphic!=report && b.graphic.transform != b.transform) FitGraphic(b.graphic,diameter);
@@ -133,10 +162,10 @@ public static class AbilityVisualSizes
             {
                 var space=new Vector2(diameter*.92f,diameter*.48f);
                 var position=b.buttonLabelText.transform.position;
-                foreach(var other in visible)
+                foreach(var other in VisibleLabels)
                 {
-                    if(other==b)continue;
-                    var delta=other.buttonLabelText.transform.position-position;
+                    if(other.Button==b)continue;
+                    var delta=other.Position-position;
                     space=AbilityLabelVisualStyle.ConstrainSpace(space,diameter,new Vector2(delta.x,delta.y));
                 }
                 AbilityLabelVisualStyle.Apply(b.buttonLabelText,label,labelFontSize,labelWorldScale,space.x,space.y);

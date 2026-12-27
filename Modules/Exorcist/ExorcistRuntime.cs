@@ -53,29 +53,11 @@ public static class ExorcistRuntime
         return true;
     }
 
-    public static int TotalUnreportedBodies
-    {
-        get
-        {
-            var bodies = UnityEngine.Object.FindObjectsOfType<DeadBody>();
-            if (bodies == null) return 0;
-            var count = 0;
-            foreach (var body in bodies)
-            {
-                if (!body || body.Reported) continue;
-                count++;
-            }
-            return count;
-        }
-    }
-
-    // Required bodies is based on ALL available unreported bodies on the map, capped at 3.
-    // NOT based on nearby bodies - if there are 3 bodies on the map, you need 3.
-    public static int RequiredBodies => Mathf.Clamp(Mathf.Min(3, TotalUnreportedBodies), 1, 3);
+    public static int RequiredBodies => Mathf.Clamp(Mathf.RoundToInt(Options.RequiredBodies.Value), 1, 30);
 
     public static List<DeadBody> BodiesNear(PlayerControl exorcist)
     {
-        var bodies = UnityEngine.Object.FindObjectsOfType<DeadBody>().Where(b => b && !b.Reported).ToArray();
+        var bodies = UnityEngine.Object.FindObjectsOfType<DeadBody>().Where(b => b && !b.Reported && !TouMarmo.Modules.Papetir.PapetirRuntime.IsPaper(b)).ToArray();
         var positions = bodies.Select(b => new System.Numerics.Vector2(b.TruePosition.x, b.TruePosition.y)).ToArray();
         var center = exorcist.GetTruePosition();
         return BodyGroupRules.Select(positions, new System.Numerics.Vector2(center.x, center.y),
@@ -129,7 +111,7 @@ public static class ExorcistRuntime
         var bodies = BodiesNear(exorcist);
         if (bodies.Count < RequiredBodies)
         {
-            RpcFeedback(exorcist, false, "Bring the required bodies close together.");
+            RpcFeedback(exorcist, false, RequiredBodies == 1 ? "Bring one body close." : $"Bring {RequiredBodies} bodies close together.");
             return;
         }
         if (!TryBuildReveal(exorcist, bodies, out var reveal) || reveal == null)

@@ -63,10 +63,11 @@ public static class TrollRuntime
         TrollAnnouncements.Reset();
     }
     public static void EndGame() { Policy.EndGame(); Proposals.Clear(); committedRoles.Clear(); collecting = false; modifiersAssigned = false; }
-    public static bool Allowed(PlayerControl p, ushort role)
+    public static bool Allowed(PlayerControl p, ushort role) =>
+        !Host || Allowed(p, role, Roles.FirstOrDefault(r => (ushort)r.Role == role));
+
+    private static bool Allowed(PlayerControl p, ushort role, RoleBehaviour? r)
     {
-        if (!Host) return true;
-        var r = Roles.FirstOrDefault(r => (ushort)r.Role == role);
         if (Policy.Modifiers.TryGetValue(p.OwnerId, out var modifierId) &&
             Modifiers.Any(m => m.TypeId == modifierId && m is (SilenceModifier or HeavyHandModifier)) && !SilenceModifier.CanReceive(r)) return false;
         if (Policy.Roles.TryGetValue(p.OwnerId, out var manual)) return role == manual;
@@ -105,17 +106,6 @@ public static class TrollRuntime
             .Where(r => (r.Role is RoleTypes.Crewmate or RoleTypes.Impostor || r is ICustomRole c && c.GetCount() > 0) && DraftAllowed(id, (ushort)r.Role))
             .Select(r => (ushort)r.Role).FirstOrDefault();
     }
-    public static bool ForceDraft(int slot)
-    {
-        if (!Host) return false;
-        var s = DraftManager.GetStateForSlot(slot);
-        var p = s == null ? null : Players.FirstOrDefault(p => p.PlayerId == s.PlayerId);
-        if (p == null || !p || !Policy.Roles.TryGetValue(p.OwnerId, out var id)) return false;
-        if (id == (ushort)RoleTypes.Crewmate) s!.ForcedRoleName = "Crewmate";
-        DraftManager.ConfirmPick(slot, id);
-        DraftNetworkHelper.BroadcastPickConfirmed(slot, id, false);
-        return true;
-    }
     public static void BeginAssignments() { if (Host) { Proposals.Clear(); committedRoles.Clear(); collecting = true; modifiersAssigned = false; } }
     public static void Assign(PlayerControl p, RoleTypes role)
     {
@@ -134,23 +124,37 @@ public static class TrollRuntime
                 (Proposal(p), Policy.Roles[p.OwnerId])));
         while (seats.Count < players.Count) seats.Add((ushort)RoleTypes.Crewmate);
         ushort? Preferred(int pid) => Policy.Roles.TryGetValue(pid, out var manual) ? manual : Proposals.TryGetValue(pid, out var proposed) ? proposed : null;
-        var plan = TrollPolicy.Match(players.Select(p => p.OwnerId).ToArray(), seats, (pid, id) => Allowed(players.First(p => p.OwnerId == pid), id), Preferred);
+        // Snapshot the registry once. Enumerating all native roles for each
+        // cell blocks the main thread during the host's start handshake.
+        var registry = new Dictionary<ushort, RoleBehaviour>();
+        foreach (var role in Roles) registry.TryAdd((ushort)role.Role, role);
+        var ids = players.Select(p => p.OwnerId).ToArray();
+        var byOwner = players.ToDictionary(p => p.OwnerId);
+        bool Legal(int pid, ushort id) => Allowed(byOwner[pid], id, registry.GetValueOrDefault(id));
+        var plan = TrollPolicy.Match(ids, seats, Legal, Preferred);
         if (plan == null)
         {
             // Add fallback seats only after the generated pool fails matching.
             // Keep usable generated seats; never duplicate a custom role.
             seats.AddRange(Enumerable.Repeat((ushort)RoleTypes.Crewmate, players.Count));
             seats.AddRange(Enumerable.Repeat((ushort)RoleTypes.Impostor, players.Count));
-            plan = TrollPolicy.Match(players.Select(p => p.OwnerId).ToArray(), seats,
-                (pid, id) => Allowed(players.First(p => p.OwnerId == pid), id), Preferred)
+            plan = TrollPolicy.Match(ids, seats, Legal, Preferred)
                 ?? throw new InvalidOperationException("Troll Lobby preflight was bypassed: no legal role assignment.");
             Notice("Blocks conflict with the generated role pool. Legal base roles were used for this game.");
         }
         foreach (var p in players)
         {
-            committedRoles[p.OwnerId] = plan[p.OwnerId];
-            p.RpcSetRole((RoleTypes)plan[p.OwnerId], true);
+            var selected = plan[p.OwnerId];
+            committedRoles[p.OwnerId] = selected;
+            // A proposed role has not been sent yet. Use Mira's initial assignment
+            // rather than resetting roleAssigned as for a mid-game conversion.
+            var assigned = p.roleAssigned && p.Data.Role;
+            var current = assigned ? (ushort)p.Data.Role.Role : (ushort?)null;
+            var action = TrollPolicy.Dispatch(Proposals.ContainsKey(p.OwnerId), current, selected);
+            if (action == TrollPolicy.RoleDispatch.Initial) p.RpcSetRole((RoleTypes)selected);
+            else if (action == TrollPolicy.RoleDispatch.Replace) p.RpcSetRole((RoleTypes)selected, true);
         }
+        Info($"[TrollLobby] Committed {committedRoles.Count} roles from {Proposals.Count} proposals.");
         Proposals.Clear();
     }
     public static bool Preflight(out string error)
@@ -247,6 +251,7 @@ public static class TrollRuntime
         return TrollModifierSelection.PreservesReservedShot(manual is DoubleShotModifier, candidate is DoubleShotModifier,
             manual?.GetType() == candidate.GetType());
     }
+    internal static bool HasCommittedRole(int owner) => Host && committedRoles.ContainsKey(owner);
     public static void VerifyAssignments()
     {
         if (!Host) return;

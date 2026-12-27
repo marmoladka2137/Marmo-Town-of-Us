@@ -1,20 +1,16 @@
 using AmongUs.GameOptions;
 using HarmonyLib;
-using MiraAPI.GameOptions;
 using UnityEngine;
 namespace TouMarmo.Patches;
 
-// Retain native options/serialization: the server must accept the capacity.
 [HarmonyPatch(typeof(InnerNet.InnerNetClient),nameof(InnerNet.InnerNetClient.HostGame))]
-public static class ExpandedLobbyHostPatch
+internal static class LobbyHostRequestDiagnostics
 {
-    [HarmonyPrefix] public static void Prefix(IGameOptions __0)
+    [HarmonyPrefix]
+    private static void Prefix(InnerNet.InnerNetClient __instance, IGameOptions __0)
     {
-        var count=(int)OptionGroupSingleton<ExpandedLobbyOptions>.Instance.Capacity.Value;
-        if(count<=0) return;
-        var normal=__0.TryCast<NormalGameOptionsV12>();
-        if(normal!=null) normal.MaxPlayers=Math.Clamp(count,4,24);
-        else __0.SetInt(Int32OptionNames.MaxPlayers,Math.Clamp(count,4,24));
+        LobbySpawnWindow.Request(__instance, hosting: true);
+        Info($"[MTOU lobby] Host request: mode={__instance.NetworkMode}, game={__0?.GameMode}, maxPlayers={__0?.MaxPlayers}.");
     }
 }
 [HarmonyPatch(typeof(MeetingHud),nameof(MeetingHud.Start))]

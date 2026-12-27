@@ -6,7 +6,7 @@
 
 
 
-**1.1.4 BETA-3 · Windows x64 · Among Us 2026.12.1 (Steam)**
+**1.2.0 · Windows x64 · Steam**
 
 
 
@@ -14,7 +14,7 @@
 
 
 
-### [Download MTOU 1.1.4 BETA-3](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.1.4-beta-3/MTOU-Steam-1.1.4-BETA-3.zip)
+### [Download MTOU 1.2.0](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.2.0/MTOU-Steam-1.2.0.zip)
 
 
 
@@ -22,7 +22,7 @@
 
 
 
-[Release notes](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-3) · [Source code](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.1.4-beta-3/MTOU-Source-1.1.4-BETA-3.zip) · [Stable 1.1.3](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.3) · [Discord](https://dc.gg/mtou)
+[Release notes](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.2.0) · [Source code](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/download/v1.2.0/MTOU-Source-1.2.0.zip) · [Previous stable 1.1.3](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.3) · [Discord](https://dc.gg/mtou)
 
 
 
@@ -46,11 +46,11 @@ Marmo Town of Us is a community mod based on Town of Us: Mira, with additional r
 
 
 
-- MiraAPI 0.6.2, Analyst report settings and optional Assassin guesses against Death.
+- Quickdraw and Open Book modifiers, plus AleLuduMod 1.2.3 in the download.
 
 
 
-- Lobby settings synchronization, startup and Death ejection fixes.
+- Match startup and Troll Lobby assignment fixes, with new reduced-goal win options.
 
 
 
@@ -95,6 +95,7 @@ Extract the ZIP into a separate copy of your compatible Among Us installation, n
 
 | MTOU release | Among Us target | Integrated Town of Us: Mira base | Platform | Verification |
 |---|---|---|---|---|
+| [1.2.0](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.2.0) | 2026.9.29 Steam build references | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam | MiraAPI 0.6.0; automated checks passed; live multiplayer with AleLuduMod pending |
 | [1.1.4 BETA-3](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-3) | 2026.12.1 (Steam) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam | Built with MiraAPI 0.6.0; automated checks passed; multiplayer verification pending |
 | [1.1.4 BETA-2](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-2) | 2026.12.1 (Steam) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam | Built with MiraAPI 0.6.2; automated checks passed; online lobby verification pending |
 | [1.1.4 BETA-1](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-1) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; automated checks only; full multiplayer and Epic gameplay unverified |

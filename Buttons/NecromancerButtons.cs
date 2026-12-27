@@ -31,7 +31,7 @@ public sealed class NecromancerControlButton : TownOfUsRoleButton<NecromancerRol
         var timer=Button!.cooldownTimerText;
         if(release)
         {
-            var remaining=state.Paused?state.Remaining:Mathf.Max(0,state.EndsAt-Time.time);
+            var remaining=Mathf.Max(0,state.EndsAt-Time.time);
             if(float.IsPositiveInfinity(remaining)){timer.text="∞";timer.gameObject.SetActive(true);}
             else Button.SetCooldownFormat(remaining,Mathf.Max(.01f,NecromancerRuntime.Options.ControlDuration.Value),CooldownTimerFormatString);
         }
@@ -49,7 +49,7 @@ public sealed class NecromancerControlButton : TownOfUsRoleButton<NecromancerRol
     protected override void FixedUpdate(PlayerControl p)
     {
         var s=NecromancerRuntime.For(p);
-        if(MarmoSession.InRound && s.Active && !s.Paused)Button?.gameObject.SetActive(true);
+        if(MarmoSession.InRound && s.Active)Button?.gameObject.SetActive(true);
         else base.FixedUpdate(p);
     }
     public override string Name=>Releasing?"Release Corpse":"Control Corpse";
@@ -63,7 +63,7 @@ public sealed class NecromancerControlButton : TownOfUsRoleButton<NecromancerRol
     public override bool CanUse()
     {
         var p=PlayerControl.LocalPlayer;
-        if(Releasing)return MarmoSession.Alive(p) && MarmoSession.InRound && !MeetingHud.Instance && !NecromancerRuntime.For(p).Paused &&
+        if(Releasing)return MarmoSession.Alive(p) && MarmoSession.InRound && !MeetingHud.Instance &&
             !TimeLordRewindSystem.IsRewinding && !Minigame.Instance && !(HudManager.Instance && HudManager.Instance.Chat.IsOpenOrOpening);
         return base.CanUse() && Target && NecromancerRuntime.CanUse(p,Target!,false);
     }
@@ -94,7 +94,7 @@ public sealed class NecromancerCorpseKillButton : TownOfUsRoleButton<Necromancer
 
     protected override void FixedUpdate(PlayerControl p)
     {
-        if (MarmoSession.InRound && NecromancerRuntime.For(p).Active && !NecromancerRuntime.For(p).Paused)
+        if (MarmoSession.InRound && NecromancerRuntime.For(p).Active)
             Button?.gameObject.SetActive(true);
         else
             base.FixedUpdate(p);
@@ -110,7 +110,7 @@ public sealed class NecromancerCorpseKillButton : TownOfUsRoleButton<Necromancer
     {
         var p=PlayerControl.LocalPlayer; if(!MarmoSession.Alive(p) || !MarmoSession.InRound || TimeLordRewindSystem.IsRewinding ||
             Minigame.Instance || HudManager.Instance && HudManager.Instance.Chat.IsOpenOrOpening) return false;
-        var s=NecromancerRuntime.For(p); return s.Active && !s.Paused && !s.Automatic && !s.Killed && !s.KillPermanentlyDisabled && !s.AttackPending && Time.time>=s.KillAt && NecromancerRuntime.Target(p)!=null;
+        var s=NecromancerRuntime.For(p); return s.Active && !s.Automatic && !s.Killed && !s.KillPermanentlyDisabled && !s.AttackPending && Time.time>=s.KillAt && NecromancerRuntime.Target(p)!=null;
     }
     protected override void OnClick(){var p=PlayerControl.LocalPlayer;var target=NecromancerRuntime.Target(p);if(target) { NecromancerRuntime.RpcMove(p,NecromancerRuntime.For(p).Position); NecromancerRuntime.RpcAttack(p,target!); }}
 }

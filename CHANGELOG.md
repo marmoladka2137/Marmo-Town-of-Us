@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0
+
+### Polski
+
+- Dodano modyfikatory Quickdraw i Open Book.
+- Rozszerzono ustawienia Exorcisty oraz zasady wygranych Gravediggera i Papetira przy obniżonym progu.
+- Poprawiono start rozgrywki, przydział ról w Troll Lobby i synchronizację wychodzenia z lobby.
+- Do paczki dołączono AleLuduMod 1.2.3.
+
+### English
+
+- Added the Quickdraw and Open Book modifiers.
+- Expanded Exorcist settings and added shared wins for Gravedigger and Papetir at reduced goals.
+- Improved match startup, Troll Lobby role assignment, and lobby departure handling.
+- Bundled AleLuduMod 1.2.3.
+
 ## 1.1.4 BETA-3
 
 ### Polski

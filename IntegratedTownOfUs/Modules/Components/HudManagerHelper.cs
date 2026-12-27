@@ -96,6 +96,13 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
     public void Start()
     {
         HudManagerPatches.HasAdjustedSubButton = false;
+        BindButtons();
+        VentButtonDisabledSprite = HudManager.Instance.ImpostorVentButton.CreateDeathDisabledSprite();
+        SabotageButtonDisabledSprite = HudManager.Instance.SabotageButton.CreateDeathDisabledSprite();
+    }
+
+    internal static void BindButtons()
+    {
         foreach (var button in CustomButtonManager.Buttons)
         {
             try
@@ -184,8 +191,6 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
                 Error($"Failed to create custom button {button.GetType().Name}: {e}");
             }
         }
-        VentButtonDisabledSprite = HudManager.Instance.ImpostorVentButton.CreateDeathDisabledSprite();
-        SabotageButtonDisabledSprite = HudManager.Instance.SabotageButton.CreateDeathDisabledSprite();
     }
     public void FixedUpdate()
     {

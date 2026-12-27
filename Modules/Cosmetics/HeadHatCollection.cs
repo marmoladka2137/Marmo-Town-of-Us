@@ -46,24 +46,32 @@ public static class HeadHatCollection
     }
     public static void Install(ReferenceDataManager manager)
     {
+        var hats = manager.Refdata.hats;
+        var existingHats = new Dictionary<string, HatData>(StringComparer.Ordinal);
+        foreach (var hat in hats)
+        {
+            if (hat && !string.IsNullOrEmpty(hat.ProductId))
+                existingHats.TryAdd(hat.ProductId, hat);
+        }
+
         foreach (var entry in Heads)
         {
-            var existing = manager.Refdata.hats.ToArray().FirstOrDefault(h => h.ProductId == entry.ProductId);
+            existingHats.TryGetValue(entry.ProductId, out var existing);
             var added = !existing;
             var hat = added ? ScriptableObject.CreateInstance<HatData>() : existing!;
             hat.name = hat.StoreName = entry.Name; hat.ProductId = entry.ProductId; hat.Free = true;
             hat.BlocksVisors = true; hat.NoBounce = true; hat.InFront = true; hat.PreviewCrewmateColor = false;
             hat.ViewDataRef = new AssetReference(entry.AssetId, Il2CppType.Of<HatViewData>());
             hat.PreviewData = new AssetReference(entry.AssetId, Il2CppType.Of<PreviewViewData>());
-            if (added) manager.Refdata.hats.Add(hat);
+            if (added) hats.Add(hat);
         }
     }
     public static Sprite LoadSprite(HeadDefinition head, bool preview = false)
     {
         using var stream = typeof(HeadHatCollection).Assembly.GetManifestResourceStream(head.Resource)
             ?? throw new FileNotFoundException(head.Resource);
-        var bytes = new byte[checked((int)stream.Length)];
-        using (var reader = new BinaryReader(stream)) bytes = reader.ReadBytes(bytes.Length);
+        using var reader = new BinaryReader(stream);
+        var bytes = reader.ReadBytes(checked((int)stream.Length));
         var texture = new Texture2D(2,2);
         var opaquePng = bytes.Length > 25 && bytes[25] is 0 or 2;
         if (!texture.LoadImage(bytes, !opaquePng)) { UnityEngine.Object.Destroy(texture); throw new InvalidDataException(head.Resource); }
@@ -97,8 +105,15 @@ public static class MtouInstallHeads
     public static void Postfix(ReferenceDataManager __instance, ref Il2CppSystem.Collections.IEnumerator __result) => __result = Install(__instance,__result).WrapToIl2Cpp();
     private static IEnumerator Install(ReferenceDataManager manager, Il2CppSystem.Collections.IEnumerator original)
     {
-        while (original.MoveNext()) yield return original.Current;
-        HeadHatCollection.Install(manager);
-        MiniMarmoladaPet.Install(manager);
+        Info("[MTOU startup] Loading reference data.");
+        // Let Unity schedule the native coroutine, including its nested yields.
+        if (original != null) yield return original;
+        if (manager == null) yield break;
+        Info("[MTOU startup] Reference data ready.");
+        try { HeadHatCollection.Install(manager); }
+        catch (Exception ex) { Warning($"[MTOU startup] Hats failed: {ex}"); }
+        try { MiniMarmoladaPet.Install(manager); }
+        catch (Exception ex) { Warning($"[MTOU startup] Pets failed: {ex}"); }
+        Info("[MTOU startup] Cosmetic setup finished.");
     }
 }

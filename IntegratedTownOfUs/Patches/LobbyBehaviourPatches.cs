@@ -57,8 +57,9 @@ public static class LobbyBehaviourPatches
                 mod.BeforeModifierSpawns();
             }
         }
-        else
+        else if (!TouMarmo.Patches.LobbySpawnWindow.Waiting)
         {
+            // SendClientModInfoRpc refreshes the icons when the local player is ready.
             HudManagerHelper.RefreshPlatformData();
         }
         if (!DraftManager.IsDraftActive && DraftApplier.PendingDraftStates.Count==0) return;
@@ -67,8 +68,5 @@ public static class LobbyBehaviourPatches
         DraftShuffleButton.HideAndReset();
         DraftSidebarManager.Deactivate();
 
-        // Force a collection now so the unavoidable startup allocation burst
-        // pauses here instead of during the first movement.
-        GC.Collect();
     }
 }

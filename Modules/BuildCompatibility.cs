@@ -19,10 +19,18 @@ public static class BuildCompatibility
     {
         if (player && info.TryGetValue(ManifestKey,out var manifest)) Seen[player.NetId]=manifest;
     }
-    public static string[] IncompatiblePlayers() => PlayerControl.AllPlayerControls.ToArray()
-        .Where(p=>p && p.Data && !p.Data.Disconnected && !p.AmOwner &&
-            (!Seen.TryGetValue(p.NetId,out var version)||!Matches(Manifest,version)))
-        .Select(p=>p.Data.PlayerName).ToArray();
+    public static (List<string> Pending, List<string> Different) UnverifiedPlayers()
+    {
+        var pending = new List<string>();
+        var different = new List<string>();
+        foreach (var player in PlayerControl.AllPlayerControls)
+        {
+            if (!player || !player.Data || player.Data.Disconnected || player.AmOwner) continue;
+            if (!HasManifest(player)) pending.Add(player.Data.PlayerName);
+            else if (!Verified(player)) different.Add(player.Data.PlayerName);
+        }
+        return (pending, different);
+    }
     public static bool HasManifest(PlayerControl player) => player && Seen.ContainsKey(player.NetId);
     public static void Clear()=>Seen.Clear();
 }
@@ -49,10 +57,12 @@ public static class BuildCompatibilityStartPatch
     public static bool Prefix()
     {
         if(!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || TutorialManager.InstanceExists) return true;
-        var missing=BuildCompatibility.IncompatiblePlayers();
-        if(missing.Length==0) return true;
-        MarmoSession.Notify("Cannot start: everyone needs the same MTOU and MiraAPI build. Update or wait for verification: "+string.Join(", ",missing));
-        Warning("Start blocked: incompatible or unverified MTOU/MiraAPI build(s).");
+        var (pending, different) = BuildCompatibility.UnverifiedPlayers();
+        if (pending.Count == 0 && different.Count == 0) return true;
+        if (different.Count > 0)
+            MarmoSession.Notify("Different MTOU or MiraAPI build: " + string.Join(", ", different));
+        if (pending.Count > 0)
+            MarmoSession.Notify("Waiting for build confirmation: " + string.Join(", ", pending));
         return false;
     }
 }

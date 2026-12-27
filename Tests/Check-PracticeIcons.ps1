@@ -14,11 +14,15 @@ public static class Tests{
   var tools=new CustomActionButton[]{new TownOfUs.Buttons.BaseFreeplay.RemoteKillButton(),new TownOfUs.Buttons.BaseFreeplay.FreeplayResetButton(),new TownOfUs.Buttons.BaseFreeplay.FreeplaySetRolesButton(),new TownOfUs.Buttons.BaseFreeplay.FreeplaySetModifiersButton()};
   foreach(var t in tools)t.Button=new ActionButton();
   var role=new CustomActionButton{Button=new ActionButton()};var native=new ActionButton();
-  var selected=Selection.SelectButtons(tools.Append(role),tools.Select(t=>t.Button).Append(native).Append(role.Button)).ToArray();
+  var selected=new List<ActionButton>();var practice=new HashSet<ActionButton>();var seen=new HashSet<ActionButton>();
+  Selection.CollectButtons(tools.Append(role),tools.Select(t=>t.Button).Append(native).Append(role.Button),selected,practice,seen);
   foreach(var t in tools){Check(Selection.IsPracticeTool(t.GetType()),"Practice type recognized");Check(!selected.Contains(t.Button),"Practice tool stays excluded even through native HUD enumeration");}
   Check(selected.Contains(role.Button),"Role ability remains selected");Check(selected.Contains(native),"Native gameplay button remains selected");
   Check(selected.Count(b=>b==role.Button)==1,"Duplicate enumeration handled once");
-  Check(Selection.SelectButtons(new[]{new CustomActionButton()},Array.Empty<ActionButton>()).Count()==0,"Not-yet-created button safely ignored");
+  Selection.CollectButtons(new[]{new CustomActionButton()},Array.Empty<ActionButton>(),selected,practice,seen);
+  Check(selected.Count==0,"Not-yet-created button safely ignored and prior scene buttons cleared");
+  Selection.CollectButtons(Array.Empty<CustomActionButton>(),new[]{tools[0].Button},selected,practice,seen);
+  Check(selected.Count==1,"Prior practice exclusions do not carry into the next snapshot");
   return n;
  }
 }

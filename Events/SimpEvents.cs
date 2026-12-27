@@ -33,15 +33,17 @@ public static class SimpEvents
         if (local && !local.HasDied() && local.GetModifier<SimpModifier>() is { } simp && local.Data.Role.IsImpostor())
             RefreshCooldown(local);
     }
-    public static void AssignMissingTargets()
+    public static void AssignMissingTargets(PlayerControl[]? players = null)
     {
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost)
         {
-            foreach (var owner in PlayerControl.AllPlayerControls.ToArray())
+            players ??= PlayerControl.AllPlayerControls.ToArray();
+            foreach (var owner in players)
             {
+                if (!owner) continue;
                 var mod = owner.GetModifier<SimpModifier>();
                 if (owner.Data?.Role == null || mod == null || mod.TargetId != byte.MaxValue || owner.HasDied() || !owner.Data.Role.IsImpostor()) continue;
-                var candidates = PlayerControl.AllPlayerControls.ToArray().Where(p => p != owner && p.Data != null &&
+                var candidates = players.Where(p => p && p != owner && p.Data != null &&
                     !p.HasDied() && !p.Data.Disconnected && p.Data.Role is not SpectatorRole).ToArray();
                 if (candidates.Length > 0) RpcAssign(owner, candidates[System.Random.Shared.Next(candidates.Length)]);
             }

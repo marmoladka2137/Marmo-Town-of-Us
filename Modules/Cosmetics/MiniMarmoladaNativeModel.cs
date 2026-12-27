@@ -354,7 +354,12 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
                 renderer.forceRenderingOff = !visible;
             }
             else if (!visible) renderer.enabled = false;
-            var color = renderer.color; color.a = alpha; renderer.color = color;
+            var color = renderer.color;
+            if (color.a != alpha)
+            {
+                color.a = alpha;
+                renderer.color = color;
+            }
         }
         if (og)
         {
@@ -369,8 +374,14 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
         var head = ogHead ? ogHead! : cosmetics.hat.FrontLayer;
         seated?.AnimateHead(flip?-pose.y:pose.y,head);
 
-        var eye = og ? MiniMarmoladaAnatomy.OgEye(head) : MiniMarmoladaAnatomy.Eye(head);
-        tears?.Tick(eye,flip,visible&&reaction==MiniMarmoladaReaction.Sad,reactionTime,alpha);
+        if (tears != null)
+        {
+            var showTear = visible && reaction == MiniMarmoladaReaction.Sad;
+            var eye = showTear
+                ? (og ? MiniMarmoladaAnatomy.OgEye(head) : MiniMarmoladaAnatomy.Eye(head))
+                : Vector3.zero;
+            tears.Tick(eye, flip, showTear, reactionTime, alpha);
+        }
         return true;
     }
 

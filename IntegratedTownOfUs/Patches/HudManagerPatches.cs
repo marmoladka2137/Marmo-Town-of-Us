@@ -773,41 +773,76 @@ public static class HudManagerPatches
         {
             StoredRoleBuckets.Add(MiraLocaleManager.Get(bucket));
         }
+
+        TownOfUsColors.UseBasic = LocalSettingsTabSingleton<TouLocalTabPlayers>.Instance
+            .UseCrewmateTeamColorToggle.Value;
+        // The player can spawn only after the lobby scene starts. Loading optional
+        // wiki icons and scanning all role buckets here would block that frame.
+        if (TouMarmo.Patches.LobbySpawnWindow.Waiting)
+        {
+            Reactor.Utilities.Coroutines.Start(PrepareRoleGuideAfterSpawn(__instance, AmongUsClient.Instance,
+                TouMarmo.Patches.LobbySpawnWindow.Epoch));
+            return;
+        }
+
+        PrepareRoleGuide();
+    }
+
+    private static System.Collections.IEnumerator PrepareRoleGuideAfterSpawn(HudManager hud, AmongUsClient client, uint epoch)
+    {
+        yield return null;
+        while (hud && hud == HudManager._instance && TouMarmo.Patches.LobbySpawnWindow.Connected(epoch, client))
+        {
+            if (!TouMarmo.Patches.LobbySpawnWindow.Waiting && TouMarmo.Patches.LobbySpawnWindow.LocalReady() && RoleManager.Instance)
+            {
+                PrepareRoleGuide();
+                yield break;
+            }
+            yield return null;
+        }
+    }
+
+    private static void PrepareRoleGuide()
+    {
         if (!_registeredSoftModifiers)
         {
+            var touPlugin = MiraPluginManager.GetPluginByGuid("auavengers.tou.mira");
             var modifiers = MiscUtils.AllModifiers.Where(x =>
-                x.ParentMod != MiraPluginManager.GetPluginByGuid("auavengers.tou.mira") && x is GameModifier &&
+                x.ParentMod != touPlugin && x is GameModifier &&
                 x is not IWikiDiscoverable).ToList();
             foreach (var modifier in modifiers)
             {
                 SoftWikiEntries.RegisterModifierEntry(modifier);
-                MiscUtils.AllOverallWikiModifiers = MiscUtils.AllOverallWikiModifiers.AddItem(modifier);
             }
 
+            if (modifiers.Count > 0)
+                MiscUtils.AllOverallWikiModifiers = MiscUtils.AllOverallWikiModifiers.Concat(modifiers).ToArray();
             _registeredSoftModifiers = true;
         }
 
+        var oldColors = TownOfUsColors.UseBasic;
         TownOfUsColors.UseBasic = false;
-        BucketTooltipData.AllRoles.Clear();
-        foreach (var pair in TooltipAlignments)
+        try
         {
-            var allRoles = MiscUtils.GetRegisteredRoles(pair.Value).ToList();
-            BucketTooltipData.RoleEntry[] roleEntry = [];
-            foreach (var role in allRoles)
+            var neutralGhost = (RoleTypes)RoleId.Get<NeutralGhostRole>();
+            var entries = new List<BucketTooltipData.RoleEntry>();
+            foreach (var pair in TooltipAlignments)
             {
-                if (role.Role is RoleTypes.CrewmateGhost or RoleTypes.ImpostorGhost ||
-                    role.Role == (RoleTypes)RoleId.Get<NeutralGhostRole>())
+                entries.Clear();
+                foreach (var role in MiscUtils.GetRegisteredRoles(pair.Value))
                 {
-                    continue;
+                    if (!role || role.Role is RoleTypes.CrewmateGhost or RoleTypes.ImpostorGhost ||
+                        role.Role == neutralGhost)
+                        continue;
+                    entries.Add(new(role.GetRoleName(), role.Role, role.GetNamespace(false), role.TeamColor));
                 }
-                // Warning($"Adding: {role.GetRoleName()}, {role.Role}, {role.GetNamespace()}");
-                roleEntry = roleEntry.AddToArray(new(role.GetRoleName(), role.Role, role.GetNamespace(false), role.TeamColor));
+                BucketTooltipData.AllRoles[pair.Key] = entries.ToArray();
             }
-            BucketTooltipData.AllRoles.Add(pair.Key, roleEntry);
         }
-
-        TownOfUsColors.UseBasic = LocalSettingsTabSingleton<TouLocalTabPlayers>.Instance
-            .UseCrewmateTeamColorToggle.Value;
+        finally
+        {
+            TownOfUsColors.UseBasic = oldColors;
+        }
     }
 
     internal static readonly Dictionary<RoleListOption, RoleAlignment> TooltipAlignments = new()

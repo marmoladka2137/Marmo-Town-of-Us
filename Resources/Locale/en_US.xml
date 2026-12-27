@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="TouMarmo.Modifier.OpenBook">Open Book</string>
+  <string name="TouMarmo.Modifier.Quickdraw">Quickdraw</string>
   <string name="TouMarmo.Role.Papetir">Papetir</string>
   <string name="TouMarmo.Role.Papetir.IntroBlurb">Trick players with paper bodies</string>
   <string name="TouMarmo.Role.Papetir.MedDescription">Create paper bodies. Repeated reporters become cursed.</string>
@@ -61,7 +63,7 @@
   <string name="TouMarmo.Ability.Empower">Empower</string>
   <string name="TouMarmo.Option.WladcaCooldown">Empower Cooldown</string>
   <string name="TouMarmo.Option.WladcaDuration">Empower Duration</string>
-  <string name="TouMarmo.Option.WladcaUses">Empower Uses (0 = Unlimited)</string>
+  <string name="TouMarmo.Option.WladcaUses">Empower Uses</string>
   <string name="TouMarmo.Option.WladcaImpostorVision">Gain Impostor Vision</string>
   <string name="TouMarmo.Option.WladcaIgnoreComms">Ignore Comms Sabotage</string>
   <string name="TouMarmo.Option.WladcaSeeInLights">See Clearly During Lights</string>
@@ -175,7 +177,7 @@
   <string name="DiedToSweets">Pollinated</string>
   <string name="TouMarmo.Role.Exorcist">Exorcist</string>
   <string name="TouMarmo.Role.Exorcist.IntroBlurb">Gather bodies to identify a killer</string>
-  <string name="TouMarmo.Role.Exorcist.MedDescription">Gather up to three bodies and pray. Next meeting, learn the killer's role and two living suspects: the killer and a random player.</string>
+  <string name="TouMarmo.Role.Exorcist.MedDescription">Gather the required number of bodies and pray. Next meeting, learn the killer's role and two living suspects: the killer and a random player.</string>
   <string name="TouMarmo.Role.Exorcist.TabDescription">Gather bodies and pray. Learn the killer's role and two living suspects at the next meeting.</string>
   <string name="TouMarmo.Role.Exorcist.WikiDescription">Gather bodies and pray. Learn the killer's role and two living suspects at the next meeting.</string>
   <string name="TouMarmo.Role.Exorcist.PrayerDone">Exorcism complete. You will learn the truth at the next meeting.</string>
@@ -186,6 +188,7 @@
   <string name="TouMarmo.Option.ExorcistDragCooldown">Drag Cooldown</string>
   <string name="TouMarmo.Option.ExorcistPrayerCooldown">Prayer Cooldown</string>
   <string name="TouMarmo.Option.ExorcistPrayerUses">Prayer Uses</string>
+  <string name="TouMarmo.Option.ExorcistRequiredBodies">Bodies Required for Prayer</string>
   <string name="TouMarmo.Option.ExorcistBodyDetectionRadius">Body Detection Radius</string>
   <string name="TouMarmo.Modifier.OneMoreChance">One More Chance</string>
   <string name="TouMarmo.Modifier.OneMoreChance.IntroBlurb">Your first wrong kill costs no penalty</string>
@@ -221,6 +224,7 @@
   <string name="TouMarmo.Modifier.Swap">Swap</string>
   <string name="TouMarmo.Modifier.Swap.MedDescription">Swap two players' votes once per game.</string>
   <string name="TouMarmo.Modifier.Swap.WikiDescription">Swap the votes of two players during a meeting, once per game. You may change your selection until voting ends.</string>
+  <string name="TouMarmo.Option.ShareWinAtReducedGoal">Win With Others at Reduced Goal</string>
   <string name="TouMarmo.Option.GravediggerShowBodyArrows">Show Body Arrows</string>
   <string name="TouOptionEchoChance">Echo</string>
   <string name="TouMarmo.Modifier.Echo">Echo</string>

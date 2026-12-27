@@ -10,7 +10,7 @@ static class Program {
  static void Check(bool ok,string name){checks++;if(!ok)throw new Exception(name);}
  static PlayerControl Add(byte id,object role,bool isHost=false,bool local=false){var p=new PlayerControl{PlayerId=id,Host=isHost,AmOwner=local,Data=new(){PlayerId=id,Role=role}};PlayerControl.AllPlayerControls.Add(p);return p;}
  static void Reset(int threshold=2){
-  PapetirRuntime.Reset();Object.Bodies.Clear();PlayerControl.AllPlayerControls.Clear();MarmoSession.Notices.Clear();MarmoSession.InRound=MarmoSession.IsHost=true;MeetingHud.Instance=null;FurasRuntime.Path=true;Time.time=1;serial=0;Murder.Calls=0;
+  TouMarmo.Modules.ScaledGoalCompletion.Checked=null;PapetirRuntime.Reset();Object.Bodies.Clear();PlayerControl.AllPlayerControls.Clear();MarmoSession.Notices.Clear();MarmoSession.InRound=MarmoSession.IsHost=true;MeetingHud.Instance=null;FurasRuntime.Path=true;Time.time=1;serial=0;Murder.Calls=0;
   host=Add(0,new(),true);pap=Add(1,new PapetirRole());reporter=Add(2,new(),local:true);appearance=Add(3,new());PlayerControl.LocalPlayer=host;OptionGroupSingleton<PapetirOptions>.Instance=new();PapetirRuntime.Options.ReportsRequired.Value=threshold;
  }
  static DeadBody Spawn(){PapetirRuntime.RpcSpawn(host,++serial,pap.PlayerId,appearance.PlayerId,new(0,0));return Object.Bodies.Last();}
@@ -51,7 +51,9 @@ static class Program {
   foreach(var threshold in new[]{1,2,3,30}){
    Reset(threshold);Arm(threshold);Check(PapetirRuntime.Ledger.Reports(1,2)==threshold,"All reports retained across meetings");Check(PapetirRuntime.Ledger.Due(int.MaxValue).Single()==((byte)1,(byte)2),"Threshold arms correct victim");Check(!reporter.HasDied()&&Murder.Calls==0,"Never dies in meeting that triggers curse");
    PlayerControl.LocalPlayer=reporter;PapetirRuntime.RpcReported(host,threshold,1,2,threshold);Check(MarmoSession.Notices.Count==0,"Duplicate confirmation never notifies twice");
-   PlayerControl.LocalPlayer=host;LeaveMeeting();Meeting(0);Check(reporter.HasDied()&&Murder.Calls==1&&Murder.LastCause=="PaperCurse","Next meeting executes curse exactly once");Check(PapetirRuntime.Ledger.Victims(1)==1,"Confirmed death credits Papetir");PapetirRuntime.Meeting(new(MeetingHud.Instance!));Check(Murder.Calls==1,"Repeated event cannot repeat death");
+   PlayerControl.LocalPlayer=host;LeaveMeeting();Meeting(0);Check(reporter.HasDied()&&Murder.Calls==1&&Murder.LastCause=="PaperCurse","Next meeting executes curse exactly once");Check(PapetirRuntime.Ledger.Victims(1)==1,"Confirmed death credits Papetir");
+   Check(TouMarmo.Modules.ScaledGoalCompletion.Checked == ((byte)1, 1),
+       "Host evaluates the remote Papetir goal after the victim is credited");PapetirRuntime.Meeting(new(MeetingHud.Instance!));Check(Murder.Calls==1,"Repeated event cannot repeat death");
   }
   Reset();PlayerControl.LocalPlayer=reporter;MarmoSession.IsHost=false;
   PapetirRuntime.RpcReported(host,1,1,2,1);Check(MarmoSession.Notices.Count==0,"First replicated report has no warning");

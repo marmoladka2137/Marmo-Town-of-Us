@@ -19,6 +19,8 @@ public sealed class ExorcistOptions : AbstractRoleOptionGroup<ExorcistRole>
     public ModdedNumberOption PrayerUses { get; } = new("TouMarmo.Option.ExorcistPrayerUses", 3f, 0f, 30f, 1f, "∞", "#", MiraNumberSuffixes.None, null, halfIncrements: true);
 
 
+    public ModdedNumberOption RequiredBodies { get; } = new("TouMarmo.Option.ExorcistRequiredBodies", 3f, 1f, 30f, 1f, "#", "#", MiraNumberSuffixes.None, "0", halfIncrements: false);
+
     public ModdedNumberOption BodyDetectionRadius { get; } = new("TouMarmo.Option.ExorcistBodyDetectionRadius", 1.5f, 0.5f, 5f, 0.25f, "#", "#", MiraNumberSuffixes.Multiplier, "0.00", halfIncrements: false);
 
 }

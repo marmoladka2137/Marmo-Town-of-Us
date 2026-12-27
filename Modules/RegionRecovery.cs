@@ -127,3 +127,18 @@ internal static class RegionBeforeOnlinePatch
         if (ServerManager.InstanceExists) RegionRecovery.Ensure(ServerManager.Instance);
     }
 }
+
+[HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start))]
+internal static class RegionAfterAleLuduMenuPatch
+{
+    [HarmonyPostfix, HarmonyPriority(Priority.Last)]
+    [HarmonyAfter(TownOfUs.Modules.ModCompatibility.AleLuduGuid)]
+    private static void Postfix()
+    {
+        // AleLudu 1.2.3 can reselect a region from its old default list
+        // after removing that region from the menu.
+        if (IL2CPPChainloader.Instance.Plugins.ContainsKey(TownOfUs.Modules.ModCompatibility.AleLuduGuid) &&
+            ServerManager.InstanceExists)
+            RegionRecovery.Ensure(ServerManager.Instance);
+    }
+}

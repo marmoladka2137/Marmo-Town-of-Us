@@ -29,7 +29,19 @@ tuneUp.Increase();
 Check(tuneUp.Value==2f,"Mechanic reduction duration allows half-second menu steps");
 UnityEngine.Input.Pressed=UnityEngine.KeyCode.LeftShift;
 tuneUp.Decrease();
-Check(tuneUp.Value==1.5f,"Shift does not change the Mechanic duration step");
+Check(tuneUp.Value==1f,"Shift subtracts one second from Mechanic duration");
+UnityEngine.Input.Pressed=UnityEngine.KeyCode.None;
+foreach (var key in new[]{UnityEngine.KeyCode.LeftControl,UnityEngine.KeyCode.RightControl})
+{
+ UnityEngine.Input.Pressed=key;
+ var seconds=new NumberOption{Value=12.5f,Increment=5,SuffixType=NumberSuffixes.Seconds};
+ seconds.Increase();Check(seconds.Value==13f && seconds.Changes==1,"Control increases by half a second");
+ seconds.Decrease();Check(seconds.Value==12.5f && seconds.Changes==2,"Control decreases by half a second");
+ var multiplier=new NumberOption{Value=1.5f,Increment=.25f,SuffixType=NumberSuffixes.Multiplier};
+ multiplier.Increase();Check(multiplier.Value==2f,"Control increases multiplier by half");
+ UnityEngine.Input.Pressed=UnityEngine.KeyCode.LeftShift;
+ multiplier.Increase();Check(multiplier.Value==3f,"Shift increases multiplier by one");
+}
 UnityEngine.Input.Pressed=UnityEngine.KeyCode.None;
 var capped=new NumberOption{Value=58,SuffixType=NumberSuffixes.Seconds};capped.Increase();
 Check(capped.Value==60&&capped.Changes==1,"Maximum remains enforced");
@@ -53,10 +65,11 @@ throwing.OnValueChanged=_=>throw new InvalidOperationException("test callback fa
 bool propagated=false;try{throwing.Increase();}catch(InvalidOperationException){propagated=true;}
 Check(propagated&&throwing.Increment==2.5f,"Failure preserves the exception and restores the original increment");
 Console.WriteLine($"PASS {checks} real Harmony composition checks against native/Mira API doubles; no game started.");
-public enum NumberSuffixes{Seconds,Other}
+public enum NumberSuffixes{Seconds,Other,Multiplier,Distance}
 public class Range{public float min=0,max=60;}
 public class NumberOption
 {
+ public string FormatString="0";
  public float Value,Increment=1,Synced;public int Changes,NativeCalls,MiraCalls;public bool Custom=true,Half=true;
  public NumberSuffixes SuffixType;public Range ValidRange=new();
  public string Title="";
@@ -70,7 +83,7 @@ public class NumberOption
  [MethodImpl(MethodImplOptions.NoInlining)]public void Increase(){NativeCalls++;Value+=Increment;OnValueChanged(this);}
  [MethodImpl(MethodImplOptions.NoInlining)]public void Decrease(){NativeCalls++;Value-=Increment;OnValueChanged(this);}
 }
-namespace UnityEngine{public enum KeyCode{None,LeftShift,RightShift}public static class Input{public static KeyCode Pressed;public static bool GetKey(KeyCode k)=>Pressed==k;}}
+namespace UnityEngine{public enum KeyCode{None,LeftShift,RightShift,LeftControl,RightControl}public static class Input{public static KeyCode Pressed;public static bool GetKey(KeyCode k)=>Pressed==k;}}
 [HarmonyPatch]
 public static class MiraOptions
 {

@@ -25,6 +25,8 @@ public sealed class RoleDraftRoleListOptions : AbstractOptionGroup
     public override string MatchInfoGuidePageKey => "TownOfUsMira.OptionGroups.RoleSettings";
     public override string MatchInfoGuidePageTitle => MiraLocaleManager.Get("TownOfUsMira.Options.Groups.RoleSettings");
 
+    internal ModdedOptionList<ModdedEnumOption<RoleListOption>> Slots => Slot;
+
     public ModdedOptionList<ModdedEnumOption<RoleListOption>> Slot { get; } =
         new(15, i => new($"TouOptionRoleDraftRoleListSlot{i + 1}",
             (i + 2) % 5 == 0 ? RoleListOption.ImpCommon : RoleListOption.CrewCommon,

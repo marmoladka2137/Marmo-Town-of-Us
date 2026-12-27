@@ -170,6 +170,7 @@ public enum TownOfUsRpc : uint
     // Composter
     PlaceCompostTrap,
     TriggerCompostTrap,
+    DraftShuffleLimitedNotification,
 }
 
 internal enum TownOfUsInternalRpc : uint

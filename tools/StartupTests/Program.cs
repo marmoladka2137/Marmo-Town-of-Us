@@ -10,6 +10,16 @@ class Program
  static void Check(bool value,string label){n++;if(!value)throw new Exception(label);}
  static void Main()
  {
+  var rng = new Random(17);
+  foreach (var size in new[]{0,1,2,3,5,15,30})
+  foreach (var bias in new[]{0d,0.5d,0.99d,1d})
+  foreach (var seats in new[]{1,2,3,5})
+  {
+   var pool = Enumerable.Range(0,size).ToList();
+   var picks = TouMarmo.Modules.BiasedSelection.Pick(pool,seats,x=>x!=0,bias,rng);
+   Check(picks.Count==Math.Min(size,seats) && picks.Distinct().Count()==picks.Count &&
+     pool.SequenceEqual(Enumerable.Range(0,size)) && (bias!=1 || size==0 || picks[0]==0),"bounded role draw");
+  }
   UnityEngine.Application.Calls.Clear();StartupLogging.Configure(false);
   Check(UnityEngine.Application.Calls.Count==0,"Opt-out preserves every Unity logging setting");
   StartupLogging.Configure(true);

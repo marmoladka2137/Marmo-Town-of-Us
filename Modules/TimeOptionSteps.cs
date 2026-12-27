@@ -18,17 +18,21 @@ internal static class TimeOptionSteps
     private static void ConfigureIncrement(NumberOption option,bool increase,out float? previousIncrement)
     {
         previousIncrement=null;
-        if(option.SuffixType!=NumberSuffixes.Seconds)return;
-        previousIncrement=option.Increment;
+        bool seconds = option.SuffixType == NumberSuffixes.Seconds;
+        bool scalar = option.SuffixType == NumberSuffixes.Multiplier;
+        if (!seconds && !scalar) return;
         bool left=Input.GetKey(KeyCode.LeftShift);
         bool precise=left||Input.GetKey(KeyCode.RightShift);
+        bool halfStep = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+        if (!seconds && !precise && !halfStep) return;
+        previousIncrement = option.Increment;
+        if (seconds && option.FormatString is "0" or "0.0") option.FormatString = "0.##";
         bool hasComponent=option.TryGetComponent<MiraNumberOptionComponent>(out var component);
         bool tuneUpDuration=hasComponent && component.NumberOption?.Title == Options.MechanicOptions.ReductionDurationTitle;
         // Fit the last step inside the range so Mira does not wrap to the
         // opposite boundary when only part of a step remains.
-        float target=tuneUpDuration
-            ? Math.Clamp(option.Value+(increase ? option.Increment : -option.Increment),option.ValidRange.min,option.ValidRange.max)
-            : Next(option.Value,option.ValidRange.min,option.ValidRange.max,increase,precise);
+        float step = halfStep ? 0.5f : precise ? 1f : tuneUpDuration ? option.Increment : 5f;
+        float target = Math.Clamp(option.Value + (increase ? step : -step), option.ValidRange.min, option.ValidRange.max);
         float delta=MathF.Abs(target-option.Value);
         // Mira halves the increment for Left Shift on eligible custom options.
         // Compensate only for that existing behavior; Right Shift and vanilla

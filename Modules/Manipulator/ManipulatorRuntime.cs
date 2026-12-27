@@ -268,11 +268,6 @@ public static class ManipulatorRuntime
     }
 }
 
-[HarmonyPatch(typeof(HudManager),nameof(HudManager.Update))]
-public static class ManipulatorHudPatch
-{
-    [HarmonyPostfix] public static void Postfix() => ManipulatorRuntime.Tick();
-}
 [HarmonyPatch(typeof(AmongUsClient),nameof(AmongUsClient.OnGameEnd))]
 public static class ManipulatorEndPatch
 {

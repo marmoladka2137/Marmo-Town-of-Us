@@ -26,8 +26,8 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
 {
     public const string PluginId = "pl.marmo.toumarmo";
     public const string PluginName = "Marmo Town of Us";
-    public const string PluginVersion = "1.1.4";
-    public const string DisplayVersion = "1.1.4 BETA-3";
+    public const string PluginVersion = "1.2.0";
+    public const string DisplayVersion = PluginVersion;
     // MTOU release preparation, 2026-11-17. Self-assigned all-client UUID;
     // distinct from the unchanged BepInEx plugin ID. Keep stable across releases.
     public const string LobbyRegistrationGuid = "f3dc9545-e8f3-4a99-a95d-17ae396dd698";
@@ -48,6 +48,7 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
 
     public override void Load()
     {
+        MenuStartupTiming.BeginTiming();
         var startupWatch=System.Diagnostics.Stopwatch.StartNew();
         TouMarmo.Modules.Western.WesternRuntime.RadiusOverride = Config.Bind("Self-Destruct", "ExplosionRadius", 0f,
             "Host only. Zero uses the lobby setting. Otherwise use 0.25 to 10 world units.").Value;
@@ -67,7 +68,8 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
         // Do not add the +25 host-only protocol flag or manually rewrite packets.
         CurrentModRegistration.ModRegistrationGuidString = LobbyRegistrationGuid;
         Log.LogInfo($"All-client lobby registration: {LobbyRegistrationGuid}");
-        // Harmony patches MUST be applied before Town of Us initializes its data objects.
+        Log.LogInfo($"[MTOU lobby] {DisplayVersion} build {typeof(TouMarmoPlugin).Assembly.ManifestModule.ModuleVersionId:N}");
+        // Profile and startup patches MUST be applied before Town of Us initializes its data objects.
         // Upstream applies Harmony.PatchAll() before recreating PlayerData/SettingsData; the
         // save-file patches change the data file names, and running the reload first made the
         // game read the vanilla profile and save it into the modded profile - which reset the
@@ -125,7 +127,7 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
                 if (type.Name is "BanditKillAccessPatch" or "BanditDidWinPatch" or "BanditWinGate") continue;
                 if (type == typeof(Modules.LobbyMimic.MimicCosmeticLock)) continue;
                 if ((type == typeof(TouMarmo.Modules.Profile.QaSaveRoot) || type == typeof(TouMarmo.Modules.Profile.QaSaveWriteBoundary)) && !TouMarmo.Modules.Profile.ProfilePaths.IsQa) continue;
-                if (!CustomAttributeData.GetCustomAttributes(type).Any(attribute => attribute.AttributeType == typeof(HarmonyPatch))) continue;
+                if (!type.IsDefined(typeof(HarmonyPatch), inherit: false)) continue;
                 if(!string.IsNullOrEmpty(tracePath)) File.AppendAllText(tracePath,"BEGIN " + type.FullName + "\n");
                 using(StartupTimings.Begin("patch:"+type.FullName)) Harmony.CreateClassProcessor(type).Patch();
                 if(!string.IsNullOrEmpty(tracePath)) File.AppendAllText(tracePath,"END " + type.FullName + "\n");

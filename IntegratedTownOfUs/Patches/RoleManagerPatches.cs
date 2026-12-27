@@ -950,27 +950,8 @@ public static class TouRoleManagerPatches
         if (useBias && LastImps.Count > 0)
         {
             var biasPercent = OptionGroupSingleton<RoleOptions>.Instance.ImpostorBiasPercent.Value / 100f;
-            while (infected.Count < impCount)
-            {
-                if (players.All(x => LastImps.Contains(x.ClientId)))
-                {
-                    var remainingImps = impCount - infected.Count;
-                    players.Shuffle();
-                    infected.AddRange(players.Where(x => !infected.Contains(x)).Take(remainingImps));
-                    break;
-                }
-
-                var num = random.Next(players.Count);
-                var player = players[num];
-                var skip = LastImps.Contains(player.ClientId) && random.NextDouble() < biasPercent;
-
-                if (infected.Contains(player) || skip)
-                {
-                    continue;
-                }
-
-                infected.Add(player);
-            }
+            infected.AddRange(TouMarmo.Modules.BiasedSelection.Pick(players, impCount,
+                player => LastImps.Contains(player.ClientId), biasPercent, random));
         }
         else
         {
@@ -1037,7 +1018,6 @@ public static class TouRoleManagerPatches
                 .Select(state => state.PlayerId)
                 .ToHashSet();
             TownOfUs.Modules.DraftMode.DraftApplier.ApplyDraftResults(TownOfUs.Modules.DraftMode.DraftApplier.PendingDraftStates);
-            TownOfUs.Modules.DraftMode.DraftApplier.PendingDraftStates.Clear();
 
             foreach (var p in PlayerControl.AllPlayerControls)
             {
@@ -1045,7 +1025,7 @@ public static class TouRoleManagerPatches
                 if (draftedPlayers.Contains(p.PlayerId)) continue;
                 if (p.Data.Role == null || p.Data.Role.Role == 0)
                 {
-                    p.RpcSetRole(RoleTypes.Crewmate);
+                    TouMarmo.Modules.TrollLobby.TrollRuntime.Assign(p, RoleTypes.Crewmate);
                 }
             }
         }
@@ -1058,6 +1038,8 @@ public static class TouRoleManagerPatches
             AssignRoles(infected);
         }
 
+        // Publish the completed plan before any SelectRoles postfix reads the roles.
+        TouMarmo.Modules.TrollLobby.TrollRuntime.Commit();
         return false;
     }
 

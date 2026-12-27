@@ -72,8 +72,9 @@ internal sealed class SendClientModInfoRpc(TouMarmo.TouMarmoPlugin plugin, uint 
     internal static void ReceiveClientModInfo(PlayerControl client, Dictionary<byte, string> list)
     {
         TouMarmo.Modules.BuildCompatibility.Record(client,list);
-        TouMarmo.Modules.ClientBuildGate.Receive(client);
-        if(list.Keys.All(key=>key==TouMarmo.Modules.BuildCompatibility.ManifestKey)) return;
+        var handshakeOnly = list.Count == 1 && list.ContainsKey(TouMarmo.Modules.BuildCompatibility.ManifestKey);
+        TouMarmo.Modules.ClientBuildGate.Receive(client, handshakeOnly);
+        if (handshakeOnly) return;
         if(!client || !client.Data || !AmongUsClient.Instance || !PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.Data) return;
         // Added the original Move Mod to blacklist due to it having (unintended) cheat functionalities (player can still move themselves and zoom out in the game)
         string[] blacklist =

@@ -14,7 +14,7 @@ public static class ClientBuildGate
     private static readonly Dictionary<uint,NetData> pendingOptions=new();
     private static int hostId=int.MinValue;
     private static float deadline,nextHello;
-    private static bool rejected,helloSent;
+    private static bool rejected,helloAcknowledged,verificationDelayLogged;
     internal static readonly MethodInfo SyncOptionsHandler = AccessTools.Method(
         typeof(ModdedOptionsManager), "HandleSyncOptions", [typeof(NetData[])]);
     private static readonly Action<NetData[]> ApplyOptions = SyncOptionsHandler.CreateDelegate<Action<NetData[]>>();
@@ -40,11 +40,13 @@ public static class ClientBuildGate
     public static bool Trusted => Bypass || Host is { } p && BuildCompatibility.Verified(p);
     public static void Reset()
     {
-        cachedHost=null;hostId=int.MinValue;deadline=nextHello=0;rejected=helloSent=false;pendingOptions.Clear();
+        cachedHost=null;hostId=int.MinValue;deadline=nextHello=0;
+        rejected=helloAcknowledged=verificationDelayLogged=false;
+        pendingOptions.Clear();
     }
     private static void Hello(int target) => Rpc<SendClientModInfoRpc>.Instance.SendTo(PlayerControl.LocalPlayer,target,
         new Dictionary<byte,string>{{BuildCompatibility.ManifestKey,BuildCompatibility.Manifest}});
-    public static void Receive(PlayerControl peer)
+    public static void Receive(PlayerControl peer, bool handshakeReply = false)
     {
         var c=AmongUsClient.Instance;
         if(!c || !c.AmConnected || c.GameState == InnerNet.InnerNetClient.GameStates.NotJoined ||
@@ -60,6 +62,7 @@ public static class ClientBuildGate
         ObserveHost(c.HostId);
         if (!BuildCompatibility.HasManifest(peer)) return;
         if(!BuildCompatibility.Verified(peer)) { Reject();return; }
+        helloAcknowledged |= handshakeReply;
         if(pendingOptions.Count==0) return;
         var data=pendingOptions.Values.ToArray();pendingOptions.Clear();
         try { ApplyOptions(data); }
@@ -76,7 +79,7 @@ public static class ClientBuildGate
         hostId=id;
         deadline=Time.unscaledTime+30;
         nextHello=Time.unscaledTime;
-        helloSent=false;
+        helloAcknowledged=verificationDelayLogged=false;
     }
 
     public static void Tick()
@@ -88,12 +91,11 @@ public static class ClientBuildGate
         var host=Host;
         if(host is not null && host && BuildCompatibility.HasManifest(host) && !BuildCompatibility.Verified(host))
         { Reject();return; }
-        // Even if the host's manifest arrived first, send our own hello once.
-        // Otherwise a host who missed the initial packet can never verify us.
-        if (Time.unscaledTime>=nextHello && (!helloSent || !Trusted) && c.HostId>=0)
+        // A broadcast proves the host's build, not that the host received ours.
+        // Keep retrying until the host sends its direct reply.
+        if (Time.unscaledTime>=nextHello && !helloAcknowledged && c.HostId>=0)
         {
             nextHello=Time.unscaledTime+2;
-            helloSent=true;
             Hello(c.HostId);
         }
         if(host is not null && host && BuildCompatibility.Verified(host))
@@ -101,14 +103,18 @@ public static class ClientBuildGate
             if(pendingOptions.Count!=0) Receive(host);
             return;
         }
-        if(Time.unscaledTime>=deadline) Reject();
+        if (!verificationDelayLogged && Time.unscaledTime>=deadline)
+        {
+            verificationDelayLogged=true;
+            Warning("[MTOU lobby] Still waiting for the host's build confirmation.");
+        }
     }
 
     public static void Reject(string? customReason=null)
     {
         if(rejected || Bypass) return;
         rejected=true;pendingOptions.Clear();
-        string reason=customReason ?? "MTOU: incompatible or unverified host. All players need the exact same MTOU and MiraAPI build. Original TOU Mira and older MTOU builds are not compatible.";
+        string reason=customReason ?? "MTOU: the host is using a different MTOU or MiraAPI build. Install the same files as the host.";
         Warning(reason);
         AmongUsClient.Instance.LastCustomDisconnect=reason;
         AmongUsClient.Instance.ExitGame(DisconnectReasons.Custom);
@@ -127,11 +133,6 @@ public static class ClientBuildGate
     }
 }
 
-[HarmonyPatch(typeof(HudManager),nameof(HudManager.Update))]
-public static class ClientBuildGateUpdate
-{
-    [HarmonyPostfix] public static void Postfix()=>ClientBuildGate.Tick();
-}
 // Do not discard early settings chunks when LobbyBehaviour.Start runs.
 [HarmonyPatch(typeof(AmongUsClient),nameof(AmongUsClient.OnDisconnected))]
 public static class ClientBuildGateDisconnect
@@ -145,7 +146,8 @@ public static class ClientBuildGateStart
     {
         if(ClientBuildGate.Trusted) return true;
         __result=new Il2CppSystem.Collections.ArrayList().GetEnumerator();
-        ClientBuildGate.Reject();return false;
+        ClientBuildGate.Reject("MTOU: the match started before your client received the host's build confirmation. Rejoin the lobby and wait for verification.");
+        return false;
     }
 }
 [HarmonyPatch]

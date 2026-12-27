@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <GameRoot Condition="'$(GameRoot)' == ''">$(AMONG_US_ROOT)</GameRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Patches/LobbyButtons.cs" />
+    <Compile Include="../../Patches/LobbySpawnWindow.cs" />
+    <Compile Include="../../IntegratedTownOfUs/Patches/Misc/PlayerNamePatch.cs" />
+    <Reference Include="$(GameRoot)/BepInEx/core/0Harmony.dll" />
+    <Reference Include="$(GameRoot)/BepInEx/core/MonoMod*.dll" />
+    <Reference Include="$(GameRoot)/BepInEx/core/Mono.Cecil*.dll" />
+  </ItemGroup>
+</Project>

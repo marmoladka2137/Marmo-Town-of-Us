@@ -49,7 +49,10 @@ public static class Tests{
   Check(TouMarmo.Modules.ClientBuildGate.Trusted,"Matching host verified");Check(MiraAPI.GameOptions.ModdedOptionsManager.Last.Length==1&&MiraAPI.GameOptions.ModdedOptionsManager.Last[0].Data[0]==7,"MiraAPI 0.6.0 replays copied buffered data");
   Check(TouMarmo.Modules.ClientBuildGate.Options(new[]{new MiraAPI.Networking.NetData(3,new byte[]{8})}),"Verified settings accepted normally");
   Il2CppSystem.Collections.IEnumerator empty=null;Check(TouMarmo.Modules.ClientBuildGateStart.Prefix(ref empty),"Matching client can start");
-  Reset();TouMarmo.Modules.ClientBuildGate.Tick();Time.unscaledTime=31;TouMarmo.Modules.ClientBuildGate.Tick();Check(client.Exits==1,"Missing host handshake times out");TouMarmo.Modules.ClientBuildGate.Tick();Check(client.Exits==1,"No repeated disconnects");
+  Reset();TouMarmo.Modules.ClientBuildGate.Tick();Time.unscaledTime=31;TouMarmo.Modules.ClientBuildGate.Tick();Check(client.Exits==0,"Missing host handshake keeps the player in the lobby");
+  TouMarmo.Modules.BuildCompatibility.Record(host,new(){{250,TouMarmo.Modules.BuildCompatibility.Manifest}});
+  TouMarmo.Modules.ClientBuildGate.Receive(host,true);
+  Check(TouMarmo.Modules.ClientBuildGate.Trusted,"Late matching handshake still succeeds");
   Reset();TouMarmo.Modules.BuildCompatibility.Record(host,new(){{1,"partial metadata"}});TouMarmo.Modules.ClientBuildGate.Receive(host);
   Check(client.Exits==0,"Missing manifest in partial metadata waits for handshake");
   Reset();TouMarmo.Modules.BuildCompatibility.Record(host,new(){{250,TouMarmo.Modules.BuildCompatibility.Manifest}});
@@ -57,6 +60,13 @@ public static class Tests{
   var sent=Reactor.Networking.Rpc.Rpc<TownOfUs.Networking.SendClientModInfoRpc>.Sent;
   TouMarmo.Modules.ClientBuildGate.Tick();
   Check(Reactor.Networking.Rpc.Rpc<TownOfUs.Networking.SendClientModInfoRpc>.Sent==sent+1,"Early verified host still receives client hello");
+  Time.unscaledTime=3;
+  TouMarmo.Modules.ClientBuildGate.Tick();
+  Check(Reactor.Networking.Rpc.Rpc<TownOfUs.Networking.SendClientModInfoRpc>.Sent==sent+2,"A host broadcast does not stop handshake retries");
+  TouMarmo.Modules.ClientBuildGate.Receive(host,true);
+  Time.unscaledTime=6;
+  TouMarmo.Modules.ClientBuildGate.Tick();
+  Check(Reactor.Networking.Rpc.Rpc<TownOfUs.Networking.SendClientModInfoRpc>.Sent==sent+2,"Direct host reply ends handshake retries");
   TouMarmo.Modules.BuildCompatibility.Record(host,new(){{1,"partial metadata"}});
   Check(TouMarmo.Modules.ClientBuildGate.Trusted,"Partial host metadata preserves valid handshake");
   Reset();TouMarmo.Modules.BuildCompatibility.Record(host,new(){{250,"old build"}});TouMarmo.Modules.ClientBuildGate.Receive(host);Check(client.Exits==1,"Explicit mismatch disconnects immediately");Check(MiraAPI.GameOptions.ModdedOptionsManager.Last==null,"Wrong settings never replayed");

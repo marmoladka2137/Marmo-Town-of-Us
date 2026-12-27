@@ -51,6 +51,7 @@ using TownOfUs.Roles.Impostor;
 using TownOfUs.Roles.Neutral;
 using TownOfUs.Roles.Other;
 using TownOfUs.Utilities.Appearances;
+using LobbySpawn = TouMarmo.Patches.LobbySpawnWindow;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -621,7 +622,8 @@ public static class TownOfUsEventHandlers
     [RegisterEvent]
     public static void ClearBodiesAndResetPlayersEventHandler(RoundStartEvent _)
     {
-        Object.FindObjectsOfType<DeadBody>().ToList().ForEach(x => x.gameObject.DeepDestroy());
+        foreach (var body in Object.FindObjectsOfType<DeadBody>())
+            if (body) body.gameObject.DeepDestroy();
 
         foreach (var player in PlayerControl.AllPlayerControls)
         {
@@ -871,80 +873,32 @@ public static class TownOfUsEventHandlers
         {
             return;
         }
-        Coroutines.Start(CoSendSpecData(@event.ClientData));
-        Coroutines.Start(CoSendRulesToPlayer(@event.ClientData));
+        if (@event.ClientData != null)
+            Coroutines.Start(CoSendLobbyData(@event.ClientData, AmongUsClient.Instance, LobbySpawn.Epoch));
     }
 
-    internal static IEnumerator CoSendSpecData(ClientData clientData)
+    internal static IEnumerator CoSendLobbyData(ClientData clientData, AmongUsClient client, uint epoch)
     {
-        while (!AmongUsClient.Instance)
-        {
+        var deadline = Time.unscaledTime + 30f;
+        while (epoch == LobbySpawn.Epoch && Time.unscaledTime < deadline &&
+               (!LobbySpawn.Connected(epoch, client) || !LobbySpawn.LocalReady()))
             yield return null;
-        }
-
-        while (!PlayerControl.LocalPlayer)
-        {
-            yield return null;
-        }
-
-        while (!PlayerControl.LocalPlayer.Data)
-        {
-            yield return null;
-        }
-
+        if (!LobbySpawn.Connected(epoch, client) || !LobbySpawn.LocalReady()) yield break;
         yield return new WaitForSecondsRealtime(1f);
-
+        if (!LobbySpawn.Connected(epoch, client) || !LobbySpawn.LocalReady() ||
+            !LobbyBehaviour.Instance || client.GetClient(clientData.Id)?.Pointer != clientData.Pointer) yield break;
         if (!PlayerControl.LocalPlayer.IsHost())
         {
             ChatPatches.ClearSpectatorList();
             yield break;
         }
 
-        if (SpectatorRole.TrackedSpectators.Count == 0)
+        if (SpectatorRole.TrackedSpectators.Count != 0)
         {
-            yield break;
-        }
-
-        var fakeDictionary = new Dictionary<byte, string>();
-        byte specByte = 0;
-        foreach (var name in SpectatorRole.TrackedSpectators)
-        {
-            fakeDictionary.Add(specByte, name);
-            specByte++;
-        }
-
-        Rpc<SetSpectatorListRpc>.Instance.Send(PlayerControl.LocalPlayer, fakeDictionary);
-    }
-
-    private static readonly HashSet<int> RulesShownToClientIds = [];
-
-    internal static void ResetRulesShownTracking()
-    {
-        RulesShownToClientIds.Clear();
-    }
-
-    internal static IEnumerator CoSendRulesToPlayer(ClientData clientData)
-    {
-        while (!AmongUsClient.Instance)
-        {
-            yield return null;
-        }
-
-        while (!PlayerControl.LocalPlayer)
-        {
-            yield return null;
-        }
-
-        while (!PlayerControl.LocalPlayer.Data)
-        {
-            yield return null;
-        }
-
-        yield return new WaitForSecondsRealtime(1f);
-
-        if (!PlayerControl.LocalPlayer.IsHost())
-        {
-            yield break;
+            var spectators = new Dictionary<byte, string>();
+            foreach (var name in SpectatorRole.TrackedSpectators)
+                spectators.Add((byte)spectators.Count, name);
+            Rpc<SetSpectatorListRpc>.Instance.Send(PlayerControl.LocalPlayer, spectators);
         }
 
         if (!OptionGroupSingleton<HostSpecificOptions>.Instance.ShowRulesOnLobbyJoin.Value)
@@ -965,6 +919,9 @@ public static class TownOfUsEventHandlers
 
         // Wait a bit more to ensure the player is fully initialized
         yield return new WaitForSecondsRealtime(0.5f);
+        if (!LobbySpawn.Connected(epoch, client) || !LobbySpawn.LocalReady() || !client.AmHost ||
+            !LobbyBehaviour.Instance || !joiningPlayer || client.GetClient(clientData.Id)?.Pointer != clientData.Pointer ||
+            clientData.Character != joiningPlayer || RulesShownToClientIds.Contains(clientData.Id)) yield break;
 
         var rulesText = ChatPatches.GetLobbyRulesText();
         if (string.IsNullOrWhiteSpace(rulesText))
@@ -976,35 +933,24 @@ public static class TownOfUsEventHandlers
         ChatPatches.RpcSendLobbyRules(PlayerControl.LocalPlayer, joiningPlayer, rulesText);
     }
 
+    private static readonly HashSet<int> RulesShownToClientIds = [];
+
+    internal static void ResetRulesShownTracking() => RulesShownToClientIds.Clear();
+
     [RegisterEvent]
     public static void PlayerLeaveEventHandler(PlayerLeaveEvent @event)
     {
-        if (!MeetingHud.Instance)
-        {
-            return;
-        }
+        // Mira dispatches this before native cleanup. Only hide the departing
+        // lobby avatar. The game still owns despawn, counts and host migration.
+        var client = AmongUsClient.Instance;
+        if (!client || !client.AmConnected || !LobbyBehaviour.Instance || MeetingHud.Instance ||
+            client.GameState != InnerNet.InnerNetClient.GameStates.Joined) return;
 
-        var player = @event.ClientData.Character;
-
-        if (!player)
-        {
-            return;
-        }
-
-        var pva = MeetingHud.Instance.playerStates.First(x => x.PlayerId == player.PlayerId);
-
-        if (!pva)
-        {
-            return;
-        }
-
-        pva.AmDead = true;
-        pva.Overlay.gameObject.SetActive(true);
-        pva.Overlay.color = Color.white;
-        pva.XMark.gameObject.SetActive(false);
-        pva.XMark.transform.localScale = Vector3.one;
-
-        MeetingMenu.Instances.Do(x => x.HideSingle(player.PlayerId));
+        var data = @event.ClientData;
+        if (data == null || data.Id < 0 || data.Id == client.ClientId) return;
+        var player = data.Character;
+        if (!player || player.AmOwner || player.OwnerId != data.Id || !player.cosmetics) return;
+        player.Visible = false;
     }
 
     private static IEnumerator CoHideHud()

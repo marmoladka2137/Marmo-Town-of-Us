@@ -164,16 +164,18 @@ public static class DeathEventHandlers
             return;
         }
 
-        var player = @event.ClientData.Character;
+        var player = @event.ClientData?.Character;
 
-        if (!player)
+        if (player is null || !player)
         {
             return;
         }
 
-        var pva = MeetingHud.Instance.playerStates.First(x => x.PlayerId == player.PlayerId);
+        var states = MeetingHud.Instance.playerStates;
+        if (states == null) return;
+        var pva = states.FirstOrDefault(x => x && x.PlayerId == player.PlayerId);
 
-        if (!pva)
+        if (pva is null || !pva)
         {
             return;
         }

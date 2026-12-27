@@ -7,7 +7,7 @@ Static TOU Mira sprites keep AU-Avengers/AtonyGit/other original credits under t
 ## 1.1.4 BETA-2
 
 - MiraAPI 0.6.2 is by [All Of Us and contributors](https://github.com/All-Of-Us-Mods/MiraAPI/tree/f111a61c89e3e87f4939fd47b001c0f1cef71990), LGPL 2.1 or later. See LICENSES/MiraAPI-0.6.2.txt.
-- AleLuduMod is credited in the historical notice below. BETA-2 omits it from the download.
+- MTOU 1.2.0 includes AleLuduMod v1.2.3 (townofus-pl, MIT). See MTOU Notices/LICENSES/AleLuduMod.txt.
 - Town of Us: Mira contributors retain credit for the integrated roles and the 1.8.0 icons and sounds used in this build.
 
 ## 1.1.4 BETA-1 distribution
@@ -35,7 +35,7 @@ TownOfUs-Cosmetics has an explicit [GPLv3 license](https://github.com/AU-Avenger
 
 AchievementsAPI was removed from MTOU's references and required plugins from the current build; the prior row calling it a direct dependency was stale. Its old GPLv3 text at e62c9c9 remains historical evidence. Fody 6.5.5 and Costura.Fody 5.7.0 were checked from their exact packages (MIT) but are absent from the current build and release payload. No Costura-embedded implementation DLLs were found.
 
-.NET, Unity, Rewired and the game-provided Discord/TMP/IL2CPP wrappers are references to the development/game environment, not redistributed files or open-source licenses inferred from MTOU. A complete .NET/native/loader pack would require its own version-specific notices. AleLuduMod, AUnlocker, Mini.RegionInstall and the separate TownOfUsMira plugin are not MTOU prerequisites or package payload.
+.NET, Unity, Rewired and the game-provided Discord/TMP/IL2CPP wrappers are references to the development/game environment, not redistributed files or open-source licenses inferred from MTOU. A complete .NET/native/loader pack would require its own version-specific notices. AleLuduMod is an optional companion included in the 1.2.0 package. AUnlocker, Mini.RegionInstall and a separate TownOfUsMira plugin are not required.
 
 
 ## Source ancestry and replacement tooling

@@ -1,64 +1,57 @@
 using AmongUs.GameOptions;
 
+namespace TownOfUs.Modules.DraftMode;
 
-namespace TownOfUs.Modules.DraftMode
+public static class DraftApplier
 {
-    public static class DraftApplier
+    internal static List<DraftSlotState> PendingDraftStates = [];
+
+    public static void Clear()
     {
-        public static Action<byte, string, ushort> OnAssignRoleRequested = DefaultAssignmentHandler;
+        PendingDraftStates.Clear();
+    }
 
-        internal static List<DraftSlotState> PendingDraftStates = new();
+    public static void StorePendingDraftStates(IReadOnlyList<DraftSlotState> slotStates)
+    {
+        PendingDraftStates = [.. slotStates.Where(state => state != null && MiscUtils.PlayerById(state.PlayerId) != null)];
+    }
 
-        public static void StorePendingDraftStates(IReadOnlyList<DraftSlotState> slotStates)
+    public static void ApplyDraftResults(IReadOnlyList<DraftSlotState> slotStates)
+    {
+        if (!AmongUsClient.Instance.AmHost) return;
+
+        foreach (var state in slotStates)
         {
-            if (slotStates == null) return;
-            PendingDraftStates = slotStates.Select(s => new DraftSlotState
-            {
-                PlayerId = s.PlayerId, SlotNumber = s.SlotNumber, ChosenRoleId = s.ChosenRoleId,
-                ForcedRoleName = s.ForcedRoleName, HasPicked = s.HasPicked
-            }).ToList();
-        }
-
-        public static void ApplyDraftResults(IReadOnlyList<DraftSlotState> slotStates)
-        {
-            if (slotStates == null) return;
-
-            foreach (var s in slotStates)
-            {
-                var roleName = s.ForcedRoleName;
-                if (string.IsNullOrEmpty(roleName))
-                    roleName = DraftRolePool.GetRoleNameFromId(s.ChosenRoleId);
-
-                try
-                {
-                    OnAssignRoleRequested?.Invoke(s.PlayerId, roleName, s.ChosenRoleId);
-                }
-                catch (Exception e)
-                {
-                    MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Warning, $"DraftApplier: assignment handler threw: {e}");
-                }
-            }
-        }
-
-        private static void DefaultAssignmentHandler(byte playerId, string roleName, ushort roleId)
-        {
-            if (!AmongUsClient.Instance.AmHost)
-                return;
-
-            var player = MiscUtils.PlayerById(playerId);
-
-            if (player == null)
-            {
-                MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Warning,
-                    $"DraftApplier: no PlayerControl found for player {playerId}, cannot assign role {roleName}");
-                return;
-            }
-
+            var player = MiscUtils.PlayerById(state.PlayerId);
+            if (player == null) continue;
 
             if (TouMarmo.Modules.TrollLobby.TrollRuntime.Host)
-                TouMarmo.Modules.TrollLobby.TrollRuntime.Assign(player, (RoleTypes)roleId);
+                TouMarmo.Modules.TrollLobby.TrollRuntime.Assign(player, (RoleTypes)state.ChosenRoleId);
             else
-                player.RpcSetRole((RoleTypes)roleId, true);
+                player.RpcSetRole((RoleTypes)state.ChosenRoleId);
         }
+    }
+
+    public static void VerifyAppliedDraftResults()
+    {
+        if (!AmongUsClient.Instance.AmHost) return;
+
+        foreach (var state in PendingDraftStates)
+        {
+            var player = MiscUtils.PlayerById(state.PlayerId);
+            // The final Troll plan can differ because of a reservation or block.
+            if (player && TouMarmo.Modules.TrollLobby.TrollRuntime.HasCommittedRole(player.OwnerId)) continue;
+            if (player?.Data?.Role == null || state.ChosenRoleId == 0 ||
+                (ushort)player.Data.Role.Role == state.ChosenRoleId)
+            {
+                continue;
+            }
+
+            MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Warning,
+                $"[DraftApplier] Player {state.PlayerId} drafted role {state.ChosenRoleId} but ended with {(ushort)player.Data.Role.Role}; reapplying draft role");
+            player.RpcSetRole((RoleTypes)state.ChosenRoleId);
+        }
+
+        PendingDraftStates.Clear();
     }
 }

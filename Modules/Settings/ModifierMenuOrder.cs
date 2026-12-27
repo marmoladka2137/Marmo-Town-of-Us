@@ -11,6 +11,7 @@ internal static class ModifierMenuOrder
     internal const uint Impostor = 300;
     internal const uint ImpostorMarmo = 301;
     internal const uint SelfDestruct = 302;
+    internal const uint Quickdraw = 303;
     internal const uint Assailant = 400;
     internal const uint ExtraShots = 401;
     internal const uint Silence = 402;

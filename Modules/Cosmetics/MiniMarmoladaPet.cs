@@ -25,6 +25,12 @@ public static class MiniMarmoladaPet
  private static ResourceLocationMap? locator;
  private static MiniMarmoladaProvider? provider;
  private static Sprite? previewSprite;
+ // Exact alpha bounds of Frames.png in Unity's bottom-left coordinates.
+ private static readonly Rect[] EmbeddedFrameRects =
+ [
+  new(143,706,377,480), new(769,707,377,485),
+  new(140,82,391,477), new(767,79,388,480)
+ ];
  internal static readonly bool Diagnostics=Environment.GetEnvironmentVariable("MTOU_PET_DIAGNOSTICS")=="1";
  private static Sprite? seatedLeg;
  private static Texture2D? legTexture;
@@ -71,17 +77,23 @@ public static class MiniMarmoladaPet
   using var reader=new BinaryReader(stream);var tex=new Texture2D(2,2,TextureFormat.RGBA32,false);
   if(!tex.LoadImage(reader.ReadBytes(checked((int)stream.Length)),false)){Object.Destroy(tex);throw new InvalidDataException("Mini Marmolada sprite sheet");}
   tex.name="MTOU Mini Marmolada";tex.hideFlags=HideFlags.DontUnloadUnusedAsset;tex.filterMode=FilterMode.Bilinear;tex.wrapMode=TextureWrapMode.Clamp;
-  var pixels=tex.GetPixels32();var built=new Sprite[4];
+  var built=new Sprite[4];
   try
   {
+  var bundledLayout=tex.width==1254&&tex.height==1254;
+  var pixels=bundledLayout?null:tex.GetPixels32();
   for(var cell=0;cell<4;cell++)
   {
-   var w=tex.width/2;var h=tex.height/2;var ox=(cell%2)*w;var oy=(1-cell/2)*h;
-   var minX=w;var minY=h;var maxX=0;var maxY=0;
-   for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(pixels[(oy+y)*tex.width+ox+x].a>30){minX=Math.Min(minX,x);minY=Math.Min(minY,y);maxX=Math.Max(maxX,x);maxY=Math.Max(maxY,y);}
-   if(minX>maxX||minY>maxY)throw new InvalidDataException("Empty Mini Marmolada animation frame");
-   var height=maxY-minY+1;
-   built[cell]=Sprite.Create(tex,new Rect(ox+minX,oy+minY,maxX-minX+1,height),new Vector2(.5f,0),MiniMarmoladaLayout.PixelsPerUnit(height,false));
+   var rect=EmbeddedFrameRects[cell];
+   if(pixels!=null)
+   {
+    var w=tex.width/2;var h=tex.height/2;var ox=(cell%2)*w;var oy=(1-cell/2)*h;
+    var minX=w;var minY=h;var maxX=0;var maxY=0;
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(pixels[(oy+y)*tex.width+ox+x].a>30){minX=Math.Min(minX,x);minY=Math.Min(minY,y);maxX=Math.Max(maxX,x);maxY=Math.Max(maxY,y);}
+    if(minX>maxX||minY>maxY)throw new InvalidDataException("Empty Mini Marmolada animation frame");
+    rect=new Rect(ox+minX,oy+minY,maxX-minX+1,maxY-minY+1);
+   }
+   built[cell]=Sprite.Create(tex,rect,new Vector2(.5f,0),MiniMarmoladaLayout.PixelsPerUnit(rect.height,false));
    built[cell].name=$"MiniMarmolada_{cell}";
    built[cell].hideFlags=HideFlags.DontUnloadUnusedAsset;
   }
@@ -230,13 +242,11 @@ public sealed class MiniMarmoladaView(IntPtr ptr):MonoBehaviour(ptr)
  private bool BehindWall()
  {
   var viewer=PlayerControl.LocalPlayer;
-  if(!viewer || !viewer!.Data || viewer.Data.IsDead || !Art || !Pet || Pet!.viewOnly) return false;
-  // The dead owner may be spectating elsewhere. Test the actual pet's feet.
-  var feet=Art!.transform.position;
-  // Only test the visible ground anchor. The animated head is elevated
-  // artwork and is not another position on the map. All parts retain the
-  // native pet sorting order so map scenery can naturally occlude them.
-  return PhysicsHelpers.AnythingBetween(viewer.GetTruePosition(),new Vector2(feet.x,feet.y),Constants.ShipAndObjectsMask,false);
+  if(!viewer || !viewer!.Data || viewer.Data.IsDead || !Pet || Pet!.viewOnly) return false;
+  // Use the native pet position, independent of the sprite's trailing and
+  // vertical offsets. Short props are handled by the native rendering order.
+  var ground=Pet.transform.position;
+  return PhysicsHelpers.AnythingBetween(viewer.GetTruePosition(),new Vector2(ground.x,ground.y),Constants.ShipOnlyMask,false);
  }
  private bool HidePresentation() => Pet && !Pet!.viewOnly && (!Pet.visible || BehindWall());
  private void SetPresentationHidden(bool hide)

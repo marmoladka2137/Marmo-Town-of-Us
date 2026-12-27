@@ -19,7 +19,9 @@ public class SpriteRenderer:Obj{public Sprite sprite=new Sprite();public Transfo
 public static class Mathf{public static float Max(float a,float b)=>Math.Max(a,b);public static float Abs(float n)=>Math.Abs(n);}
 public static class Visual {
 '@
-$code+=$raw.Substring($start,$end-$start)+'} public static class Cards {'+$label
+$extentFields=$raw.Substring($start,$raw.IndexOf('    private static readonly List<ActionButton> NativeButtons')-$start)
+$methods=$raw.IndexOf('    public static int VisiblePixelExtent')
+$code+=$extentFields+$raw.Substring($methods,$end-$methods)+'} public static class Cards {'+$label
 $code+=@'
 public static class Tests{
 static int n;static void Check(bool b,string s){n++;if(!b)throw new Exception(s);}

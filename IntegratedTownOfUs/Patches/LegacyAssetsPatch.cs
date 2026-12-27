@@ -38,7 +38,12 @@ public static class VanillaAssetsPatch
         useBtn.RemoveLabel();
         petBtn.RemoveLabel();
         ventBtn.RemoveLabel();
-        foreach (var button in CustomButtonManager.Buttons.Where(x => x is ILegacyCapable))
+        ApplyButtonLabels();
+    }
+
+    internal static void ApplyButtonLabels()
+    {
+        foreach (var button in CustomButtonManager.Buttons.Where(x => x is ILegacyCapable && x.Button))
         {
             button.RemoveLabel();
         }

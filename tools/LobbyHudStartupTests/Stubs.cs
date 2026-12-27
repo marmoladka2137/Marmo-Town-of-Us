@@ -34,8 +34,13 @@ namespace UnityEngine
 
 public sealed class HudManager : UnityEngine.Object
 {
+    public static HudManager _instance => Instance;
     public static HudManager Instance { get; set; } = null!;
     public UnityEngine.Transform transform { get; } = new();
+}
+namespace TouMarmo.Patches
+{
+    internal static class LobbySpawnWindow { public static void Disconnected(AmongUsClient client) { } }
 }
 public sealed class GameManager : UnityEngine.Object
 {

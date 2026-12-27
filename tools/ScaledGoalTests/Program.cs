@@ -31,6 +31,11 @@ ScaledGoalCompletion.RpcEarned(host,1,1);
 Check(((GamblerRole)roles[0]).EarnedGoal,"Remote client accepts confirmed win independent of local threshold");
 ScaledGoalCompletion.RpcEarned(host,1,1);
 Check(((GamblerRole)roles[0]).EarnedGoal,"Repeated confirmation is idempotent");
+Check(RequirementRules.Effective(3, 4) == 2, "Four living players reduce a goal of three to two");
+Check(!RequirementRules.CanEndAfterGoal(true, 2, 3), "Sharing defers game end for a reduced win");
+Check(RequirementRules.CanEndAfterGoal(false, 2, 3), "Default game end still accepts the reduced goal");
+Check(RequirementRules.CanEndAfterGoal(true, 3, 3), "Full goal can still end the match");
+Check(!RequirementRules.CanEndAfterGoal(true, 2, 3), "A rise in alive count does not turn a shared win into a game end");
 Console.WriteLine($"PASS {checks} production automatic goal threshold and host/peer confirmation checks.");
 public class PlayerControl{
  public static PlayerControl LocalPlayer=null!;public static List<PlayerControl> AllPlayerControls=new();

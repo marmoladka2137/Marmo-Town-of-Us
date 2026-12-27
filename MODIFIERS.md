@@ -103,6 +103,7 @@ Assignable modifier variants are listed below. Some are limited to specific role
 |---|---|---|
 | [Circumvent](IntegratedTownOfUs/Modifiers/Game/Impostor/CircumventModifier.cs) | Your vent use is restricted or disabled by settings. | ToU |
 | [Deadly Quota](IntegratedTownOfUs/Modifiers/Game/Impostor/DeadlyQuotaModifier.cs) | Complete your assigned kill quota or lose. | ToU |
+| [Quickdraw](Modifiers/QuickdrawModifier.cs) | Your first Kill after a meeting is ready sooner. An Impostor sabotage cancels the bonus. | MTOU |
 | [Saboteur](IntegratedTownOfUs/Modifiers/Game/Impostor/SaboteurModifier.cs) | Sabotage has a shorter cooldown. | ToU |
 | [Simp](Modifiers/SimpModifier.cs) | Keep your random target from being voted out. Kill cooldown is 25% shorter until their ejection, then longer. | MTOU |
 | [Underdog](IntegratedTownOfUs/Modifiers/Game/Impostor/UnderdogModifier.cs) | Kill faster when you are the last Impostor. | ToU |
@@ -133,6 +134,7 @@ Assignable modifier variants are listed below. Some are limited to specific role
 | [Sleuth](IntegratedTownOfUs/Modifiers/Game/Universal/SleuthModifier.cs) | Learn the roles of bodies you report. | ToU |
 | [Tiebreaker](IntegratedTownOfUs/Modifiers/Game/Universal/TiebreakerModifier.cs) | Your vote breaks a tied result. | ToU |
 | [Hunger](Modifiers/HungerModifier.cs) | Each body you report adds a stacking speed bonus for the rest of the match. | MTOU |
+| [Open Book](Modifiers/OpenBookModifier.cs) | Your exact role is revealed to everyone when you are voted out. | MTOU |
 | [Overtime](Modifiers/OvertimeModifier.cs) | Ability cooldowns recover faster after each meeting, up to the configured reduction limit. | MTOU |
 
 ## Universal Utility

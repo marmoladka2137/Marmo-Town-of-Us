@@ -37,7 +37,9 @@ Game bodies, clothing, Unity shaders, optional remote cosmetics and service artw
 
 ### Four additional MTOU masks
 
-`Resources/HeadHats/Head10.png`–`Head13.png` contain four additional PNG cutouts supplied by the user. Their display names are user-provided cosmetic labels. Original PNG bytes and transparency are preserved. Source attachment names and SHA-256 checksums are recorded in `Resources/HeadHats/manifest.json`. Authorship and redistribution terms have not been independently established.
+`Resources/HeadHats/Head10.png`–`Head13.png` contain four additional PNG cutouts supplied by the user. Their display names are user-provided cosmetic labels. Source attachment names and SHA-256 checksums are recorded in `Resources/HeadHats/manifest.json`. Authorship and redistribution terms have not been independently established.
+
+The embedded runtime PNGs for all 13 head cosmetics are resized to a 512-pixel longest edge, with transparency and the original framing retained. Head09's existing edge-connected black background removal is baked into the PNG alpha channel. The manifest identifies source attachments rather than the derived runtime files.
 
 ## Role/UI artwork update, 2026-11-22
 

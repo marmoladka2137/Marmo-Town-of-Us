@@ -65,15 +65,16 @@ public class Info {public Role Role=null!;public static implicit operator bool(I
 public class LobbyBehaviour {public static LobbyBehaviour? Instance;public static implicit operator bool(LobbyBehaviour? l)=>l!=null;}
 public static class State{public static bool Active;}
 public class Role{public static implicit operator bool(Role? r)=>r!=null;} public class PapetirRole:Role{} public class DictatorRole:Role{} public class DoctorRole:Role{}public class SweetsRole:Role{}public class PelicanRole:Role{}public class LoanSharkRole:Role{}public class ManipulatorRole:Role{}
-public enum NumberSuffixes{Seconds,Other}
+public enum NumberSuffixes{Seconds,Other,Multiplier,Distance}
 public class NumberOption {
+ public string FormatString = "0";
  public float Value,Increment=1;public NumberSuffixes SuffixType;public Range ValidRange=new();public int Changes;
  public Action<NumberOption> OnValueChanged=o=>o.Changes++;
  public bool TryGetComponent<T>(out T component){component=default!;return false;}
  public void AdjustButtonsActiveState(){}public void Increase(){}public void Decrease(){}
 }
 public class Range{public float min=0,max=60;}
-namespace UnityEngine{public enum KeyCode{None,LeftShift,RightShift}public static class Input{public static KeyCode Pressed;public static bool GetKey(KeyCode k)=>Pressed==k;}}
+namespace UnityEngine{public enum KeyCode{None,LeftShift,RightShift,LeftControl,RightControl}public static class Input{public static KeyCode Pressed;public static bool GetKey(KeyCode k)=>Pressed==k;}}
 namespace HarmonyLib {
  public class HarmonyPatch:Attribute{public HarmonyPatch(){}public HarmonyPatch(Type t,string n){}}
  public class HarmonyFinalizer:Attribute{}public class HarmonyPrefix:Attribute{}public class HarmonyPriority:Attribute{public HarmonyPriority(int p){}}

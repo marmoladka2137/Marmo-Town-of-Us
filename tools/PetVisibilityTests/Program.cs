@@ -112,13 +112,16 @@ class Program {
   ogOwner.transform.position=new(.43f,0,0);Time.time+=.1f;ogFrame.Invoke(ogView,null);
   Check(cornerRays==1&&head.enabled&&!head.forceRenderingOff&&ogCosmetics.skin.layer.enabled,
     "OG stays visible while walking when its ground anchor is clear");
-  Check(PhysicsHelpers.End.x==ogClone.renderers[0].transform.position.x&&PhysicsHelpers.End.y==ogClone.renderers[0].transform.position.y,
+  Check(PhysicsHelpers.End.x==ogClone.transform.position.x&&PhysicsHelpers.End.y==ogClone.transform.position.y,
     "OG uses the same ground-only visibility test as Mini");
   PhysicsHelpers.BlockAt=null;PhysicsHelpers.Blocked=true;ogFrame.Invoke(ogView,null);
   Check(!head.enabled&&head.forceRenderingOff&&ogClone.renderers[0].forceRenderingOff,"Blocked ground anchor hides whole OG");
   Check(!ogCosmetics.skin.layer.enabled&&ogCosmetics.skin.layer.forceRenderingOff,"Blocked ground hides Police outfit as well");
   PhysicsHelpers.Blocked=false;ogFrame.Invoke(ogView,null);
   Check(head.enabled&&!head.forceRenderingOff&&!ogClone.renderers[0].forceRenderingOff,"All OG parts recover when corner is clear");
+  PhysicsHelpers.ShortProp=true;ogFrame.Invoke(ogView,null);
+  Check(head.enabled&&!head.forceRenderingOff,"A short prop does not hide the entire nearby OG pet");
+  PhysicsHelpers.ShortProp=false;
   // Exercise a moving pet through repeated clear/blocked intervals.
   var ogShadow=new GameObject("OG shadow").AddComponent<SpriteRenderer>();ogShadow.sprite=ogStanding;
   ogShadow.transform.SetParent(ogClone.transform,false);ogClone.shadows=new[]{ogShadow};
@@ -220,10 +223,12 @@ class Program {
   PhysicsHelpers.Blocked=true;Frame();Check(art.forceRenderingOff,"Standing or walking pet behind wall is hidden");
   clone.beingPet=true;Frame();
   Check(art.forceRenderingOff&&petShadow.forceRenderingOff,"Petting and its shadow hidden behind wall");
-  Check(PhysicsHelpers.End.x==art.transform.position.x&&PhysicsHelpers.End.y==art.transform.position.y,"Wall ray targets pet instead of owner");
+  Check(PhysicsHelpers.End.x==clone.transform.position.x&&PhysicsHelpers.End.y==clone.transform.position.y,"Wall ray uses the native pet position instead of its art offset");
   art.enabled=false;PhysicsHelpers.Blocked=false;Frame();
   Check(!art.forceRenderingOff&&!petShadow.forceRenderingOff&&!art.enabled,"Leaving cover preserves native visibility");
   art.enabled=true;Frame();Check(!art.forceRenderingOff,"Visible on leaving cover");
+  PhysicsHelpers.ShortProp=true;Frame();Check(!art.forceRenderingOff&&!petShadow.forceRenderingOff,"A short prop does not hide nearby Mini or its shadow");
+  PhysicsHelpers.ShortProp=false;
   clone.visible=false;Frame();Check(art.forceRenderingOff&&petShadow.forceRenderingOff,"Native invisible state hides fallback and shadow");
   clone.visible=true;Frame();Check(!art.forceRenderingOff,"Native visible state restores pet outside cover");
   clone.beingPet=false;Time.time+=1;PhysicsHelpers.Blocked=true;Frame();Check(art.forceRenderingOff,"Pet stays hidden when petting animation ends");

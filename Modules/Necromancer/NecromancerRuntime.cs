@@ -20,10 +20,9 @@ public sealed class NecroState
     public int Controls,Reanimations,Kills,ControlSerial;
     public float ReadyAt,EndsAt,KillAt,NextSync,RepathAt,NextBeginSync;
     public byte BodyId=byte.MaxValue,KillerId=byte.MaxValue;
-    public bool Automatic,Killed,Paused,PreviousMoveable,Attached,AttackPending;
+    public bool Automatic,Killed,PreviousMoveable,Attached,AttackPending;
     public bool KillPermanentlyDisabled,PendingInnocentCrewmate;
     public byte PendingVictim=byte.MaxValue;
-    public float Remaining;
     public DeadBody? Body;
     public NecromancerPuppet? Puppet;
     public readonly List<(SpriteRenderer Renderer,bool Enabled)> BodyRenderers=new();
@@ -104,7 +103,7 @@ public static class NecromancerRuntime
     {
         var body=FindBody(bodyId); var s=For(p);
         if(!body || s.Active || Occupied(bodyId) || !MarmoSession.Alive(p)) return;
-        s.Body=body; s.BodyOffset=body!.TruePosition-(Vector2)body.transform.position; s.BodyId=bodyId; s.KillerId=killerId; s.Automatic=automatic; s.Killed=false; s.Paused=false;
+        s.Body=body; s.BodyOffset=body!.TruePosition-(Vector2)body.transform.position; s.BodyId=bodyId; s.KillerId=killerId; s.Automatic=automatic; s.Killed=false;
         s.ControlSerial++;
         s.Position=s.Rendered=s.From=position; s.PacketAt=Time.time;
         s.EndsAt=Options.ControlDuration.Value == 0 ? float.PositiveInfinity : Time.time+Options.ControlDuration.Value;
@@ -183,12 +182,12 @@ public static class NecromancerRuntime
         foreach(var saved in s.BodyRenderers) if(saved.Renderer) saved.Renderer.enabled=saved.Enabled;
         s.BodyRenderers.Clear();
         s.ControlSerial++; s.AttackPending=false; s.PendingVictim=byte.MaxValue; s.Motion=null;
-        s.BodyId=byte.MaxValue; s.Body=null; s.Path.Clear(); s.ReadyAt=Time.time+Options.Cooldown.Value; s.Paused=false;
+        s.BodyId=byte.MaxValue; s.Body=null; s.Path.Clear(); s.ReadyAt=Time.time+Options.Cooldown.Value;
     }
     [MethodRpc(1083,LocalHandling=RpcLocalHandling.Before)] public static void RpcStop(PlayerControl p) { pendingBodies.Remove(p.PlayerId); Stop(p.PlayerId); }
     [MethodRpc(1082,LocalHandling=RpcLocalHandling.Before)] public static void RpcMove(PlayerControl p,Vector2 position)
     {
-        var s=For(p); if(!s.Active || s.Paused || !float.IsFinite(position.x) || !float.IsFinite(position.y) ||
+        var s=For(p); if(!s.Active || !float.IsFinite(position.x) || !float.IsFinite(position.y) ||
             Vector2.Distance(s.Position,position)>Options.Speed.Value*(Mathf.Max(0.1f,Time.time-s.PacketAt)+0.25f)+0.2f) return;
         if (!s.Automatic && p.AmOwner) return;
         s.From=s.Rendered; s.PacketAt=Time.time; s.Position=position;
@@ -203,7 +202,7 @@ public static class NecromancerRuntime
     [MethodRpc(1084,LocalHandling=RpcLocalHandling.Before)] public static void RpcAttack(PlayerControl p,PlayerControl target)
     {
         if(!MarmoSession.IsHost || !MarmoSession.InRound || !MarmoSession.Alive(p) || p.Data.Role is not NecromancerRole) return;
-        var s=For(p); if(!s.Active || s.Automatic || s.Paused || s.Killed || s.KillPermanentlyDisabled || s.AttackPending || Time.time<s.KillAt || !MarmoSession.Alive(target) || target==p ||
+        var s=For(p); if(!s.Active || s.Automatic || s.Killed || s.KillPermanentlyDisabled || s.AttackPending || Time.time<s.KillAt || !MarmoSession.Alive(target) || target==p ||
             target.inVent || AllianceCombatRuntime.Blocked(p,target) || Vector2.Distance(s.Position,target.GetTruePosition())>1.45f || !FurasRuntime.ClearPath(s.Position,target.GetTruePosition())) return;
         // Reserve the attempt, not a successful kill. A shield must not spend the only kill.
         s.PendingVictim=target.PlayerId;
@@ -271,40 +270,17 @@ public static class NecromancerRuntime
         foreach(var id in States.Keys.ToArray())
         {
             var state=States[id];
-            if(!state.Active || state.Paused) continue;
+            if(!state.Active) continue;
             var owner=MarmoSession.Player(id);
-            if(Options.InterruptOnMeeting.Value || !MarmoSession.Alive(owner))
-            {
-                if(MarmoSession.IsHost && owner) RpcStop(owner!); else Stop(id);
-                continue;
-            }
-            if(owner) Detach(owner!,state);
-            state.Remaining=Math.Max(0,state.EndsAt-Time.time);
-            state.Paused=true; state.AttackPending=false; state.PendingVictim=byte.MaxValue; state.ControlSerial++;
+            if (MarmoSession.IsHost && owner) RpcStop(owner!);
+            else Stop(id);
         }
         bodies=Array.Empty<DeadBody>(); refreshAt=0;
     }
     [RegisterEvent(100000)] public static void Meeting(StartMeetingEvent e) => EndForMeeting();
     [RegisterEvent] public static void Round(RoundStartEvent e)
     {
-        if(e.TriggeredByIntro) { Clear(); return; }
-        Coroutines.Start(ResumeAfterMeeting());
-    }
-    private static IEnumerator ResumeAfterMeeting()
-    {
-        var ship=ShipStatus.Instance;
-        yield return null;
-        var deadline=Time.unscaledTime+3f;
-        while(ship && ship==ShipStatus.Instance && !MarmoSession.InRound && Time.unscaledTime<deadline) yield return null;
-        if(!ship || ship!=ShipStatus.Instance) yield break;
-        foreach(var entry in States.Where(x=>x.Value.Active && x.Value.Paused).ToArray())
-        {
-            var state=entry.Value; var owner=MarmoSession.Player(entry.Key);
-            if(!MarmoSession.InRound || !state.Body || !MarmoSession.Alive(owner) || state.Remaining<=0)
-            { Stop(entry.Key); continue; }
-            state.Paused=false; state.EndsAt=Time.time+state.Remaining;
-            if(owner!.AmOwner) Attach(owner,state,true);
-        }
+        if (e.TriggeredByIntro) Clear();
     }
     public static void Clear(){foreach(var id in States.Keys.ToArray()) Stop(id); States.Clear(); pendingBodies.Clear(); bodies=Array.Empty<DeadBody>(); refreshAt=0;}
     public static void Tick()
@@ -314,7 +290,7 @@ public static class NecromancerRuntime
             var s=entry.Value; var p=MarmoSession.Player(entry.Key); var dead=MarmoSession.Player(s.BodyId);
             if(!MarmoSession.Alive(p) || p!.Data.Role is not NecromancerRole || !s.Body || s.Body!.Reported || !dead || !dead!.Data.IsDead || dead.Data.Disconnected)
             {Stop(entry.Key);continue;}
-            if(s.Paused || !MarmoSession.InRound) continue;
+            if(!MarmoSession.InRound) continue;
             // Re-announce active control so a late corpse spawn can recover on remote peers.
             if (MarmoSession.IsHost && Time.time >= s.NextBeginSync)
             {

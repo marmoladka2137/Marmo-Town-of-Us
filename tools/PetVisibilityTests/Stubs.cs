@@ -91,8 +91,8 @@ namespace UnityEngine.AddressableAssets {
 }
 namespace Reactor.Utilities {public static class Coroutines {public static void Start(IEnumerator e){while(e.MoveNext()){if(e.Current is IEnumerator nested)Start(nested);}}}}
 
-public static class Constants {public const int ShipAndObjectsMask=17;}
-public static class PhysicsHelpers {public static bool Blocked;public static Func<UnityEngine.Vector2,bool>? BlockAt;public static UnityEngine.Vector2 End;public static bool AnythingBetween(UnityEngine.Vector2 from,UnityEngine.Vector2 to,int mask,bool triggers){End=to;return Blocked||(BlockAt?.Invoke(to)??false);}}
+public static class Constants {public const int ShipOnlyMask=16,ShipAndObjectsMask=17;}
+public static class PhysicsHelpers {public static bool Blocked,ShortProp;public static Func<UnityEngine.Vector2,bool>? BlockAt;public static UnityEngine.Vector2 End;public static bool AnythingBetween(UnityEngine.Vector2 from,UnityEngine.Vector2 to,int mask,bool triggers){End=to;return Blocked||(ShortProp&&mask==Constants.ShipAndObjectsMask)||(BlockAt?.Invoke(to)??false);}}
 public class PlayerControl:UnityEngine.Component{public static PlayerControl? LocalPlayer;public UnityEngine.Vector2 GetTruePosition()=>new(0,0);public PlayerInfo Data=new();public byte PlayerId;public CosmeticsLayer? cosmetics;public PlayerPhysics? MyPhysics;}
 public class PlayerBodySprite {public UnityEngine.SpriteRenderer? BodySprite;public PlayerBodyTypes Type;public UnityEngine.SpriteRenderer[] LongModeParts=Array.Empty<UnityEngine.SpriteRenderer>();public UnityEngine.Vector3 normalCosmeticOffset,flippedCosmeticOffset;}
 public partial class CosmeticsLayer:UnityEngine.Component{public PlayerBodySprite? currentBodySprite;public PetBehaviour? currentPet;public bool uiPet;public int Bindings;public void InstantiatePetCopy(){}public void SetPetSource(PlayerControl player){Bindings++;currentPet!.targetPlayer=player;}}

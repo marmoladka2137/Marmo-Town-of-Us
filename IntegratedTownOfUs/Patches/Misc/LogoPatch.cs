@@ -11,7 +11,7 @@ using UnityEngine;
 namespace TownOfUs.Patches.Misc;
 
 [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start))]
-[HarmonyAfter(nameof(MiraAPI.Patches.Roles.GameStartupPatch))]
+[HarmonyAfter(MiraAPI.MiraApiPlugin.Id)]
 public static class LogoPatch
 {
     public static SpriteRenderer GameLogo;
@@ -24,6 +24,7 @@ public static class LogoPatch
     public static string BepInExDownloadUrl => Environment.Is64BitProcess ? BepInExDownloadUrl64 : BepInExDownloadUrl32;
 
     //public static bool UpdateRequired => !TownOfUsPlugin.IsMobile && Paths.BepInExVersion.ToString().Remove(BepInVersionPrefix.Length);
+    [HarmonyPriority(Priority.Low)]
     public static void Postfix()
     {
         /*var requiredVersion = new Version(2026, 6, 5);
@@ -43,60 +44,17 @@ public static class LogoPatch
             }
         }
 
-        Dictionary<RoleBehaviour, RoleTypes> vanillaRoles = new()
+        foreach (var type in new[] { RoleTypes.Scientist, RoleTypes.Noisemaker, RoleTypes.Tracker,
+                     RoleTypes.GuardianAngel, RoleTypes.Detective, RoleTypes.Shapeshifter,
+                     RoleTypes.Phantom, RoleTypes.Viper, RoleTypes.SpiritGuide })
         {
-            { RoleManager.Instance.GetRole(RoleTypes.Scientist), RoleTypes.Scientist },
-            { RoleManager.Instance.GetRole(RoleTypes.Noisemaker), RoleTypes.Noisemaker },
-            { RoleManager.Instance.GetRole(RoleTypes.Tracker), RoleTypes.Tracker },
-            { RoleManager.Instance.GetRole(RoleTypes.GuardianAngel), RoleTypes.GuardianAngel },
-            { RoleManager.Instance.GetRole(RoleTypes.Detective), RoleTypes.Detective },
-            { RoleManager.Instance.GetRole(RoleTypes.Shapeshifter), RoleTypes.Shapeshifter },
-            { RoleManager.Instance.GetRole(RoleTypes.Phantom), RoleTypes.Phantom },
-            { RoleManager.Instance.GetRole(RoleTypes.Viper), RoleTypes.Viper },
-            { RoleManager.Instance.GetRole(RoleTypes.SpiritGuide), RoleTypes.SpiritGuide },
-        };
-        foreach (var rolePair in vanillaRoles)
-        {
-            SoftWikiEntries.RegisterVanillaRoleEntry(rolePair.Key, rolePair.Value);
+            var role = RoleManager.Instance.GetRole(type);
+            if (role) SoftWikiEntries.RegisterVanillaRoleEntry(role, type);
         }
 
-        var newLogo = GameObject.Find("LOGO-AU");
-        var sizer = GameObject.Find("Sizer");
-        if (newLogo != null)
-        {
-            GameLogo = newLogo.GetComponent<SpriteRenderer>();
-            GameLogo.sprite = TouAssets.Banner.LoadAsset();
-        }
-
-        sizer?.GetComponent<AspectSize>().PercentWidth = 0.3f;
-
-        var menuBg = GameObject.Find("BackgroundTexture");
-
-        if (menuBg != null)
-        {
-            var render = menuBg.GetComponent<SpriteRenderer>();
-            render.flipY = true;
-            render.color = new Color(1f, 1f, 1f, 0.65f);
-        }
-
-        var tint = GameObject.Find("MainUI").transform.GetChild(0).gameObject;
-        if (tint != null)
-        {
-            tint.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 0.1f);
-            tint.transform.localScale = new Vector3(7.5f, 7.5f, 1f);
-        }
-        var bgFill = GameObject.Find("AccountManager/BackgroundFill");
-        var loading = bgFill.transform.GetChild(0).gameObject;
-        var loadRend = loading.GetComponent<SpriteRenderer>();
-        loadRend.sprite = TouAssets.MayorPet.LoadAsset();
-        loadRend.flipX = false;
-        loadRend.SetMaterial(newLogo!.GetComponent<SpriteRenderer>().GetMaterial());
-        loadRend.color = Color.white;
-        var loading2 = GameObject.Find("AccountManager/Loading").transform.GetChild(1).GetChild(0);
-        var logo2 = loading2.GetComponent<SpriteRenderer>();
-        logo2.sprite = TouAssets.BannerDark.LoadAsset();
-        logo2.transform.localScale = new Vector3(0.15f, 0.15f, 1);
-        logo2.transform.localPosition = new Vector3(1.21f, 0.7556f, 1);
+        try { ApplyMenuArt(); }
+        catch (Exception ex) { Warning($"[MTOU startup] Menu art failed: {ex}"); }
+        Info("[MTOU startup] Menu setup complete.");
 
         if (TownOfUsPlugin.IsMobile)
         {
@@ -119,6 +77,54 @@ public static class LogoPatch
         catch (Exception e)
         {
             System.Console.WriteLine(e);
+        }
+    }
+
+    private static void ApplyMenuArt()
+    {
+        static SpriteRenderer? Renderer(string path, params int[] indices)
+        {
+            var obj = GameObject.Find(path);
+            if (!obj) return null;
+            var node = obj.transform;
+            foreach (var index in indices)
+            {
+                if (index >= node.childCount) return null;
+                node = node.GetChild(index);
+            }
+            return node.GetComponent<SpriteRenderer>();
+        }
+
+        GameLogo = Renderer("LOGO-AU")!;
+        if (GameLogo) GameLogo.sprite = TouAssets.Banner.LoadAsset();
+        var sizer = GameObject.Find("Sizer");
+        if (sizer && sizer.TryGetComponent<AspectSize>(out var aspect)) aspect.PercentWidth = 0.3f;
+        var bg = Renderer("BackgroundTexture");
+        if (bg != null && bg)
+        {
+            bg.flipY = true;
+            bg.color = new Color(1f, 1f, 1f, 0.65f);
+        }
+        var tint = Renderer("MainUI", 0);
+        if (tint != null && tint)
+        {
+            tint.color = new Color(1f, 1f, 1f, 0.1f);
+            tint.transform.localScale = new Vector3(7.5f, 7.5f, 1f);
+        }
+        var pet = Renderer("AccountManager/BackgroundFill", 0);
+        if (pet != null && pet && GameLogo)
+        {
+            pet.sprite = TouAssets.MayorPet.LoadAsset();
+            pet.flipX = false;
+            pet.SetMaterial(GameLogo.GetMaterial());
+            pet.color = Color.white;
+        }
+        var logo = Renderer("AccountManager/Loading", 1, 0);
+        if (logo != null && logo)
+        {
+            logo.sprite = TouAssets.BannerDark.LoadAsset();
+            logo.transform.localScale = new Vector3(0.15f, 0.15f, 1);
+            logo.transform.localPosition = new Vector3(1.21f, 0.7556f, 1);
         }
     }
 

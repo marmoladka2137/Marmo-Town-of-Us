@@ -76,7 +76,7 @@ internal static class LobbyHudStartupPatch
         }
     }
 
-    private static bool IsCurrent(HudManager hud) => hud && HudManager.Instance == hud;
+    private static bool IsCurrent(HudManager hud) => hud && HudManager._instance == hud;
 
     private static bool IsReady(HudManager hud)
     {
@@ -100,6 +100,7 @@ internal static class LobbyConnectionDiagnostics
     private static void Disconnected(AmongUsClient __instance)
     {
         LobbyHudStartupPatch.CancelPendingInitialization();
+        LobbySpawnWindow.Disconnected(__instance);
         Info($"[MTOU lobby] Disconnect reason: {__instance.LastDisconnectReason}; state: {__instance.GameState}.");
     }
 }

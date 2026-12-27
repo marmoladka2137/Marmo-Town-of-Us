@@ -26,7 +26,10 @@ public sealed class PapetirRole(IntPtr ptr) : NeutralRole(ptr), ITownOfUsRole
     public override void Initialize(PlayerControl p) { RoleBehaviourStubs.Initialize(this,p); EarnedGoal=false; }
     private bool GoalReached=>Player && Player.Data && !Player.Data.Disconnected &&
         (EarnedGoal || PapetirRuntime.Ledger.Victims(Player.PlayerId)>=DynamicRequirements.Effective(PapetirRuntime.Options.VictimsRequired.Value));
-    public bool WinConditionMet()=>LoanCompletion.EndsGame(PapetirRuntime.Options.CompletionMode) && GoalReached;
+    public bool WinConditionMet() =>
+        LoanCompletion.EndsGame(PapetirRuntime.Options.CompletionMode) && GoalReached &&
+        RequirementRules.CanEndAfterGoal(PapetirRuntime.Options.ShareWinAtReducedGoal.Value,
+            PapetirRuntime.Ledger.Victims(Player.PlayerId), PapetirRuntime.Options.VictimsRequired.Value);
     public bool MetWinCon=>LoanCompletion.GrantsWin(PapetirRuntime.Options.CompletionMode) && GoalReached;
     public override bool DidWin(GameOverReason reason)=>LoanCompletion.GrantsWin(PapetirRuntime.Options.CompletionMode) && GoalReached;
 }

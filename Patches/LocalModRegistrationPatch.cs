@@ -14,6 +14,7 @@ internal static class LocalModRegistrationPatch
     [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.JoinGame))]
     private static void Prefix(InnerNetClient __instance)
     {
+        LobbySceneRecovery.Cancel();
         CurrentModRegistration.ModRegistrationGuidString =
             __instance.NetworkMode == NetworkModes.OnlineGame
                 ? TouMarmoPlugin.LobbyRegistrationGuid

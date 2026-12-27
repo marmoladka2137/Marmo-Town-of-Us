@@ -45,12 +45,11 @@ public sealed class NecromancerOptions : AbstractRoleOptionGroup<NecromancerRole
     public ModdedNumberOption KillsPerControl { get; } = new("Corpse Kills Per Control", 1, 0f, 30f, 1f, "∞", "#", MiraNumberSuffixes.None, "0", halfIncrements: true);
     public ModdedToggleOption DisableKillAfterCrewmate { get; } = new("Disable Kill Ability After Killing a Crewmate", false);
 
-    public ModdedNumberOption Speed { get; } = new("Corpse Movement Speed", 1.5f, 0.5f, 4, 0.25f, "#", "#", MiraNumberSuffixes.None, null, halfIncrements: false);
+    public ModdedNumberOption Speed { get; } = new("Corpse Movement Speed", 1.5f, 0.5f, 4, 0.25f, "#", "#", MiraNumberSuffixes.Multiplier, "0.##", halfIncrements: false);
 
 
 public ModdedToggleOption CanReport { get; } = new("Moving Corpses Can Be Reported", true);
 
-    public ModdedToggleOption InterruptOnMeeting { get; } = new("End Corpse Abilities On Meeting", true);
 
 }
 

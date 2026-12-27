@@ -47,7 +47,9 @@ public sealed class GravediggerRole(IntPtr ptr) : NeutralRole(ptr), ITownOfUsRol
         base.Deinitialize(player);
     }
     public bool WinConditionMet() => BurialCompletion.EndsGame(GravediggerRuntime.Options.AfterRequiredBodies) &&
-        Player && Player.Data && !Player.Data.Disconnected && !Player.HasDied() && HasBurialWin;
+        Player && Player.Data && !Player.Data.Disconnected && !Player.HasDied() && HasBurialWin &&
+        RequirementRules.CanEndAfterGoal(GravediggerRuntime.Options.ShareWinAtReducedGoal.Value,
+            GravediggerRuntime.For(Player).Ledger.Count, GravediggerRuntime.Options.RequiredBodies.Value);
     public bool MetWinCon => BurialCompletion.GrantsWin(GravediggerRuntime.Options.AfterRequiredBodies) &&
         Player && Player.Data && !Player.Data.Disconnected && HasBurialWin;
     public override bool DidWin(GameOverReason reason) => Player && Player.Data && !Player.Data.Disconnected &&

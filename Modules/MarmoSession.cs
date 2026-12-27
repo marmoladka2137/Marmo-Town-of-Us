@@ -66,21 +66,23 @@ public static class MarmoSession
         TouMarmo.Modules.Sentry.PlayerCameraRuntime.Tick(); DelayedRoleActions.Tick(); TouMarmo.Modules.Pelican.PelicanRuntime.Tick();
         TouMarmo.Modules.Gravedigger.GravediggerRuntime.Tick();
         DirtekBondRuntime.Tick(); BanditRuntime.Tick(); NecromancerRuntime.Tick(); DoctorRuntime.Tick();
-        if (IsHost && InRound)
+        var host = IsHost;
+        var players = PlayerControl.AllPlayerControls.ToArray();
+        if (host && InRound)
         {
-            SimpEvents.AssignMissingTargets();
-            foreach (var player in PlayerControl.AllPlayerControls.ToArray())
-                if (player.Data?.Role != null && player.GetModifier<OneMoreChanceModifier>() is { } chance &&
+            SimpEvents.AssignMissingTargets(players);
+            foreach (var player in players)
+                if (player && player.Data?.Role != null && player.GetModifier<OneMoreChanceModifier>() is { } chance &&
                     !chance.IsModifierValidOn(player.Data.Role)) player.RpcRemoveModifier<OneMoreChanceModifier>();
         }
         // A shot modifier always retains the guessing ability, including mid-meeting grants.
-        if (IsHost)
-            foreach (var player in PlayerControl.AllPlayerControls.ToArray())
+        if (host)
+            foreach (var player in players)
                 if (Alive(player) && player.HasModifier<DoubleShotModifier>() && !player.GetModifierComponent().HasModifier<AssassinModifier>(true))
                     player.RpcAddModifier<AssassinModifier>();
         // Also enforce exclusivity when a different addon directly grants Double Shot.
-        foreach(var p in PlayerControl.AllPlayerControls.ToArray())
-            if(p.HasModifier<TripleShotModifier>())
+        foreach(var p in players)
+            if(p && p.HasModifier<TripleShotModifier>())
                 foreach(var mod in p.GetModifiers<DoubleShotModifier>().Where(m=>m.GetType()==typeof(DoubleShotModifier)).ToArray())
                     p.GetModifierComponent().RemoveModifier(mod);
     }
@@ -88,7 +90,15 @@ public static class MarmoSession
 [HarmonyPatch(typeof(HudManager),nameof(HudManager.Update))]
 public static class MarmoSessionUpdate
 {
-    [HarmonyPostfix] public static void Postfix() => MarmoSession.Tick();
+    [HarmonyPostfix] public static void Postfix()
+    {
+        // Install one native HUD hook. Session transitions must precede role updates.
+        ClientBuildGate.Tick();
+        MarmoSession.Tick();
+        Western.WesternRuntime.Tick();
+        Manipulator.ManipulatorRuntime.Tick();
+        Furas.FurasRuntime.Tick();
+    }
 }
 
 

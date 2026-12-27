@@ -7,6 +7,7 @@ using Rewired;
 using TownOfUs.Modules;
 using TownOfUs.Networking;
 using TownOfUs.Roles.Other;
+using TouMarmo.Patches;
 using UnityEngine;
 
 namespace TownOfUs.Patches;
@@ -57,31 +58,35 @@ public static class PlayerJoinPatch
 
             IngameWikiMinigame.Create().Begin(null);
         });
-        Coroutines.Start(CoSendJoinMsg());
+        SentOnce = false;
+        Coroutines.Start(CoSendJoinMsg(LobbySpawnWindow.Epoch, AmongUsClient.Instance));
     }
 
-    internal static IEnumerator CoSendJoinMsg()
+    internal static IEnumerator CoSendJoinMsg(uint epoch, AmongUsClient client)
     {
         var lobby = LobbyBehaviour.Instance;
         float deadline = Time.unscaledTime + 30f;
         // A player object can be destroyed and replaced while joining.
         // Never keep waiting on the old object or send after leaving this scene.
-        while (lobby && LobbyBehaviour.Instance == lobby &&
+        while (epoch == LobbySpawnWindow.Epoch && lobby && LobbyBehaviour.Instance == lobby &&
                Time.unscaledTime < deadline &&
-               (!AmongUsClient.Instance || !PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.Data))
+               (!LobbySpawnWindow.Connected(epoch, client) || !LobbySpawnWindow.LocalReady()))
             yield return null;
 
-        var player = PlayerControl.LocalPlayer;
-        if (!lobby || LobbyBehaviour.Instance != lobby || !AmongUsClient.Instance ||
-            !player || !player.Data)
+        if (!lobby || LobbyBehaviour.Instance != lobby || !LobbySpawnWindow.Connected(epoch, client) ||
+            !LobbySpawnWindow.LocalReady())
         {
             Warning("[MTOU lobby] Join announcement cancelled before the local player became ready.");
             yield break;
         }
 
-        if (!player.AmOwner)
+        if (LobbySpawnWindow.Waiting)
         {
-            yield break;
+            // Give the native network loop a frame to send the spawn first.
+            yield return null;
+            if (!LobbySpawnWindow.Connected(epoch, client) || !lobby ||
+                LobbyBehaviour.Instance != lobby || !LobbySpawnWindow.LocalReady()) yield break;
+            LobbySpawnWindow.Ready();
         }
 
         var mods = IL2CPPChainloader.Instance.Plugins;
@@ -137,6 +142,6 @@ public static class PlayerJoinPatch
         }
 
         yield return new WaitForSeconds(time);
-        if (lobby && LobbyBehaviour.Instance == lobby) SentOnce = true;
+        if (LobbySpawnWindow.Connected(epoch, client) && lobby && LobbyBehaviour.Instance == lobby) SentOnce = true;
     }
 }

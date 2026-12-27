@@ -8,7 +8,7 @@ using TownOfUs.Roles;
 namespace TownOfUs.Patches.Roles;
 
 [HarmonyPatch(typeof(MainMenuManager))]
-[HarmonyAfter(nameof(MiraAPI.Patches.Roles.GameStartupPatch))]
+[HarmonyAfter(MiraAPI.MiraApiPlugin.Id)]
 public static class ApiRegistrationPatches
 {
     private static bool _runOnce;
@@ -26,6 +26,7 @@ public static class ApiRegistrationPatches
         }
 
         _runOnce = true;
+        Info("[MTOU startup] Initializing registered roles.");
 
         var newList = CustomRoleManager.CustomRoleBehaviours.Where(x =>
             !MiscUtils.IsBasicGhost(x.Role)).ToList();
@@ -98,5 +99,7 @@ public static class ApiRegistrationPatches
             1.45f);
         TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Spectator.LoadAsset(), "AmongUs.Role.SpiritGuide",
             1.45f);
+
+        Info($"[MTOU startup] Registered {newList.Count} roles.");
     }
 }

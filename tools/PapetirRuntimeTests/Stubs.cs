@@ -78,3 +78,14 @@ namespace TouMarmo.Modules {
 namespace TouMarmo.Modules.Papetir{public static class PaperBodyAppearance{public static void Apply(DeadBody b){}}}
 
 public class MeetingRoomManager{public static MeetingRoomManager Instance=new();public void AssignSelf(PlayerControl source,NetworkedPlayerInfo target){}}public class HudManager:Obj{public static HudManager Instance=new();public void OpenMeetingRoom(PlayerControl p){}}
+
+namespace TouMarmo.Modules
+{
+    internal static class DynamicRequirements { internal static void Invalidate() { } }
+    internal static class ScaledGoalCompletion
+    {
+        internal static (byte Owner, int Victims)? Checked;
+        internal static void CheckPapetir(PlayerControl owner, TouMarmo.Roles.PapetirRole role) =>
+            Checked = (owner.PlayerId, Papetir.PapetirRuntime.Ledger.Victims(owner.PlayerId));
+    }
+}

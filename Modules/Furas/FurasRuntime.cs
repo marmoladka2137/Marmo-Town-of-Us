@@ -429,10 +429,5 @@ public static class FurasRuntime
         }
     }
 }
-[HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
-public static class FurasUpdatePatch
-{
-    [HarmonyPostfix] public static void Postfix() => FurasRuntime.Tick();
-}
 
 
