@@ -46,7 +46,7 @@ Marmo Town of Us is a community mod based on Town of Us: Mira, with additional r
 
 
 
-- Quickdraw and Open Book modifiers, plus AleLuduMod 1.2.3 in the download.
+- Quickdraw and Open Book modifiers.
 
 
 
