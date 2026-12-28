@@ -23,6 +23,7 @@
     <MarmoResourcePlatform Condition="'$(MarmoResourcePlatform)' == ''">Windows</MarmoResourcePlatform>
     <GameRoot Condition="'$(GameRoot)' == ''">$(AMONG_US_ROOT)</GameRoot>
     <DefineConstants>$(DefineConstants);MTOU_INTEGRATED</DefineConstants>
+    <DefineConstants Condition="'$(MarmoResourcePlatform)' == 'All'">$(DefineConstants);MTOU_ANDROID_COMPAT</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

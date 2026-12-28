@@ -128,10 +128,13 @@ public static class TouAssets
     private static string BetaIdentifier => TownOfUsPlugin.IsDevBuild ? "Beta" : string.Empty;
 
     public static AssetBundle MainBundle => _mainBundle ??= LoadTouBundle();
+    internal static bool UsesAndroidAssets => OperatingSystem.IsAndroid() || Application.platform == RuntimePlatform.Android;
     public static LoadableBundleSubAssetHolder MeetingAbilityHolder => _meetingAbilityHolder ??= new ("MeetingAbilitySprites", MainBundle);
     public static LoadableBundleSubAssetHolder AbilityHolder => _abilityHolder ??= new ("AbilitySprites", MainBundle);
     public static LoadableBundleSubAssetHolder RoleBannerHolder => _roleBannerHolder ??=
-        new (["RoleBannerSprites1", "RoleBannerSprites2"], MainBundle);
+        UsesAndroidAssets
+            ? new ("RoleBannerSprites", MainBundle)
+            : new (["RoleBannerSprites1", "RoleBannerSprites2"], MainBundle);
     public static LoadableBundleSubAssetHolder UiSpriteHolder => _uiSpriteHolder ??= new ("UiSprites", MainBundle);
 
     private static LoadableBundleSubAssetHolder? _meetingAbilityHolder;

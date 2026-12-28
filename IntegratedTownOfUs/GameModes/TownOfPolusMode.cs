@@ -181,10 +181,12 @@ public class TownOfPolusMode : AbstractGameMode
     }
     public static IEnumerator ShowTeam(IntroCutscene __instance, Il2CppSystem.Collections.Generic.List<PlayerControl> teamToShow, float duration)
     {
+#if !MTOU_ANDROID_COMPAT
         if (__instance.overlayHandle == null)
         {
             __instance.overlayHandle = DestroyableSingleton<DualshockLightManager>.Instance.AllocateLight();
         }
+#endif
         yield return ShipStatus.Instance.CosmeticsCache.PopulateFromPlayers();
         var role = PlayerControl.LocalPlayer.Data.Role;
         if (!role.IsImpostor())
@@ -195,7 +197,9 @@ public class TownOfPolusMode : AbstractGameMode
         {
             __instance.BeginImpostor(teamToShow);
         }
+#if !MTOU_ANDROID_COMPAT
         __instance.overlayHandle.color = role.TeamColor;
+#endif
         __instance.BackgroundBar.material.SetColor("_Color", role.TeamColor);
         __instance.TeamTitle.text = role.GetRoleName();
         __instance.TeamTitle.color = role.TeamColor;
@@ -236,7 +240,9 @@ public class TownOfPolusMode : AbstractGameMode
             __instance.ImpostorText.color = impColor;
             titlePos.y = 2.7f - num * 0.3f;
             __instance.TeamTitle.transform.localPosition = titlePos;
+#if !MTOU_ANDROID_COMPAT
             __instance.overlayHandle.color.SetAlpha(Mathf.Min(1f, timer * 2f));
+#endif
             yield return null;
         }
         timer = 0f;
@@ -246,7 +252,9 @@ public class TownOfPolusMode : AbstractGameMode
             float num2 = timer / 1f;
             fade.a = Mathf.Lerp(0f, 1f, num2 * 3f);
             __instance.FrontMost.color = fade;
+#if !MTOU_ANDROID_COMPAT
             __instance.overlayHandle.color.SetAlpha(1f - fade.a);
+#endif
             yield return null;
         }
     }

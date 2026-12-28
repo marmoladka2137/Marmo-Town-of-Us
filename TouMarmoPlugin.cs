@@ -19,6 +19,7 @@ namespace TouMarmo;
 
 [BepInPlugin(PluginId, PluginName, PluginVersion)]
 [BepInProcess("Among Us.exe")]
+[BepInProcess("com.innersloth.spacemafia")]
 [BepInDependency(ReactorPlugin.Id)]
 [BepInDependency(MiraApiPlugin.Id, "0.6.0")]
 [ReactorModFlags(ModFlags.RequireOnAllClients)]

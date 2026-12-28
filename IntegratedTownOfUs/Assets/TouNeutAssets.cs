@@ -63,13 +63,13 @@ public static class TouNeutAssets
         Mira180PresentationAssets.AbilityIcon("GlitchKillButton", new LoadableBundleSubAsset("GlitchKillButton", TouAssets.AbilityHolder));
 
     public static LoadableAsset<Sprite> JuggKillSprite { get; } =
-        new LoadableBundleSubAsset("JuggKillButton1", TouAssets.AbilityHolder);
+        new LoadableBundleSubAsset(TouAssets.UsesAndroidAssets ? "JuggKillButton" : "JuggKillButton1", TouAssets.AbilityHolder);
     public static LoadableAsset<Sprite> JuggKillSprite2 { get; } =
-        Mira180PresentationAssets.AbilityIcon("JuggKillButton2", JuggKillSprite);
+        TouAssets.UsesAndroidAssets ? JuggKillSprite : Mira180PresentationAssets.AbilityIcon("JuggKillButton2", JuggKillSprite);
     public static LoadableAsset<Sprite> JuggKillSprite3 { get; } =
-        Mira180PresentationAssets.AbilityIcon("JuggKillButton3", JuggKillSprite);
+        TouAssets.UsesAndroidAssets ? JuggKillSprite : Mira180PresentationAssets.AbilityIcon("JuggKillButton3", JuggKillSprite);
     public static LoadableAsset<Sprite> JuggKillSprite4 { get; } =
-        Mira180PresentationAssets.AbilityIcon("JuggKillButton4", JuggKillSprite);
+        TouAssets.UsesAndroidAssets ? JuggKillSprite : Mira180PresentationAssets.AbilityIcon("JuggKillButton4", JuggKillSprite);
 
     public static LoadableAsset<Sprite> JuggVentSprite { get; } =
         new LoadableBundleSubAsset("JuggVentButton", TouAssets.AbilityHolder);

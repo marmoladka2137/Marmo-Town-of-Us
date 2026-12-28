@@ -136,9 +136,14 @@ public static class ExecutionerChoice
         }
     }
 }
-[HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+[HarmonyPatch]
 public static class ExecutionerChoiceReset
 {
+    [HarmonyTargetMethod]
+    public static System.Reflection.MethodBase TargetMethod() =>
+        AccessTools.Method(typeof(IntroCutscene), "OnDestroy") ??
+        AccessTools.Method(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin));
+
     [HarmonyPrefix] public static void Prefix() => ExecutionerChoice.Reset();
 }
 
