@@ -67,7 +67,7 @@ public static class LogoPatch
             var basicBep = Paths.BepInExVersion.ToString()[charCount..];
             var newBep = basicBep.Split('+')[0];
             var parsedVersion = int.Parse(newBep, TownOfUsPlugin.Culture);
-            Error($"Running BepInEx {Paths.BepInExVersion.ToString()}, version is {newBep}");
+            Info($"Running BepInEx {Paths.BepInExVersion.ToString()}, version is {newBep}");
             if (parsedVersion < BepInVersionMinimum)
             {
                 Error($"BepInEx version is too low, minimum required is {BepInVersionMinimum}!");

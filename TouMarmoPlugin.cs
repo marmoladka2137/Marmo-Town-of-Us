@@ -19,6 +19,7 @@ namespace TouMarmo;
 
 [BepInPlugin(PluginId, PluginName, PluginVersion)]
 [BepInProcess("Among Us.exe")]
+[BepInProcess("com.innersloth.spacemafia")]
 [BepInDependency(ReactorPlugin.Id)]
 [BepInDependency(MiraApiPlugin.Id, "0.6.0")]
 [ReactorModFlags(ModFlags.RequireOnAllClients)]
@@ -26,7 +27,7 @@ public sealed class TouMarmoPlugin : BasePlugin, IMiraPlugin
 {
     public const string PluginId = "pl.marmo.toumarmo";
     public const string PluginName = "Marmo Town of Us";
-    public const string PluginVersion = "1.2.0";
+    public const string PluginVersion = "1.2.1";
     public const string DisplayVersion = PluginVersion;
     // MTOU release preparation, 2026-11-17. Self-assigned all-client UUID;
     // distinct from the unchanged BepInEx plugin ID. Keep stable across releases.

@@ -49,16 +49,16 @@ public static class SoulCollectorEvents
 	public static void AfterMurderEventHandler(AfterMurderEvent @event)
 	{
 		PlayerControl target = @event.Target;
-		if (!target.HasModifier<ReapedModifier>())
+		if (!target || !target.HasModifier<ReapedModifier>())
 		{
 			return;
 		}
-		SoulCollectorRole soulCollectorRole = CustomRoleUtils.GetActiveRolesOfType<SoulCollectorRole>().FirstOrDefault();
+		var soulCollectorRole = CustomRoleUtils.GetActiveRolesOfType<SoulCollectorRole>().FirstOrDefault();
 		if (soulCollectorRole == null)
 		{
 			return;
 		}
-		DeadBody deadBody = @event.DeadBody;
+		var deadBody = @event.DeadBody;
 		if (!(deadBody == null))
 		{
 			SoulCollectibleBody soulCollectibleBody = deadBody.gameObject.AddComponent<SoulCollectibleBody>();
@@ -73,8 +73,8 @@ public static class SoulCollectorEvents
 	[RegisterEvent]
 	public static void StartMeetingEventHandler(StartMeetingEvent @event)
 	{
-		List<ReapedModifier> list = ModifierUtils.GetActiveModifiers((ReapedModifier x) => !x.Player.HasDied()).ToList();
-		SoulCollectorRole soulCollectorRole = CustomRoleUtils.GetActiveRolesOfType<SoulCollectorRole>().FirstOrDefault();
+		List<ReapedModifier> list = ModifierUtils.GetActiveModifiers((ReapedModifier x) => x.Player && !x.Player.HasDied()).ToList();
+		var soulCollectorRole = CustomRoleUtils.GetActiveRolesOfType<SoulCollectorRole>().FirstOrDefault();
 		if (TouMarmo.Modules.MarmoSession.IsHost && soulCollectorRole != null)
 		{
 			SoulCollectorOptions instance = OptionGroupSingleton<SoulCollectorOptions>.Instance;
@@ -93,8 +93,8 @@ public static class SoulCollectorEvents
 	[RegisterEvent]
 	public static void EjectionEventHandler(EjectionEvent @event)
 	{
-		DeathRole deathRole = CustomRoleUtils.GetActiveRolesOfType<DeathRole>().FirstOrDefault();
-		if (deathRole == null || deathRole.TriggerEndGame)
+		var deathRole = CustomRoleUtils.GetActiveRolesOfType<DeathRole>().FirstOrDefault();
+		if (deathRole == null || !deathRole.Player || deathRole.TriggerEndGame)
 		{
 			return;
 		}
@@ -136,9 +136,9 @@ public static class SoulCollectorEvents
             if (TouMarmo.Modules.MarmoSession.IsHost) SoulCollectorSync.Clear();
 			return;
 		}
-		DeathRole deathRole = CustomRoleUtils.GetActiveRolesOfType<DeathRole>().FirstOrDefault();
+		var deathRole = CustomRoleUtils.GetActiveRolesOfType<DeathRole>().FirstOrDefault();
 		SoulCollectorOptions instance = OptionGroupSingleton<SoulCollectorOptions>.Instance;
-		if (deathRole == null || !deathRole.AboutToWin)
+		if (deathRole == null || !deathRole.Player || !deathRole.AboutToWin)
 		{
 			return;
 		}

@@ -52,7 +52,8 @@ public static class VentPatches
     public static bool EnterVentPatch(Vent __instance, PlayerControl pc)
     {
         // Host handles local and remote entries, even when vent animation is hidden.
-        if (pc != null && MarmoSession.IsHost)
+        if (pc == null || !__instance) return true;
+        if (MarmoSession.IsHost)
         {
             PlumberNailRuntime.OnVentEnter(pc, __instance.Id);
         }

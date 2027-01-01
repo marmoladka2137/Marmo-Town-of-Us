@@ -123,6 +123,7 @@ public static class ExecutionerChoice
                 Log.LogInfo($"Executioner {player.Data?.PlayerName} received new target {(target && target.Data!=null ? target.Data.PlayerName : "<null>")}.");
             }
             TownOfUs.Utilities.TouRoleUtils.ClearTaskHeader(player);
+            if (!player || player.Data?.Role == null) return;
             player.Data.Role.SpawnTaskHeader(player);
             if (player.AmOwner && HudManager.Instance && player.Data?.Role != null)
                 HudManager.Instance.SetHudActive(player,player.Data.Role,true);
@@ -136,9 +137,14 @@ public static class ExecutionerChoice
         }
     }
 }
-[HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+[HarmonyPatch]
 public static class ExecutionerChoiceReset
 {
+    [HarmonyTargetMethod]
+    public static System.Reflection.MethodBase TargetMethod() =>
+        AccessTools.Method(typeof(IntroCutscene), "OnDestroy") ??
+        AccessTools.Method(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin));
+
     [HarmonyPrefix] public static void Prefix() => ExecutionerChoice.Reset();
 }
 

@@ -55,7 +55,7 @@ namespace TownOfUs.Patches.DraftMode
             }
 
             var players = PlayerControl.AllPlayerControls.ToArray()
-                .Where(p => p != null && !p.Data.Disconnected && !SpectatorRole.TrackedSpectators.Contains(p.GetBestPlayerDenomination()))
+                .Where(p => p != null && p.Data != null && !p.Data.Disconnected && !SpectatorRole.TrackedSpectators.Contains(p.GetBestPlayerDenomination()))
                 .ToList();
 
             if (players.Count == 0)

@@ -19,9 +19,10 @@ public static class DraftRpcs
         sender != null && sender.OwnerId == AmongUsClient.Instance.HostId;
 
     [MethodRpc((uint)TownOfUsRpc.DraftSubmitPick)]
-    public static void RpcSubmitPick(PlayerControl sender, int index, int roleId)
+    public static void RpcSubmitPick(PlayerControl sender, int index, int roleId, int turn)
     {
         if (!AmongUsClient.Instance.AmHost || sender == null) return;
+        if (!DraftManager.IsDraftActive || turn != DraftManager.CurrentTurnNumber) return;
         if (index is < byte.MinValue or > byte.MaxValue || roleId is < ushort.MinValue or > ushort.MaxValue) return;
 
         DraftEngine.OnPick(sender.PlayerId, index, (ushort)roleId);
@@ -170,6 +171,9 @@ public sealed class DraftAnnounceTurnRpc(TouMarmo.TouMarmoPlugin plugin, uint id
     {
         if (data == null || innerNetObject == null || innerNetObject.OwnerId != AmongUsClient.Instance.HostId) return;
 
+        if (!DraftManager.IsDraftActive || data.TurnNumber < DraftManager.CurrentTurnNumber) return;
+        var slot = DraftManager.GetStateForSlot(data.Slot);
+        if (slot == null || slot.HasPicked || slot.PlayerId != data.PickerId) return;
         DraftManager.SetClientTurn(data.TurnNumber, data.Slot);
 
         var offeredList = data.RoleIds;
@@ -201,9 +205,8 @@ public sealed class DraftAnnounceTurnRpc(TouMarmo.TouMarmoPlugin plugin, uint id
             DraftScreenController.TargetPickerId = data.PickerId;
             DraftScreenController.Show(offeredList.ToArray());
         }
-        else
+        else if (DraftManager.GetStateForPlayer(localPlayerId)?.IsPickingNow != true)
         {
-
             DraftStatusOverlay.SetState(OverlayState.Waiting);
         }
     }
@@ -253,10 +256,10 @@ public sealed class DraftPickConfirmedRpc(TouMarmo.TouMarmoPlugin plugin, uint i
 
         DraftManager.ConfirmPick(data.Slot, data.RoleId);
 
-        if (data.Slot == DraftManager.GetSlotForPlayer(PlayerControl.LocalPlayer.PlayerId) && data.RoleId != 0)
+        if (PlayerControl.LocalPlayer && data.Slot == DraftManager.GetSlotForPlayer(PlayerControl.LocalPlayer.PlayerId))
         {
             DraftScreenController.Hide();
-            DraftScreenController.ShowFinalPickNotification(data.RoleId);
+            if (data.RoleId != 0) DraftScreenController.ShowFinalPickNotification(data.RoleId);
         }
     }
 }
@@ -296,7 +299,7 @@ public static class DraftNetworkHelper
         if (AmongUsClient.Instance.AmHost)
             DraftEngine.OnPick(id, index, roleId);
         else
-            DraftRpcs.RpcSubmitPick(PlayerControl.LocalPlayer, index, roleId);
+            DraftRpcs.RpcSubmitPick(PlayerControl.LocalPlayer, index, roleId, DraftManager.CurrentTurnNumber);
     }
 
     public static void SendTurnAnnouncement(int slot, byte playerId, List<ushort> roleIds, int turnNumber)

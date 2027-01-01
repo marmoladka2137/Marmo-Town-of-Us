@@ -18,7 +18,10 @@ internal static class Mira180PresentationAssets
 
     internal static LoadableAsset<AudioClip> Audio(string name, Func<LoadableAsset<AudioClip>> fallback) =>
         new ImportedAsset<AudioClip>(name,
-            () => new LoadableBundleAsset<AudioClip>(name, TouAssets.MainBundle).LoadAsset(), fallback);
+            () => TouAssets.UsesAndroidAssets && !TouAssets.MainBundle.Contains(name)
+                ? fallback().LoadAsset()
+                : new LoadableBundleAsset<AudioClip>(name, TouAssets.MainBundle).LoadAsset(),
+            fallback);
 
     private sealed class ImportedAsset<T>(string name, Func<T> load, Func<LoadableAsset<T>> fallback) : LoadableAsset<T>
         where T : UnityEngine.Object

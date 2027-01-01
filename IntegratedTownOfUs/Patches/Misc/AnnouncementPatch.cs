@@ -58,10 +58,10 @@ public static class ModNewsFetcher
 
     public static void CheckForNews()
     {
-        Error($"Running Mod News Fetcher...");
+        Info("Running Mod News Fetcher...");
         if ( /*Environment.Is64BitProcess || */TownOfUsPlugin.IsDevBuild)
         {
-            Error($"Loading News Locally, as this is a DEVELOPER BUILD");
+            Info("Loading bundled news.");
             LoadTouMiraModNewsFromResources();
             return;
         }

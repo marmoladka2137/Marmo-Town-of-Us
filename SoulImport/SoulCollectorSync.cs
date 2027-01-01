@@ -30,7 +30,7 @@ internal static class SoulCollectorSync
     {
         if (!host || !host.IsHost() || total < 0 || !TouMarmo.Modules.MarmoSession.GameActive) return;
         var player = TouMarmo.Modules.MarmoSession.Player(owner);
-        if (!player || player!.Data.Role is not SoulCollectorRole role || total < role.NumberOfSouls) return;
+        if (!player || player!.Data?.Role is not SoulCollectorRole role || total < role.NumberOfSouls) return;
         role.NumberOfSouls = total;
         if (victim < 0 || victim > byte.MaxValue || !collected.Add((byte)victim)) return;
         foreach (var soul in SoulCollectibleObject._collectableSouls.ToArray())
@@ -43,13 +43,13 @@ internal static class SoulCollectorSync
     {
         if (!host || !host.IsHost() || !TouMarmo.Modules.MarmoSession.GameActive) return;
         var player = TouMarmo.Modules.MarmoSession.Player(owner);
-        if (!player || player!.Data.Role is not SoulCollectorRole role) return;
+        if (!player || player!.Data?.Role is not SoulCollectorRole role) return;
         foreach (var id in targets.Distinct())
         {
             var target = TouMarmo.Modules.MarmoSession.Player(id);
-            if (!target || target == player) continue;
+            if (target is null || !target || target == player) continue;
             collected.Remove(id);
-            if (target!.TryGetModifier(out ReapedModifier existing))
+            if (target!.TryGetModifier(out ReapedModifier? existing))
             {
                 existing.OwnerId = owner;
                 existing.WasCollected = false;
@@ -65,7 +65,7 @@ internal static class SoulCollectorSync
         if (!host || !host.IsHost() || !TouMarmo.Modules.MarmoSession.GameActive ||
             total < 1) return;
         var player = TouMarmo.Modules.MarmoSession.Player(owner);
-        if (!player || player!.HasDied() || player.Data.Role is not SoulCollectorRole role) return;
+        if (player is null || !player || player.Data?.Role is not SoulCollectorRole role || player.HasDied()) return;
         role.NumberOfSouls = Math.Max(role.NumberOfSouls, total);
         foreach (var mark in ModifierUtils.GetActiveModifiers<ReapedModifier>().Where(x => x.OwnerId == owner).ToArray())
             mark.RemoveSelf();

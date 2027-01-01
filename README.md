@@ -95,7 +95,7 @@ Extract the ZIP into a separate copy of your compatible Among Us installation, n
 
 | MTOU release | Among Us target | Integrated Town of Us: Mira base | Platform | Verification |
 |---|---|---|---|---|
-| [1.2.0](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.2.0) | 2026.9.29 Steam build references | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam | MiraAPI 0.6.0; automated checks passed; live multiplayer with AleLuduMod pending |
+| [1.2.0](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.2.0) | 2026.9.29 (Steam) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam | MiraAPI 0.6.0; automated checks passed; live multiplayer pending |
 | [1.1.4 BETA-3](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-3) | 2026.12.1 (Steam) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam | Built with MiraAPI 0.6.0; automated checks passed; multiplayer verification pending |
 | [1.1.4 BETA-2](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-2) | 2026.12.1 (Steam) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam | Built with MiraAPI 0.6.2; automated checks passed; online lobby verification pending |
 | [1.1.4 BETA-1](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.4-beta-1) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; automated checks only; full multiplayer and Epic gameplay unverified |
@@ -103,6 +103,8 @@ Extract the ZIP into a separate copy of your compatible Among Us installation, n
 | [1.1.2](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.2) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; automated checks only; full multiplayer and Epic gameplay unverified |
 | [1.1.1](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.1) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; Epic gameplay and full multiplayer unverified |
 | [1.1.0 Beta](https://github.com/marmoladka2137/Marmo-Town-of-Us/releases/tag/v1.1.0-beta) | 2026.9.29 (19.0.0) | [1.7.9 Beta 1](https://github.com/AU-Avengers/TOU-Mira/releases/tag/1.7.9-beta1) | Windows x64 — Steam / Epic | Pinned target; Epic gameplay and full multiplayer unverified |
+| [1.2.1 All (experimental)](https://github.com/marmoladka2137/Marmo-Town-of-Us/pull/1) | 2026.9.29 (Android 7492 / Steam) | 1.7.9 Beta 1 | Android / Windows x64 | Android 14 phone: startup, 123 roles registered and hosting a Modded EU lobby; gameplay and PC crossplay pending |
+| [1.2.0 All (experimental)](https://github.com/marmoladka2137/Marmo-Town-of-Us/pull/1) | 2026.9.29 (Android 7492 / Steam) | 1.7.9 Beta 1 | Android / Windows x64 | Android 15 emulator startup reported by boratsc; mixed lobby, audio and gameplay pending |
 
 Only the exact game builds above are documented targets. Other Among Us builds and platforms are unverified; a newer version is not automatically compatible.
 

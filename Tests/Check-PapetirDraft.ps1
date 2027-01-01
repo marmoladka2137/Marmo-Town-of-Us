@@ -1,16 +1,16 @@
 param([string]$Root=(Join-Path $PSScriptRoot '..'))
 $ErrorActionPreference='Stop'
 $ledger=(Get-Content (Join-Path $Root 'Modules/Papetir/PaperLedger.cs') -Raw).Replace('namespace TouMarmo.Modules.Papetir;','namespace TouMarmo.Modules.Papetir {')+'}'
-$applier=(Get-Content (Join-Path $Root 'IntegratedTownOfUs/Modules/DraftMode/DraftApplier.cs') -Raw).Replace('using AmongUs.GameOptions;','')
+$applier=(Get-Content (Join-Path $Root 'IntegratedTownOfUs/Modules/DraftMode/DraftApplier.cs') -Raw).Replace('using AmongUs.GameOptions;','').Replace('namespace TownOfUs.Modules.DraftMode;','namespace TownOfUs.Modules.DraftMode {')+'}'
 $layout=Get-Content (Join-Path $Root 'Patches/ExpandedLobbyPatches.cs') -Raw
 $a=$layout.IndexOf('public static class ExpandedMeetingLayoutPatch');$b=$layout.IndexOf('// Once the palette',$a)
 $layout=$layout.Substring($a,$b-$a).Replace('[HarmonyPostfix,HarmonyPriority(Priority.Last)]','')
 $code=@'
 using System;using System.Linq;using System.Collections.Generic;using TouMarmo.Modules.Papetir;using TownOfUs.Modules.DraftMode;
-namespace TouMarmo.Modules.TrollLobby {public static class TrollRuntime{public static bool Host=>false; public static void Assign(PlayerControl p,RoleTypes r)=>throw new Exception();}}
+namespace TouMarmo.Modules.TrollLobby {public static class TrollRuntime{public static bool Host=>false; public static bool HasCommittedRole(int id)=>false; public static void Assign(PlayerControl p,RoleTypes r)=>throw new Exception();}}
 public enum RoleTypes{Crewmate=0,Impostor=1}
 public class AmongUsClient{public static AmongUsClient Instance=new();public bool AmHost=true;}
-public class PlayerControl{public byte Id;public bool OverrideRequested;public List<RoleTypes> Assigned=new();public void RpcSetRole(RoleTypes role,bool canOverrideRole=false){Assigned.Add(role);OverrideRequested=canOverrideRole;}}
+public class TestRole{public RoleTypes Role;} public class TestData{public TestRole Role=new();public bool Disconnected;} public class PlayerControl{public static implicit operator bool(PlayerControl p)=>p!=null;public int OwnerId;public TestData Data=new();public byte Id;public bool OverrideRequested;public List<RoleTypes> Assigned=new();public void RpcSetRole(RoleTypes role,bool canOverrideRole=false){Assigned.Add(role);OverrideRequested=canOverrideRole;}}
 public static class MiscUtils{public static Dictionary<byte,PlayerControl> Players=new();public static PlayerControl PlayerById(byte id)=>Players.GetValueOrDefault(id);public static void LogInfo(object level,string text){}}
 namespace Events{public static class TownOfUsEventHandlers{public enum LogLevel{Warning}}}
 public class DraftSlotState{public byte PlayerId;public int SlotNumber;public ushort ChosenRoleId;public bool HasPicked;public string ForcedRoleName;}
@@ -45,6 +45,6 @@ public static class Tests{
 Add-Type -TypeDefinition $code
 "PASS $([Tests]::Run()) production PaperLedger, draft assignment and 16/24-player meeting-layout checks with API doubles."
 $rpcs=Get-Content (Join-Path $Root 'IntegratedTownOfUs/Modules/DraftMode/DraftRPCS.cs') -Raw
-if($rpcs -notmatch 'turn != DraftManager.CurrentTurnNumber' -or $rpcs -notmatch '!innerNetObject.IsHost\(\)' -or $rpcs -notmatch 'data.TurnNumber < DraftManager.CurrentTurnNumber'){throw 'Stale/unauthorized draft packet protection missing'}
+if($rpcs -notmatch 'turn != DraftManager.CurrentTurnNumber' -or $rpcs -notmatch 'innerNetObject.OwnerId != AmongUsClient.Instance.HostId' -or $rpcs -notmatch 'data.TurnNumber < DraftManager.CurrentTurnNumber'){throw 'Stale/unauthorized draft packet protection missing'}
 if($rpcs -notmatch 'GetStateForPlayer\(localPlayerId\)\?\.IsPickingNow != true'){throw 'Concurrent picker must not be covered by waiting overlay'}
 'PASS draft RPC authority/turn/concurrent-picker guards. Not a live multiplayer or Unity test.'

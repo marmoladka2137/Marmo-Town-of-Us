@@ -176,13 +176,14 @@ public static class WesternRuntime
         if(hover){hover!.cosmetics.currentBodySprite.BodySprite.SetOutline(null);hover=null;}
         if(local&&Aiming(local)&&now>aimGrace&&Camera.main&&HudManager.Instance&&!TownOfUs.Patches.HudManagerPatches.IsAnyMenuOpen&&!Minigame.Instance&&!HudManager.Instance.Chat.IsOpenOrOpening)
         {
-            var mouse=(Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            var pressed = TouMarmo.Modules.ActionPointer.Pressed(out var pointer, TouchHitsHud);
+            var mouse=(Vector2)Camera.main.ScreenToWorldPoint(pointer);
             var target=PlayerControl.AllPlayerControls.ToArray().Where(p=>Visible(local,p))
                 .OrderBy(p=>Vector2.Distance(mouse,p.GetTruePosition())).FirstOrDefault();
-            if(target&&Vector2.Distance(mouse,target!.GetTruePosition())<.65f)
+            if((pressed || !TownOfUs.TownOfUsPlugin.IsAndroid) && target&&Vector2.Distance(mouse,target!.GetTruePosition())<.65f)
             {
                 hover=target;target.cosmetics.currentBodySprite.BodySprite.SetOutline(TownOfUs.TownOfUsColors.Impostor);
-                if(Input.GetMouseButtonDown(0))RpcShoot(local,target.PlayerId);
+                if(pressed)RpcShoot(local,target.PlayerId);
             }
         }
         foreach(var pair in bombs.ToArray())
@@ -202,6 +203,51 @@ public static class WesternRuntime
             }
         }
     }
+    private static bool TouchHitsHud(Vector3 screenPosition)
+    {
+        var hud = HudManager.Instance;
+        if (!hud || !hud.UICamera)
+            return true;
+
+        var camera = hud.UICamera;
+        bool Hit(Collider2D collider)
+        {
+            if (!collider || !collider.enabled || !collider.gameObject.activeInHierarchy)
+                return false;
+
+            var depth = camera.WorldToScreenPoint(collider.transform.position).z;
+            return collider.OverlapPoint(camera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, depth)));
+        }
+
+        if (Hit(hud.LeftStickDeadZone) || Hit(hud.RightStickDeadZone))
+            return true;
+
+        foreach (var joystick in hud.GetComponentsInChildren<VirtualJoystick>())
+        {
+            if (Hit(joystick.Outer))
+                return true;
+        }
+
+        foreach (var button in hud.GetComponentsInChildren<PassiveButton>())
+        {
+            // ClickMask clips the button hitboxes and is not itself a button.
+            if (button.ClickMask && !Hit(button.ClickMask))
+                continue;
+
+            var colliders = button.Colliders;
+            if (colliders == null)
+                continue;
+
+            foreach (var collider in colliders)
+            {
+                if (Hit(collider))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     private static float Volume(PlayerControl owner)
     {
         var local=PlayerControl.LocalPlayer;

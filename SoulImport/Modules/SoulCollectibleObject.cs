@@ -71,7 +71,7 @@ public abstract class SoulCollectibleObject : MonoBehaviour
 	public virtual void Collect()
 	{
 		WasCollected = true;
-		if (Player.TryGetModifier(out ReapedModifier modifier, (Func<ReapedModifier, bool>?)null))
+		if (Player.TryGetModifier(out ReapedModifier? modifier, (Func<ReapedModifier, bool>?)null))
 		{
 			modifier.WasCollected = true;
 		}
@@ -81,7 +81,7 @@ public abstract class SoulCollectibleObject : MonoBehaviour
 	{
 		Player = victim;
         WasCollected = SoulCollectorSync.Collected(victim.PlayerId);
-		if (victim.TryGetModifier(out ReapedModifier modifier, (Func<ReapedModifier, bool>?)null))
+		if (victim.TryGetModifier(out ReapedModifier? modifier, (Func<ReapedModifier, bool>?)null))
 		{
 			WasCollected |= modifier.WasCollected;
 		}

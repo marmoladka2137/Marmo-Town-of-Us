@@ -195,7 +195,6 @@
   <string name="TermsPageCount">Section [so]/[st] | Page [po]/[pt]</string>
   <string name="Amount">Amount</string>
   <string name="Chance">Chance</string>
-  <string name="Options">Options</string>
   <string name="PlayerHasNoModifiers">No Modifiers</string>
   <!-- Settings Wiki -->
     <string name="WikiSettingsAmongUsGameSettingsTitle">Among Us Game Settings</string>
@@ -510,7 +509,6 @@ You may disable this message through your option menu.</string>
   <string name="DiedToGlitch">Bugged</string>
   <string name="DiedToJuggernaut">Destroyed</string>
   <string name="DiedToPestilence">Obliterated</string>
-  <string name="DiedToSoulCollector">Reaped</string>
   <string name="DiedToMedusa">Stoned</string>
   <string name="DiedToVampire">Bit</string>
   <string name="DiedToWerewolf">Rampaged</string>
@@ -1360,8 +1358,6 @@ Killed [time]s ago.</string>
     <string name="TownOfUsMira.Role.Prosecutor.ShameNotificationSelfPrivate">You have prosecuted a Crewmate. You may no longer prosecute.</string>
   <string name="TownOfUsMira.Role.Prosecutor.WikiDescription">Force an ejection with extra votes and see who voted for whom.</string>
   <string name="TownOfUsMira.Role.ProsecutorProsecute">Prosecute</string>
-    <string name="Enabled">Enabled</string>
-    <string name="Disabled">Disabled</string>
   <string name="TownOfUsMira.Role.ProsecutorProsecuteWiki">Prosecute (Meeting)</string>
   <string name="TownOfUsMira.Role.ProsecutorProsecute.WikiDescription">Exile any player of your choosing, throwing five votes on them and ignoring all other votes.</string>
   <!-- Prosecutor Options -->
@@ -2483,7 +2479,6 @@ You will slow down players around you in a radius, as well as being fast and hid
   <string name="TouOptionPlaguebearerPestilenceCanVent">Pestilence Can Vent</string>
   <!-- Medusa -->
     <!-- Medusa Wiki / Abilities -->
-    <string name="TownOfUsMira.Role.SoulCollector">Soul Collector</string>
   <string name="TownOfUsMira.Role.Medusa">Medusa</string>
   <string name="TownOfUsMira.Role.Medusa.IntroBlurb">Petrify the Crewmates into stone.</string>
   <string name="TownOfUsMira.Role.Medusa.TabDescription">Petrify attackers and hide their bodies as statues.</string>
@@ -3506,8 +3501,6 @@ This change is permanent.</string>
   <string name="TownOfUsMira.Achievement.RiggedVotes.Description">Get knighted as a revealed Mayor.</string>
   <string name="TownOfUsMira.Achievement.CrewmatesUnite.Name">Crewmates Unite</string>
   <string name="TownOfUsMira.Achievement.CrewmatesUnite.Description">Only campaign Crewmates, and then reveal.</string>
-  <string name="TownOfUsMira.Achievement.DeathByDemocracy.Name">Death by Democracy</string>
-  <string name="TownOfUsMira.Achievement.DeathByDemocracy.Description">Reveal in a 1v1.</string>
   <string name="TownOfUsMira.Achievement.EternalDarkness.Name">Eternal Darkness</string>
   <string name="TownOfUsMira.Achievement.EternalDarkness.Description">Kill three blinded players in the same game.</string>
   <string name="TownOfUsMira.Achievement.BlindFoEva.Name">Blind Fo'Eva</string>
@@ -4005,10 +3998,5 @@ No one can interact with you.</string>
   <string name="TouOptionComposterSeesTrapMarkers">Composter Sees Trap Markers</string>
   <string name="TouOptionComposterTrapsWorkAfterDeath">Traps Work After Composter Dies</string>
   <string name="DiedToComposterTrap">Composted</string>
-  <string name="TownOfUsMira.Role.Cowboy">Cowboy</string>
-  <string name="TownOfUsMira.Role.Cowboy.IntroBlurb">Shoot players within your field of vision before time runs out.</string>
-  <string name="TownOfUsMira.Role.Cowboy.MedDescription">Shoot players within your field of vision before time runs out.</string>
-  <string name="TownOfUsMira.Role.Cowboy.TabDescription">Shoot players within your field of vision before time runs out.</string>
-  <string name="TownOfUsMira.Role.Cowboy.WikiDescription">Shoot players within your field of vision before time runs out.</string>
 </resources>
 

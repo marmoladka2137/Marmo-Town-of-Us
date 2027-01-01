@@ -38,6 +38,7 @@ public sealed class SoulCollectorCollectButton : TownOfUsRoleButton<SoulCollecto
 	public override void CreateButton(Transform parent)
 	{
 		base.CreateButton(parent);
+		if (base.Button is null || !base.Button || !base.Button.usesRemainingSprite) return;
 		base.Button.usesRemainingSprite.sprite = (LegacyAssets.IsLegacy ? TouAssets.BlankSprite : TouAssets.AbilityCounterBodySprite);
 	}
 

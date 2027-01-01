@@ -199,6 +199,7 @@ public sealed class PuppeteerRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOf
         Coroutines.Start(role.CoFinishControl(target));
     }
 
+    [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
     public IEnumerator CoFinishControl(PlayerControl target)
     {
         var puppeteer = Player;

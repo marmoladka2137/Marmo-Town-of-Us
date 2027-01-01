@@ -41,3 +41,12 @@ The **Compatibility documentation** workflow checks README generation, the curre
 The 1.1.2 Release DLL was built as assembly/file version **1.1.2.0**, with plugin/display version **1.1.2**. The unchanged integrated Mira base remains `1.7.9-integrated`, upstream commit `b56f24a0e5fed86ce7decddf227e292672ebd857` (1.7.9 Beta 1). The retained installation validation targets Among Us `2026.9.29` (19.0.0). The local reference GameAssembly SHA-256 was checked again and matches `615A95C9E09B6FFD45570883CB8459311C2B457533A38B37ED1704D6205AEDF9`.
 
 The bundled MiraAPI, Reactor and CorsacCosmetics DLLs were byte-compared with the build references. The compatibility record's source commit identifies the code/compilation inputs; the final tag may add publication metadata only. The separate source ZIP is generated from that final tag tree. No newer game compatibility is inferred. Live multiplayer and Epic end-to-end testing were not performed for this release.
+
+## Experimental Android support for 1.2.0
+
+[boratsc's PR #1](https://github.com/marmoladka2137/Marmo-Town-of-Us/pull/1)
+(commits d3a7d62 and 40d0f7d) reports startup to the privacy screen on an Android 15
+emulator with ARM64 translation, Among Us 2026.9.29 (7492), SUSModder Fusion /
+FusionCore, BepInEx IL2CPP, Reactor 2.5.1, MiraAPI 0.6.0 and CorsacCosmetics 4.0.0.
+The hash in the 1.2.0 release record identifies the Windows reference only.
+The public Windows ZIP predates this work. See [build and test instructions](../BUILDING.md#shared-windows-and-android-build).

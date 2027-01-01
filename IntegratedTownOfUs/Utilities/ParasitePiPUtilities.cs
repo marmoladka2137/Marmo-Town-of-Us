@@ -322,7 +322,7 @@ public static class ParasitePiPUtilities
                 return true;
             }
 
-            if (_isCurrentlyDragging && (Input.GetMouseButton(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Moved || Input.GetTouch(0).phase == TouchPhase.Stationary)))
+            if (_isCurrentlyDragging && !inputUp && (Input.GetMouseButton(0) || Input.touchCount > 0))
             {
                 overlayRoot.transform.position = new Vector3(worldPos.x, worldPos.y, z);
                 _manualPosition = currentInputPos;

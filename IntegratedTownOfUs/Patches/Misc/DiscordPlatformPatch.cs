@@ -7,6 +7,9 @@ namespace TownOfUs.Patches.Misc;
 [HarmonyPatch(typeof(DiscordManager), "Start")]
 public static class DiscordPlatformPatch
 {
+    [HarmonyPrepare]
+    public static bool Prepare() => !TownOfUsPlugin.IsAndroid && AccessTools.Method(typeof(DiscordManager), "Start") != null;
+
     [HarmonyPrefix]
     public static void Prefix() =>
         BepInEx.Logging.Logger.CreateLogSource("MTOU.Discord").LogInfo($"Native Among Us SDK initialization (application {DiscordManager.ClientId}).");

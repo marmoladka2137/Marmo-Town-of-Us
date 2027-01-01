@@ -753,6 +753,12 @@ namespace TownOfUs.Modules.DraftMode
         private void Update()
         {
             if (_currentState == OverlayState.Hidden) return;
+            if (!AmongUsClient.Instance || AmongUsClient.Instance.GameState != InnerNet.InnerNetClient.GameStates.Joined)
+            {
+                SetState(OverlayState.Hidden);
+                return;
+            }
+            if (!PlayerControl.LocalPlayer || !HudManager.Instance) return;
 
             float dt = Time.deltaTime;
 

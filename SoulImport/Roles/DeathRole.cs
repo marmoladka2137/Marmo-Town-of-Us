@@ -196,7 +196,7 @@ public sealed class DeathRole : NeutralRole, ITownOfUsRole, ICustomRole, IOption
 		{
 			return false;
 		}
-		Console console = usable.TryCast<Console>();
+		var console = usable.TryCast<Console>();
 		return console == null || console.AllowImpostor;
 	}
 }
