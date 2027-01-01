@@ -125,7 +125,7 @@ public static class AbilityVisualSizes
         var diameter=report && report!.sprite ? Mathf.Max(
             report.sprite.bounds.size.x*Mathf.Abs(report.transform.lossyScale.x),
             report.sprite.bounds.size.y*Mathf.Abs(report.transform.lossyScale.y)) : MiraAbilityDiameter;
-        if(!MeetingHud.Instance&&report&&hud.ReportButton.buttonLabelText)
+        if(!MeetingHud.Instance&&report is not null&&report&&hud.ReportButton.buttonLabelText)
         {
             var graphicOffset=report.transform.position-hud.ReportButton.transform.position;
             var labelOffset=hud.ReportButton.buttonLabelText.transform.position-hud.ReportButton.transform.position;

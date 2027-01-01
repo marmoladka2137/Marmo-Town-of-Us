@@ -90,7 +90,7 @@ public static class ExorcistRuntime
 
         var pick = qualifying[UnityEngine.Random.Range(0, qualifying.Count)];
         var killerPc = GameData.Instance?.GetPlayerById(pick.KillerId)?.Object;
-        if (!killerPc || killerPc.Data?.Role == null) return false;
+        if (killerPc is null || !killerPc || killerPc.Data?.Role == null) return false;
 
         var killerName = killerPc.Data!.PlayerName ?? "Unknown";
         var role = killerPc.GetRoleWhenAlive();
@@ -198,7 +198,7 @@ public static class ExorcistRuntime
         if (Time.time < For(playerControl).DragReadyAt) return;
         var body = Helpers.GetBodyById(bodyId);
         if (Carriers.TryGetValue(bodyId, out var ownerId) && !MarmoSession.Alive(MarmoSession.Player(ownerId))) Carriers.Remove(bodyId);
-        if (!body || body.Reported || Carriers.ContainsKey(bodyId) || playerControl.HasModifier<ExorcistDragModifier>() ||
+        if (body is null || !body || body.Reported || Carriers.ContainsKey(bodyId) || playerControl.HasModifier<ExorcistDragModifier>() ||
             Vector2.Distance(playerControl.GetTruePosition(), body.TruePosition) > playerControl.MaxReportDistance / 4f + .15f ||
             PhysicsHelpers.AnythingBetween(playerControl.Collider, playerControl.Collider.bounds.center, body.TruePosition, Constants.ShipAndAllObjectsMask, false)) return;
         RpcStartDrag(playerControl, bodyId);
@@ -227,7 +227,7 @@ public static class ExorcistRuntime
         Carriers.Remove(bodyId);
         For(playerControl).DragReadyAt = Time.time + CustomButtonSingleton<ExorcistDragDropButton>.Instance.Cooldown;
         var body = Helpers.GetBodyById(bodyId);
-        if (body) body.transform.position = new Vector3(position.x, position.y, position.y / 1000f);
+        if (body is not null && body) body.transform.position = new Vector3(position.x, position.y, position.y / 1000f);
         if (playerControl.TryGetModifier<ExorcistDragModifier>(out var drag)) playerControl.RemoveModifier(drag);
         if (playerControl.AmOwner)
         {

@@ -28,26 +28,35 @@ def records():
         assert re.fullmatch(r'\d{4}\.\d{1,2}\.\d{1,2}', row['among_us']), 'Provide the exact game build'
         for text in [row['version'], row['store_version'], row['platforms'], row['verification'], row['upstream']['version']]:
             assert text and not any(c in text for c in ['|', '\n', '\r']), 'Invalid table field'
-    return rows
+    return rows, data.get('experimental', [])
 
 
-def render(rows):
+def render(rows, experimental):
     lines = [START, '## Compatibility', '',
              '| MTOU release | Among Us target | Integrated Town of Us: Mira base | Platform | Verification |',
              '|---|---|---|---|---|']
     for r in rows:
         lines.append(f"| [{r['version']}](https://github.com/{REPO}/releases/tag/{r['tag']}) | {r['among_us']} ({r['store_version']}) | [{r['upstream']['version']}](https://github.com/AU-Avengers/TOU-Mira/releases/tag/{r['upstream']['tag']}) | {r['platforms']} | {r['verification']} |")
+    # Experimental builds are not published tags and must not imply support in the Steam ZIP.
+    for build in experimental:
+        base = next(r for r in rows if r['tag'] == build['base_tag'])
+        assert isinstance(build['pr'], int) and build['pr'] > 0
+        lines.append(f"| [{build['version']}](https://github.com/{REPO}/pull/{build['pr']}) | {build['target']} | {base['upstream']['version']} | {build['platforms']} | {build['verification']} |")
     lines += ['', 'Only the exact game builds above are documented targets. Other Among Us builds and platforms are unverified; a newer version is not automatically compatible.', '',
               'ToU Mira is **integrated into MTOU**, not an additional plugin or a guarantee that separate ToU Mira clients can join. Do not install `TownOfUsMira.dll` alongside MTOU. Every player needs the same MTOU build.', '',
               '[Evidence and release maintenance](docs/COMPATIBILITY.md).', END]
     return '\n'.join(lines)
 
 
-def check_source(rows):
+def check_source(rows, experimental):
     project = (ROOT / 'TOU-Marmo.csproj').read_text(encoding='utf-8-sig')
     revision = re.search(r'<AssemblyVersion>([^<]+)</AssemblyVersion>', project).group(1)
     matches = [r for r in rows if r['assembly_revision'] == revision]
-    assert len(matches) == 1, f'Add compatibility evidence for current mod assembly {revision}'
+    candidates = [b for b in experimental if b.get('assembly_revision') == revision]
+    assert len(matches) + len(candidates) == 1, f'Add compatibility evidence for current mod assembly {revision}'
+    if candidates:
+        matches = [r for r in rows if r['tag'] == candidates[0]['base_tag']]
+        assert len(matches) == 1, 'Experimental build needs a documented base release'
     row = matches[0]
     plugin = (ROOT / 'IntegratedTownOfUs/TownOfUsPlugin.cs').read_text(encoding='utf-8-sig')
     assert f'const string Version = "{row["upstream"]["integrated_version"]}"' in plugin, 'Integrated Mira version changed; review compatibility'
@@ -84,16 +93,16 @@ def main():
     parser.add_argument('--verify-published', action='store_true')
     parser.add_argument('--release-tag', help='Require a record for this mod release before publishing')
     args = parser.parse_args()
-    rows = records()
+    rows, experimental = records()
     if args.release_tag and MOD_TAG.fullmatch(args.release_tag):
         assert args.release_tag in {r['tag'] for r in rows}, 'New mod release needs compatibility evidence first'
-    check_source(rows)
+    check_source(rows, experimental)
     path = ROOT / 'README.md'
     readme = path.read_text(encoding='utf-8')
     assert readme.count(START) == readme.count(END) == 1, 'README compatibility markers missing/duplicated'
     before, rest = readme.split(START, 1)
     _, after = rest.split(END, 1)
-    expected = before + render(rows) + after
+    expected = before + render(rows, experimental) + after
     if args.write:
         path.write_text(expected, encoding='utf-8')
     else:

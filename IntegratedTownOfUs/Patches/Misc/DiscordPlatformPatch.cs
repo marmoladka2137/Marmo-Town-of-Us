@@ -8,7 +8,7 @@ namespace TownOfUs.Patches.Misc;
 public static class DiscordPlatformPatch
 {
     [HarmonyPrepare]
-    public static bool Prepare() => !OperatingSystem.IsAndroid() && AccessTools.Method(typeof(DiscordManager), "Start") != null;
+    public static bool Prepare() => !TownOfUsPlugin.IsAndroid && AccessTools.Method(typeof(DiscordManager), "Start") != null;
 
     [HarmonyPrefix]
     public static void Prefix() =>

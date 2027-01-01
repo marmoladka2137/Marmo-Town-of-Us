@@ -17,7 +17,7 @@ public class PlayerControl:Obj {public static List<PlayerControl> AllPlayerContr
 public class AmongUsClient:Obj {public static AmongUsClient Instance=new();public bool AmHost=true;}
 public static class SimpEvents {static void RefreshCooldown(PlayerControl p){}static void Notify(string s){}
 '@
-$code+=(Extract 'public static void AssignMissingTargets()')+(Extract 'public static void RpcAssign(')+'}'
+$code+=(Extract 'public static void AssignMissingTargets(')+(Extract 'public static void RpcAssign(')+'}'
 $code+=@'
 public static class Tests {static int n;static void Check(bool v,string name){n++;if(!v)throw new Exception(name);}public static int Run(){
  var owner=new PlayerControl{PlayerId=1,Mod=new(),Data=new Data{Role=new Role{Imp=true}}};PlayerControl.AllPlayerControls.Add(owner);

@@ -279,10 +279,11 @@ public static class ModCompatibility
         harmony.Patch(detConstruct, new HarmonyMethod(AccessTools.Method(compatType, nameof(AdjustRoleBehaviour))));
     }
 #pragma warning restore S3011
-    public static string StarlightPath => Environment.GetEnvironmentVariable("STAR_DATA_PATH")!;
+    public static string StarlightPath => Environment.GetEnvironmentVariable("STAR_DATA_PATH") is { } path && !string.IsNullOrWhiteSpace(path)
+        ? path : Paths.GameRootPath;
 
     public static string BasePath { get; } = Path.Combine(
-        OperatingSystem.IsAndroid() ? StarlightPath : Paths.GameRootPath,
+        TownOfUsPlugin.IsAndroid ? StarlightPath : Paths.GameRootPath,
         "CorsacCosmetics"
     );
 
@@ -676,7 +677,7 @@ public static string SelectedRoleName;
 
         var validType = SubInjectedTypes.TryGetValue(typeName, out var type);
 
-        return validType
+        return validType && type != null
             ? obj.AddComponent(Il2CppType.From(type)).TryCast<MonoBehaviour>()!
             : obj.AddComponent<MissingBehaviour>();
     }

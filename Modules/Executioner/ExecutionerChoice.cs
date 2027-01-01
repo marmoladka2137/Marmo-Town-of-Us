@@ -123,6 +123,7 @@ public static class ExecutionerChoice
                 Log.LogInfo($"Executioner {player.Data?.PlayerName} received new target {(target && target.Data!=null ? target.Data.PlayerName : "<null>")}.");
             }
             TownOfUs.Utilities.TouRoleUtils.ClearTaskHeader(player);
+            if (!player || player.Data?.Role == null) return;
             player.Data.Role.SpawnTaskHeader(player);
             if (player.AmOwner && HudManager.Instance && player.Data?.Role != null)
                 HudManager.Instance.SetHudActive(player,player.Data.Role,true);

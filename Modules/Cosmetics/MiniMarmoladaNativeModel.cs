@@ -299,7 +299,8 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
             }
         }
         var source = owner.MyPhysics ? owner.MyPhysics.Animations : null;
-        var sourceAnimatorReady = source && source!.group != null && source.group.SpriteAnimator;
+        var sourceAnimator = source ? source!.group?.SpriteAnimator : null;
+        bool sourceAnimatorReady = sourceAnimator;
         var ownerSkin = owner.cosmetics ? owner.cosmetics.skin : null;
         var ownerSkinAnimator = ownerSkin && ownerSkin!.IsLoaded && ownerSkin.data ? ownerSkin.animator : null;
         var ownerSkinClip = ownerSkinAnimator ? ownerSkinAnimator!.GetCurrentAnimation() : null;
@@ -323,7 +324,7 @@ public sealed class MiniMarmoladaNativeModel : IDisposable
             ? (walk ? (flip && skin.RunLeftAnim ? skin.RunLeftAnim : skin.RunAnim)
                     : (flip && skin.IdleLeftAnim ? skin.IdleLeftAnim : skin.IdleAnim))
             : null;
-        var sourcePhase = sourceAnimatorReady ? source!.group.SpriteAnimator.GetNormalisedTime() : 0f;
+        var sourcePhase = sourceAnimatorReady ? sourceAnimator!.GetNormalisedTime() : 0f;
         // A visible outfit gives a reliable advancing phase even if the body is culled.
         if (outfitRunning)
         {

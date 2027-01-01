@@ -143,7 +143,10 @@ public sealed class PlaguebearerRole(IntPtr cppPtr)
     public void ClearNonCurrentInfections()
     {
         // If these aren't cleared, then the plaguebearer will be unable to transform properly.
-        var badInfections = ModifierUtils.GetActiveModifiers<PlaguebearerInfectedModifier>().Where(x => x.PlagueBearerId != Player.PlayerId).ToList();
+        if (!Player) return;
+        var badInfections = new List<PlaguebearerInfectedModifier>();
+        foreach (var infection in ModifierUtils.GetActiveModifiers<PlaguebearerInfectedModifier>())
+            if (infection.PlagueBearerId != Player.PlayerId) badInfections.Add(infection);
 
         if (badInfections.Count == 0)
         {
@@ -152,7 +155,7 @@ public sealed class PlaguebearerRole(IntPtr cppPtr)
 
         foreach (var plague in badInfections)
         {
-            plague.Player.RemoveModifier(plague);
+            if (plague.Player) plague.Player.RemoveModifier(plague);
         }
     }
 

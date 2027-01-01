@@ -32,6 +32,7 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
     private GameObject parasiteBorderObj;
     private SpriteRenderer parasiteBorderRenderer;
     private bool _pipDragging;
+    private int? _pipDragFingerId;
     private bool _pipManualMovedThisSession;
     private Vector2 _pipDragOffsetViewport;
     private bool _pipSnapping;
@@ -290,6 +291,7 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
         _pipSettingsDirty = true;
         _pipSnapping = false;
         _pipDragging = false;
+        _pipDragFingerId = null;
         if (resetManualThisSession)
         {
             _pipManualMovedThisSession = false;
@@ -484,32 +486,56 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
             return;
         }
 
-        Vector2 screenPos;
-
-
-        bool down;
-        bool held;
-        bool up;
-        if (Input.touchCount > 0)
+        Vector2 screenPos = Input.mousePosition;
+        bool held = false;
+        bool up = false;
+        if (_pipDragFingerId is int fingerId)
         {
-            var touch = Input.GetTouch(0);
-            screenPos = touch.position;
-            down = touch.phase == TouchPhase.Began;
-            held = touch.phase is TouchPhase.Moved or TouchPhase.Stationary;
-            up = touch.phase is TouchPhase.Ended or TouchPhase.Canceled;
+            // A touch can disappear without Ended, for example when the app loses focus.
+            up = true;
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var touch = Input.GetTouch(i);
+                if (touch.fingerId != fingerId)
+                    continue;
+
+                screenPos = touch.position;
+                up = touch.phase is TouchPhase.Ended or TouchPhase.Canceled;
+                held = !up;
+                break;
+            }
         }
-        else
+        else if (_pipDragging)
         {
-            down = Input.GetMouseButtonDown(0);
             held = Input.GetMouseButton(0);
-            up = Input.GetMouseButtonUp(0);
-            screenPos = Input.mousePosition;
+            up = !held;
+        }
+        else if (Input.touchCount > 0)
+        {
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var touch = Input.GetTouch(i);
+                if (touch.phase != TouchPhase.Began || !HitsPreview(touch.position))
+                    continue;
+
+                _pipDragFingerId = touch.fingerId;
+                BeginDrag(touch.position);
+                break;
+            }
+        }
+        else if (Input.GetMouseButtonDown(0) && HitsPreview(screenPos))
+        {
+            BeginDrag(screenPos);
         }
 
-        var world = Camera.main.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, Camera.main.nearClipPlane));
-        var hit = col.OverlapPoint(new Vector2(world.x, world.y));
+        bool HitsPreview(Vector2 position)
+        {
+            var camera = Camera.main;
+            var depth = camera.WorldToScreenPoint(col.transform.position).z;
+            return col.OverlapPoint(camera.ScreenToWorldPoint(new Vector3(position.x, position.y, depth)));
+        }
 
-        if (down && hit)
+        void BeginDrag(Vector2 position)
         {
             _pipDragging = true;
             _pipSnapping = false;
@@ -517,7 +543,7 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
 
             var rect = parasiteCam.rect;
             var rectCenter = new Vector2(rect.x + rect.width * 0.5f, rect.y + rect.height * 0.5f);
-            var pointerViewport = new Vector2(screenPos.x / Screen.width, screenPos.y / Screen.height);
+            var pointerViewport = new Vector2(position.x / Screen.width, position.y / Screen.height);
             _pipDragOffsetViewport = rectCenter - pointerViewport;
         }
 
@@ -535,6 +561,7 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
         if (_pipDragging && up)
         {
             _pipDragging = false;
+            _pipDragFingerId = null;
             StartSnapToNearestAnchor();
         }
     }
@@ -620,6 +647,7 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
         _overtakeKillLockoutUntil = 0f;
         _killPendingFromTimer = false;
         _pipDragging = false;
+        _pipDragFingerId = null;
         _pipSnapping = false;
         _pipManualMovedThisSession = false;
         _pipSettingsDirty = true;
@@ -688,6 +716,7 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
         Coroutines.Start(role.CoFinishControl(target));
     }
 
+    [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
     public IEnumerator CoFinishControl(PlayerControl target)
     {
         var parasite = Player;

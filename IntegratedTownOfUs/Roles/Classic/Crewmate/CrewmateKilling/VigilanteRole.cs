@@ -234,14 +234,17 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
 
     public bool IsExempt(PlayerVoteArea voteArea)
     {
-        return voteArea?.PlayerId == Player.PlayerId || Player.Data.IsDead || voteArea!.AmDead ||
-               AllianceCombatRuntime.Blocked(Player,voteArea.GetPlayer()) ||
-               voteArea.GetPlayer()?.HasModifier<JailedModifier>() == true ||
-               (voteArea.GetPlayer()?.Data.Role is MayorRole mayor && mayor.Revealed) ||
-               (voteArea.GetPlayer()?.Data.Role is TouMarmo.Roles.DoctorRole && TouMarmo.Modules.Doctor.DoctorRuntime.For(voteArea.GetPlayer()).Revealed) ||
-               voteArea.GetPlayer()?.IsRevealed() == true ||
-               voteArea.GetPlayer()?.IsImpostorAligned() == true && Player.IsImpostorAligned() && !OptionGroupSingleton<GeneralOptions>.Instance.FFAImpostorMode ||
-               (Player.IsLover() && voteArea.GetPlayer()?.IsLover() == true);
+        if (!voteArea || !Player || !Player.Data) return true;
+        var target = voteArea.GetPlayer();
+        if (target is null || !target || !target.Data) return true;
+        return voteArea.PlayerId == Player.PlayerId || Player.Data.IsDead || voteArea.AmDead ||
+               AllianceCombatRuntime.Blocked(Player,target) ||
+               target.HasModifier<JailedModifier>() == true ||
+               (target.Data.Role is MayorRole mayor && mayor.Revealed) ||
+               (target.Data.Role is TouMarmo.Roles.DoctorRole && TouMarmo.Modules.Doctor.DoctorRuntime.For(target).Revealed) ||
+               target.IsRevealed() == true ||
+               target.IsImpostorAligned() == true && Player.IsImpostorAligned() && !OptionGroupSingleton<GeneralOptions>.Instance.FFAImpostorMode ||
+               (Player.IsLover() && target.IsLover() == true);
     }
 
     public void OnBallisticShieldBlock()

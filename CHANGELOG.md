@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.1
+
+### Polski
+
+- Dodano eksperymentalną kompilację All do testów Androida przez Fusion i wspólnej gry z PC. Zmiany bazują na PR #1 od boratsc.
+- Poprawiono obsługę dotyku Parasite i Cowboya oraz synchronizację wyborów w Drafcie.
+
+### English
+
+- Added an experimental All build for Android testing through Fusion and PC crossplay. Based on PR #1 by boratsc.
+- Fixed touch input for Parasite and Cowboy, and improved draft pick synchronization.
+
 ## 1.2.0
 
 ### Polski

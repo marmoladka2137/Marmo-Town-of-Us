@@ -78,11 +78,11 @@ public sealed class SoulCollectorRole : NeutralRole, ITownOfUsRole, ICustomRole,
 
 	public GameObject PlayerScythe { get; set; }
 
-	public Animator PlayerScytheAnimator { get; set; }
+	public Animator? PlayerScytheAnimator { get; set; }
 
 	public GameObject PlayerLantern { get; set; }
 
-	public Animator PlayerLanternAnimator { get; set; }
+	public Animator? PlayerLanternAnimator { get; set; }
 
 	public bool ShowOutfit { get; set; }
 
@@ -151,6 +151,7 @@ public sealed class SoulCollectorRole : NeutralRole, ITownOfUsRole, ICustomRole,
         Coroutines.Start(CoTransform());
 	}
 
+	[Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
 	public IEnumerator CoTransform()
 	{
 		if (!MeetingHud.Instance)
@@ -198,7 +199,7 @@ public sealed class SoulCollectorRole : NeutralRole, ITownOfUsRole, ICustomRole,
 		{
 			return false;
 		}
-		Console console = usable.TryCast<Console>();
+		var console = usable.TryCast<Console>();
 		return console == null || console.AllowImpostor;
 	}
 
@@ -222,7 +223,7 @@ public sealed class SoulCollectorRole : NeutralRole, ITownOfUsRole, ICustomRole,
 
 	public void PlayReapAnimation()
 	{
-		if ((bool)PlayerScythe && (bool)PlayerScytheAnimator)
+		if (PlayerScythe && PlayerScytheAnimator != null)
 		{
 			PlayerScytheAnimator.SetTrigger("PlayAnimation");
 		}
@@ -230,7 +231,7 @@ public sealed class SoulCollectorRole : NeutralRole, ITownOfUsRole, ICustomRole,
 
 	public void PlayCollectAnimation()
 	{
-		if ((bool)PlayerLantern && (bool)PlayerLanternAnimator)
+		if (PlayerLantern && PlayerLanternAnimator != null)
 		{
 			PlayerLanternAnimator.SetTrigger("PlayAnimation");
 		}
@@ -261,8 +262,8 @@ public sealed class SoulCollectorRole : NeutralRole, ITownOfUsRole, ICustomRole,
 			DestroyableSingleton<HudManager>.Instance.ImpostorVentButton.buttonLabelText.SetOutlineColor(TownOfUsColors.SoulCollector);
 		}
 		GeneralOptions instance = OptionGroupSingleton<GeneralOptions>.Instance;
-		DeadBody deadBody = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault((DeadBody x) => x.ParentId == PlayerControl.LocalPlayer.PlayerId && !DestroyableSingleton<TutorialManager>.InstanceExists);
-		FakePlayer fakePlayer = FakePlayer.FakePlayers.FirstOrDefault((FakePlayer x) => x.PlayerId == PlayerControl.LocalPlayer.PlayerId && !DestroyableSingleton<TutorialManager>.InstanceExists);
+		var deadBody = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault((DeadBody x) => x.ParentId == PlayerControl.LocalPlayer.PlayerId && !DestroyableSingleton<TutorialManager>.InstanceExists);
+		var fakePlayer = FakePlayer.FakePlayers.FirstOrDefault((FakePlayer x) => x.PlayerId == PlayerControl.LocalPlayer.PlayerId && !DestroyableSingleton<TutorialManager>.InstanceExists);
 		ShowOutfit = base.Player.AmOwner || (PlayerControl.LocalPlayer.HasDied() && instance.TheDeadKnow && !deadBody && !(fakePlayer?.body));
 		PlayerScythe = AnimStore.SpawnAnimBody(base.Player, SoulImportAssets.SoulCollectorReap.LoadAsset(), shouldOffset: false, 0f, -0.3f, 0.1f);
 		PlayerScytheAnimator = PlayerScythe.GetComponent<Animator>();

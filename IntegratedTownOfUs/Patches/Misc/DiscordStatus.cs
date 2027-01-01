@@ -15,6 +15,9 @@ namespace TownOfUs.Patches.Misc;
 [HarmonyPatch(typeof(ActivityManager))]
 public static class DiscordStatus
 {
+    [HarmonyPrepare]
+    public static bool Prepare() => !TownOfUsPlugin.IsAndroid;
+
     private static readonly DateTime LaunchTime = DateTime.UtcNow;
     private static readonly string ModName = "Marmo Town of Us";
     private static readonly string ModVersion = "MTOU " + TouMarmo.TouMarmoPlugin.DisplayVersion;

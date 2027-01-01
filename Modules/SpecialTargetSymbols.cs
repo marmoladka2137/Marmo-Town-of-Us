@@ -42,7 +42,7 @@ internal static class SpecialTargetSymbols
                 "<color=#E1942A> $</color>",
             ManipulatorRole when Manipulator.ManipulatorRuntime.VictimSession(target)?.Owner==owner =>
                 "<color=#27C8D1> @</color>",
-            TownOfUs.Roles.Neutral.SoulCollectorRole when target.TryGetModifier(out ReapedModifier mark)&&mark.OwnerId==owner.PlayerId =>
+            TownOfUs.Roles.Neutral.SoulCollectorRole when target.TryGetModifier(out ReapedModifier? mark)&&mark.OwnerId==owner.PlayerId =>
                 "<color=#99FFCC> 乂</color>",
             _ => null
         };

@@ -2,6 +2,42 @@
   "schema": 1,
   "releases": [
     {
+      "tag": "v1.2.0",
+      "version": "1.2.0",
+      "assembly_revision": "1.2.0.0",
+      "source_commit": "501828a106173624eb9fe04e1d154c8b1daa4094",
+      "among_us": "2026.9.29",
+      "store_version": "Steam",
+      "platforms": "Windows x64 \u2014 Steam",
+      "game_assembly_sha256": "615A95C9E09B6FFD45570883CB8459311C2B457533A38B37ED1704D6205AEDF9",
+      "upstream": {
+        "version": "1.7.9 Beta 1",
+        "tag": "1.7.9-beta1",
+        "commit": "b56f24a0e5fed86ce7decddf227e292672ebd857",
+        "integrated_version": "1.7.9-integrated"
+      },
+      "verification": "MiraAPI 0.6.0; automated checks passed; live multiplayer pending",
+      "distribution": "manual"
+    },
+    {
+      "tag": "v1.1.4-beta-3",
+      "version": "1.1.4 BETA-3",
+      "assembly_revision": "1.1.4.3",
+      "source_commit": "160a254c1ce240fb52dd48498bb3948cc70f8886",
+      "among_us": "2026.12.1",
+      "store_version": "Steam",
+      "platforms": "Windows x64 \u2014 Steam",
+      "game_assembly_sha256": "31042596E987D00A8A2F1E14A74EFF3F78ADC7852A0AB222D733340B833AA7F1",
+      "upstream": {
+        "version": "1.7.9 Beta 1",
+        "tag": "1.7.9-beta1",
+        "commit": "b56f24a0e5fed86ce7decddf227e292672ebd857",
+        "integrated_version": "1.7.9-integrated"
+      },
+      "verification": "Built with MiraAPI 0.6.0; automated checks passed; multiplayer verification pending",
+      "distribution": "manual"
+    },
+    {
       "tag": "v1.1.4-beta-2",
       "version": "1.1.4 BETA-2",
       "assembly_revision": "1.1.4.2",
@@ -103,6 +139,25 @@
         "integrated_version": "1.7.9-integrated"
       },
       "verification": "Pinned target; Epic gameplay and full multiplayer unverified"
+    }
+  ],
+  "experimental": [
+    {
+      "version": "1.2.1 All (experimental)",
+      "pr": 1,
+      "target": "2026.9.29 (Android 7492 / Steam)",
+      "base_tag": "v1.2.0",
+      "platforms": "Android / Windows x64",
+      "verification": "Release build checked with Steam interop; Android startup and crossplay pending for 1.2.1",
+      "assembly_revision": "1.2.1.0"
+    },
+    {
+      "version": "1.2.0 All (experimental)",
+      "pr": 1,
+      "target": "2026.9.29 (Android 7492 / Steam)",
+      "base_tag": "v1.2.0",
+      "platforms": "Android / Windows x64",
+      "verification": "Android 15 emulator startup reported by boratsc; mixed lobby, audio and gameplay pending"
     }
   ]
 }

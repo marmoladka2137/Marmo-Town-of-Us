@@ -228,26 +228,13 @@ internal sealed class SendClientModInfoRpc(TouMarmo.TouMarmoPlugin plugin, uint 
                     requiredMods.Add("Submerged");
                 }
 
-                var reqModDictionary = new List<string>();
-                foreach (var mod in list)
-                {
-                    if (!requiredMods.Any(x => mod.Value.Contains(x, StringComparison.OrdinalIgnoreCase)))
-                    {
-                        continue;
-                    }
-
-                    reqModDictionary.Add(mod.Value);
-                }
-
-                if (reqModDictionary.Count == requiredMods.Count)
-                {
-                    return;
-                }
+                var missing = MissingRequiredMods(requiredMods, list);
+                if (missing.Count == 0) return;
                 var stringBuilder = new StringBuilder();
                 stringBuilder.Append(TownOfUsPlugin.Culture, $"{MiraLocaleManager.Get("AnticheatKickMissingMessage").Replace("<player>", client.Data.PlayerName)}");
                 foreach (var mod in requiredMods)
                 {
-                    if (!reqModDictionary.Any(x => mod.Contains(x, StringComparison.OrdinalIgnoreCase)))
+                    if (missing.Contains(mod))
                     {
                         stringBuilder.Append(TownOfUsPlugin.Culture, $"\n<color=#FF0000>{mod}</color>");
                         continue;
@@ -264,5 +251,19 @@ internal sealed class SendClientModInfoRpc(TouMarmo.TouMarmoPlugin plugin, uint 
                 Error($"Player was kicked!");
             }
         }
+    }
+
+    // PlayerJoinPatch sends "Name: version". Check each requirement once, ignoring
+    // the game version and the build handshake even if a name occurs in them.
+    internal static HashSet<string> MissingRequiredMods(IEnumerable<string> required, Dictionary<byte, string> list)
+    {
+        var missing = new HashSet<string>(required, StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in list)
+        {
+            if (entry.Key == 0 || entry.Key == TouMarmo.Modules.BuildCompatibility.ManifestKey) continue;
+            var separator = entry.Value.IndexOf(':');
+            missing.Remove((separator < 0 ? entry.Value : entry.Value[..separator]).Trim());
+        }
+        return missing;
     }
 }

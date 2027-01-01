@@ -39,7 +39,8 @@ public sealed class TownOfUsPlugin : BasePlugin
     public const string Name = "Town of Us Mira";
     public const string Version = "1.7.9-integrated";
 
-    public static bool IsMobile => Constants.GetPlatformType() is Platforms.Android or Platforms.IPhone;
+    internal static bool IsAndroid => OperatingSystem.IsAndroid() || UnityEngine.Application.platform == UnityEngine.RuntimePlatform.Android;
+    public static bool IsMobile => IsAndroid || Constants.GetPlatformType() is Platforms.Android or Platforms.IPhone;
     /// <summary>
     ///     Gets the specified Culture for string manipulations.
     /// </summary>

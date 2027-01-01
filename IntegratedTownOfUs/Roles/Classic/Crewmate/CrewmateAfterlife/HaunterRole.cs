@@ -25,6 +25,7 @@ namespace TownOfUs.Roles.Crewmate;
 
 public sealed class HaunterRole(IntPtr cppPtr) : CrewmateGhostRole(cppPtr), ITownOfUsRole, IGhostRole, IWikiDiscoverable
 {
+    [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
     public List<PlayerControl> GetAvailableGhosts(List<PlayerControl> basicGhosts, PlayerControl? exiled)
     {
         var haunterData = MiscUtils.GetAssignData((RoleTypes)RoleId.Get<HaunterRole>());

@@ -31,6 +31,7 @@ namespace TownOfUs.Roles.Neutral;
 public sealed class SpectreRole(IntPtr cppPtr)
     : NeutralGhostRole(cppPtr), ITownOfUsRole, IGhostRole, IWikiDiscoverable, IProgressTally, IAnnounceableKill
 {
+    [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
     public List<PlayerControl> GetAvailableGhosts(List<PlayerControl> basicGhosts, PlayerControl? exiled)
     {
         var spectreData = MiscUtils.GetAssignData((RoleTypes)RoleId.Get<SpectreRole>());

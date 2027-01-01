@@ -240,7 +240,22 @@ namespace TownOfUs.Modules.DraftMode
             Instance._cardsReady = false;
             Instance._localTimeLeft = -1f;
             DraftStatusOverlay.SetState(OverlayState.BackgroundOnly);
-            Instance.BuildScreen();
+            Coroutines.Start(Instance.CoBuildWhenReady());
+        }
+
+        [HideFromIl2Cpp]
+        private IEnumerator CoBuildWhenReady()
+        {
+            while (this && Instance == this && DraftManager.IsDraftActive)
+            {
+                if (HudManager.Instance && HudManager.Instance.TaskPanel && HudManager.Instance.TaskPanel.taskText
+                    && PlayerControl.LocalPlayer)
+                {
+                    BuildScreen();
+                    yield break;
+                }
+                yield return null;
+            }
         }
 
         public static void Hide()
@@ -306,6 +321,7 @@ namespace TownOfUs.Modules.DraftMode
             }
 
             _screenRoot = Instantiate(prefab);
+            _screenRoot.SetActive(true);
             _screenRoot.name = "DraftRoleSelectScreen";
             DontDestroyOnLoad(_screenRoot);
 
@@ -333,13 +349,14 @@ namespace TownOfUs.Modules.DraftMode
                 }
             }
 
-            if (holderGo == null)
+            if (holderGo == null || rolesHolder == null)
             {
                 DestroyBottomTimer();
                 DestroySelectionBackdrop();
                 MiraAPI.Utilities.Extensions.DeepDestroy(_screenRoot, true); MiraAPI.Utilities.Extensions.DeepDestroy(gameObject, true); Instance = null!; return;
             }
 
+            rolesHolder!.gameObject.SetActive(true);
             var rolePrefab = holderGo.gameObject;
 
             BuildTooltip(_screenRoot.transform);

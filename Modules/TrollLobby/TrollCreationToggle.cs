@@ -48,7 +48,7 @@ internal static class TrollCreationToggle
         if (menu.modeButtons == null || !menu.serverButton || !menu.serverButton.activeInHierarchy) return;
         var source = menu.modeButtons.FirstOrDefault(b => b && b.gameObject.activeInHierarchy && !b.IsSelected())
             ?? menu.modeButtons.FirstOrDefault(b => b && b.gameObject.activeInHierarchy);
-        if (!source) return;
+        if (source is null || !source) return;
 
         var page = menu.contentObjects?.FirstOrDefault(p => p && source.transform.IsChildOf(p.transform) &&
             menu.serverButton.transform.IsChildOf(p.transform));

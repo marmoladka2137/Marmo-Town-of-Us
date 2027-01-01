@@ -48,3 +48,29 @@ This revision supplies a complete source candidate with preferred frames and san
 ## Presentation resources
 
 Compile against the checked-in native bundle resources. Procedural animation replacement tools and frames from earlier experiments are excluded from this revision. Their dated audit reports describe historical builds, not the current DLL. Upstream resource authorship and separate rights remain applicable; no blanket legal clearance is asserted by compilation.
+
+## Shared Windows and Android build
+
+Use the SDK and reference setup above. For a mixed lobby, build **once**:
+
+```powershell
+dotnet restore TOU-Marmo.csproj --locked-mode -p:MarmoResourcePlatform=All
+dotnet build TOU-Marmo.csproj -c Release --no-restore -p:MarmoResourcePlatform=All -o bin/shared
+```
+
+Use the same bin/shared/TOU-Marmo.dll and the same MiraAPI.dll on both devices.
+Keep each platform's own loader, interop and native files. The default Windows build
+excludes Android bundles and retains DualShock lighting during the Town of Polus intro.
+All omits that controller lighting on both devices. Never override the MVID check.
+Compare copies of the two plugin directories before testing:
+
+```powershell
+pwsh -File tools/Check-Crossplay.ps1 -PC path/to/windows/plugins -Android path/to/android/plugins
+```
+
+For QA, alternate the host between PC and Android. Verify joining, role registration,
+banner art, Juggernaut stages, Parasite and Herbalist buttons, and the seven role
+intro sounds. Check Executioner choices in round one, death, meetings, rejoining
+and a second game in the same lobby. Inspect both logs for INVALID ASSET, patch
+failures, duplicate roles and MVID mismatches. Passing the DLL check alone does
+not certify network play. See [compatibility evidence](docs/COMPATIBILITY.md).

@@ -95,14 +95,14 @@ public static class SentryCameraSurveillancePatch
 
         try
         {
-            if (numberOfPages > 1 && Input.GetMouseButtonDown(0) && Camera.main != null)
+            if (numberOfPages > 1 && TouMarmo.Modules.ActionPointer.Pressed(out var pointer) && Camera.main != null)
             {
                 var viewables = __instance.Viewables?.transform;
                 if (viewables != null)
                 {
                     var rightTf = viewables.Find("SentryRightArrow");
                     var leftTf = viewables.Find("SentryLeftArrow");
-                    var mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+                    var mouseWorld = Camera.main.ScreenToWorldPoint(pointer);
                     mouseWorld.z = 0f;
 
                     var clickedRight = SentryCameraUiUtilities.IsMouseOverSprite(rightTf, mouseWorld);
