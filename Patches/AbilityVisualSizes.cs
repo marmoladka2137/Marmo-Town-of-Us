@@ -65,8 +65,13 @@ public static class AbilityVisualSizes
             if (sprite.texture.isReadable && sprite.texture.name.StartsWith("TouMarmo.Resources.", StringComparison.Ordinal))
             {
                 var rect=sprite.rect;
-                var pixels = sprite.texture.GetPixels((int)rect.x,(int)rect.y,(int)rect.width,(int)rect.height).ToArray().Select(c=>(Color32)c).ToArray();
-                var visible = VisiblePixelExtent(pixels, (int)rect.width, (int)rect.height);
+                // Casting Color to Color32 per pixel is an IL2CPP call each time and
+                // froze the first lobby frame for seconds on Android. Read it in one call.
+                int width=(int)rect.width, height=(int)rect.height, stride=sprite.texture.width;
+                var texture=sprite.texture.GetPixels32().AsSpan();
+                var pixels=new Color32[width*height];
+                for(var y=0;y<height;y++) texture.Slice(((int)rect.y+y)*stride+(int)rect.x,width).CopyTo(pixels.AsSpan(y*width));
+                var visible = VisiblePixelExtent(pixels, width, height);
                 if (visible > 0 && sprite.pixelsPerUnit > 0) extent = visible / sprite.pixelsPerUnit;
             }
             VisibleExtents[id] = extent;

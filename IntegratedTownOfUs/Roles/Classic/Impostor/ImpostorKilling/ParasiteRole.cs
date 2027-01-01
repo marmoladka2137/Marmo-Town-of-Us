@@ -528,6 +528,7 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
             BeginDrag(screenPos);
         }
 
+        [HideFromIl2Cpp]
         bool HitsPreview(Vector2 position)
         {
             var camera = Camera.main;
@@ -535,6 +536,7 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
             return col.OverlapPoint(camera.ScreenToWorldPoint(new Vector3(position.x, position.y, depth)));
         }
 
+        [HideFromIl2Cpp]
         void BeginDrag(Vector2 position)
         {
             _pipDragging = true;

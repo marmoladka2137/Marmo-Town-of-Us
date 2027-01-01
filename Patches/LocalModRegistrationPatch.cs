@@ -12,11 +12,12 @@ internal static class LocalModRegistrationPatch
     [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.GetConnectionData))]
     [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.HostGame))]
     [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.JoinGame))]
-    private static void Prefix(InnerNetClient __instance)
+    private static void Prefix()
     {
         LobbySceneRecovery.Cancel();
         CurrentModRegistration.ModRegistrationGuidString =
-            __instance.NetworkMode == NetworkModes.OnlineGame
+            // Android can call GetConnectionData with a null receiver.
+            AmongUsClient.Instance.NetworkMode == NetworkModes.OnlineGame
                 ? TouMarmoPlugin.LobbyRegistrationGuid
                 : string.Empty;
     }

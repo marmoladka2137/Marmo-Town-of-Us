@@ -6,11 +6,13 @@
 
 - Dodano eksperymentalną kompilację All do testów Androida przez Fusion i wspólnej gry z PC. Zmiany bazują na PR #1 od boratsc.
 - Poprawiono obsługę dotyku Parasite i Cowboya oraz synchronizację wyborów w Drafcie.
+- Android: naprawiono łączenie z serwerem przy zakładaniu lobby online oraz wielosekundowe zatrzymanie gry przy wejściu do lobby.
 
 ### English
 
 - Added an experimental All build for Android testing through Fusion and PC crossplay. Based on PR #1 by boratsc.
 - Fixed touch input for Parasite and Cowboy, and improved draft pick synchronization.
+- Android: fixed the server connection when hosting an online lobby and a freeze of several seconds when entering a lobby.
 
 ## 1.2.0
 

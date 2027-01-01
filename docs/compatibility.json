@@ -148,7 +148,7 @@
       "target": "2026.9.29 (Android 7492 / Steam)",
       "base_tag": "v1.2.0",
       "platforms": "Android / Windows x64",
-      "verification": "Release build checked with Steam interop; Android startup and crossplay pending for 1.2.1",
+      "verification": "Android 14 phone: startup, 123 roles registered and hosting a Modded EU lobby; gameplay and PC crossplay pending",
       "assembly_revision": "1.2.1.0"
     },
     {
